@@ -65,6 +65,6 @@ Correções e sugestões são bem-vindas. Abra uma *issue* neste repositório ou
 
 ## Créditos
 
-- **Autor:** Marcelo Justus, Instituto de Economia, Unicamp.
-- **Adaptação dos originais em LaTeX para HTML, diagramação e revisão dos códigos em R:** Luis Felipe de Souza Rodrigues.
+- **Autor:** [Marcelo Justus](https://www.marcelojustus.com/), Instituto de Economia, Unicamp.
+- **Adaptação dos originais em LaTeX para HTML, diagramação e revisão dos códigos em R, CSS e JavaScript:** [Luis Felipe de Souza Rodrigues](https://luisfelipe-rodri.github.io/site.pessoal/).
 - Os agradecimentos completos estão na Apresentação do livro.
