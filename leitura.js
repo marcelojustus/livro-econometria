@@ -804,7 +804,7 @@ document.addEventListener("DOMContentLoaded", function () {
      ROLAGEM GENÉRICA
      ===================================================== */
 
-  function scrollToTarget(target) {
+  function scrollToTarget(target, instantaneo) {
 
     if (!target) {
       return;
@@ -822,7 +822,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
       top: Math.max(0, top),
 
-      behavior: "smooth"
+      behavior: instantaneo ? "instant" : "smooth"
 
     });
 
@@ -1170,18 +1170,34 @@ document.addEventListener("DOMContentLoaded", function () {
 
   /* Mostra uma página fora do fluxo, alinhada ao topo da tela,
      por cima ("cima") ou por baixo ("baixo") da página atual. */
-  function sobrepor(pagina, camada) {
+  /* A página sobreposta vira uma "janela" do tamanho da tela,
+     mostrando o mesmo trecho que o leitor via (deslocamento).
+     Assim só a parte visível é desenhada e girada: girar uma
+     página inteira, que pode ter dezenas de milhares de pixels de
+     altura, esgota a memória gráfica do celular. */
+  function sobrepor(pagina, camada, deslocamento) {
     const pai = pagina.parentElement;
     pai.classList.add("paginas-folheaveis");
+    if (!pai.style.minHeight) {
+      pai.style.minHeight = pai.offsetHeight + "px"; // mantém a rolagem
+    }
+    const topoPai = pai.getBoundingClientRect().top;
     pagina.hidden = false;
     pagina.classList.add("sobreposta", "sobreposta-" + camada);
-    const topoPai = pai.getBoundingClientRect().top;
     pagina.style.top = (headerHeight() - topoPai) + "px";
+    pagina.style.height = (window.innerHeight - headerHeight()) + "px";
+    pagina.scrollTop = Math.max(0, deslocamento || 0);
   }
 
   function desfazerSobreposicao(pagina, esconder) {
-    pagina.classList.remove("sobreposta", "sobreposta-cima", "sobreposta-baixo");
+    pagina.classList.remove("sobreposta", "sobreposta-cima", "sobreposta-baixo", "sobreposta-folha");
     pagina.style.top = "";
+    pagina.style.height = "";
+    pagina.scrollTop = 0;
+    const pai = pagina.parentElement;
+    if (pai && !pai.querySelector(".sobreposta")) {
+      pai.style.minHeight = "";
+    }
     if (esconder) {
       pagina.hidden = true;
     }
@@ -1190,9 +1206,7 @@ document.addEventListener("DOMContentLoaded", function () {
   /* Eixo de rotação: a lombada (borda esquerda) na altura do meio
      da tela, como se o leitor segurasse o livro aberto. */
   function prepararVirada(pagina) {
-    const r = pagina.getBoundingClientRect();
-    const meio = window.innerHeight / 2 - r.top;
-    pagina.style.transformOrigin = "0px " + meio + "px";
+    pagina.style.transformOrigin = "0px 50%";
     pagina.classList.add("virando");
   }
 
@@ -1241,16 +1255,18 @@ document.addEventListener("DOMContentLoaded", function () {
     encerrarDirecao(a);
     a.direcao = direcao;
     if (direcao === 1) {
-      /* Para frente: a atual gira; a próxima fica por baixo. */
+      /* Para frente: o trecho visível da atual gira; a próxima
+         fica por baixo, a partir do seu início. */
       a.folha = pages[a.atual];
       a.fundo = pages[a.atual + 1];
-      sobrepor(a.fundo, "baixo");
-      a.folha.classList.add("folha-por-cima");
+      const desl = headerHeight() - a.folha.getBoundingClientRect().top;
+      sobrepor(a.fundo, "baixo", 0);
+      sobrepor(a.folha, "folha", desl);
     } else {
-      /* Para trás: a anterior desce girando por cima da atual. */
+      /* Para trás: o início da anterior desce girando por cima. */
       a.folha = pages[a.atual - 1];
       a.fundo = null;
-      sobrepor(a.folha, "cima");
+      sobrepor(a.folha, "cima", 0);
     }
     prepararVirada(a.folha);
     poseVirada(a.folha, direcao === 1 ? 0 : 1);
@@ -1262,7 +1278,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
     limparVirada(a.folha);
     if (a.direcao === 1) {
-      a.folha.classList.remove("folha-por-cima");
+      desfazerSobreposicao(a.folha, false);
       desfazerSobreposicao(a.fundo, true);
     } else {
       desfazerSobreposicao(a.folha, true);
@@ -1280,9 +1296,9 @@ document.addEventListener("DOMContentLoaded", function () {
     if (a.direcao === 1 && vira) {
       animarFracao(a.folha, a.fracao, 1, 260 * (1 - a.fracao) + 60, function () {
         limparVirada(a.folha);
-        a.folha.classList.remove("folha-por-cima");
+        desfazerSobreposicao(a.folha, false);
         desfazerSobreposicao(a.fundo, false);
-        showPage(a.atual + 1, headings[a.atual + 1], true);
+        showPage(a.atual + 1, headings[a.atual + 1], true, true);
         virandoAgora = false;
       });
       return;
@@ -1292,7 +1308,7 @@ document.addEventListener("DOMContentLoaded", function () {
       animarFracao(a.folha, a.fracao, 0, 260 * a.fracao + 60, function () {
         limparVirada(a.folha);
         desfazerSobreposicao(a.folha, false);
-        showPage(a.atual - 1, headings[a.atual - 1], true);
+        showPage(a.atual - 1, headings[a.atual - 1], true, true);
         virandoAgora = false;
       });
       return;
@@ -1761,7 +1777,8 @@ document.addEventListener("DOMContentLoaded", function () {
   function showPage(
     index,
     target,
-    updateHash
+    updateHash,
+    instantaneo
   ) {
 
     if (
@@ -1823,7 +1840,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     scrollToTarget(
-      destination
+      destination,
+      instantaneo
     );
 
   }

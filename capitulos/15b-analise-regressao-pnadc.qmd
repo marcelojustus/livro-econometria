@@ -44,14 +44,24 @@ for (pacote in pacotes) {
   }
   library(pacote, character.only = TRUE)
 }
+# Chamados com pacote::função(); só precisam estar instalados
+for (pacote in c("DT")) {
+  if (!requireNamespace(pacote, quietly = TRUE)) {
+    install.packages(pacote, dependencies = TRUE)
+  }
+}
 ```
 
-O banco é obtido com:
+O banco é obtido com o código abaixo. Para economizar memória, baixamos apenas as variáveis usadas na prática (listadas na seção seguinte); as variáveis do desenho amostral são incluídas automaticamente pelo pacote. Sem o argumento `vars`, o objeto traz centenas de colunas e pode esgotar a memória de computadores com 8 GB de RAM.
 
 ```{r}
 pnadc_2023_1 <- get_pnadc(
   year = 2023,
   quarter = 1,
+  vars = c(
+    "V1028", "V2007", "V2010", "VD3005",
+    "VD4020", "VD4016", "VD4017", "V4039"
+  ),
   deflator = TRUE
 )
 ```
@@ -911,6 +921,13 @@ Em outras palavras: `lm()` com pesos ajusta a média estimada, mas não corrige 
 
 #### Preparando o desenho amostral
 
+O objeto de desenho amostral da PNAD Contínua é grande: além das variáveis, ele guarda 200 pesos replicados usados no cálculo dos erros-padrão. Por isso, antes de continuar, liberamos a memória ocupada pela cópia em `data.frame`, que não será mais usada (os modelos `modelo1` a `modelo4` já foram estimados):
+
+```{r}
+rm(pnadc2023_1_df, base_modelos)
+invisible(gc())
+```
+
 As variáveis criadas em `base_modelos` (`SAL_HORA`, `dummy_sexo`, `raca_cor`) precisam ser recriadas sobre o objeto de desenho amostral, e não apenas sobre o `data.frame` extraído:
 
 ```{r}
@@ -942,15 +959,6 @@ pnadc_2023_1 <- update(
 )
 ```
 
-A restrição à subamostra utilizada nas regressões (valores finitos e positivos de `SAL_HORA`, escolaridade não faltante) é aplicada com `subset()`, que preserva a estrutura do desenho amostral — diferente de um `filter()` aplicado a um `data.frame` comum:
-
-```{r}
-desenho_modelos <- subset(
-  pnadc_2023_1,
-  is.finite(SAL_HORA) & SAL_HORA > 0 & !is.na(VD3005)
-)
-```
-
 #### Estatísticas descritivas com desenho amostral
 
 A média de `VD4020` pode ser recalculada diretamente do desenho amostral, sem a necessidade de indicar manualmente o peso:
@@ -974,6 +982,15 @@ svyby(
 ```
 
 #### Reestimando os quatro modelos com `svyglm()`
+
+A restrição à subamostra utilizada nas regressões (valores finitos e positivos de `SAL_HORA`, escolaridade não faltante) é aplicada com `subset()`, que preserva a estrutura do desenho amostral — diferente de um `filter()` aplicado a um `data.frame` comum:
+
+```{r}
+desenho_modelos <- subset(
+  pnadc_2023_1,
+  is.finite(SAL_HORA) & SAL_HORA > 0 & !is.na(VD3005)
+)
+```
 
 Os mesmos quatro modelos da @sec-pnadc-regressao em diante são reestimados substituindo `lm()` por `svyglm()` e `data = base_modelos` por `design = desenho_modelos`:
 

@@ -14,6 +14,12 @@ for (pacote in pacotes) {
   }
   library(pacote, character.only = TRUE)
 }
+# Chamados com pacote::função(); só precisam estar instalados
+for (pacote in c("car", "tseries")) {
+  if (!requireNamespace(pacote, quietly = TRUE)) {
+    install.packages(pacote, dependencies = TRUE)
+  }
+}
 ```
 
 A análise de regressão é o método mais tradicional da Econometria, cuja evolução esteve fortemente ligada ao desenvolvimento de técnicas de estimação baseadas no modelo clássico. A regressão consiste em encontrar, a partir de dados sobre duas ou mais variáveis, uma equação que represente a relação entre elas.

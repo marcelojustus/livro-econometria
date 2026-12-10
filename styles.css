@@ -1661,6 +1661,8 @@ body.modo-leitura #anot-barra {
   left: 0;
   right: 0;
 
+  overflow: hidden;
+
   background: white;
 }
 
@@ -1668,12 +1670,8 @@ body.modo-leitura #anot-barra {
   z-index: 1;
 }
 
-.pagina-secao.folha-por-cima {
-  position: relative;
-
+.pagina-secao.sobreposta-folha {
   z-index: 2;
-
-  background: white;
 }
 
 .pagina-secao.sobreposta-cima {
@@ -1687,8 +1685,6 @@ body.modo-leitura #anot-barra {
 
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-
-  will-change: transform;
 
   box-shadow: 0 0 24px rgba(0, 0, 0, calc(var(--sombra-virada, 0) * 0.8));
 }
