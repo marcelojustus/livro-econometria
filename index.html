@@ -5214,7 +5214,7 @@ direction: ltr;
       return;
     }
 
-    /* O Modo de leitura não se aplica ao índice em tela cheia */
+    /* O modo leitura não se aplica ao índice em tela cheia */
     if (
       readButton &&
       document.body.classList.contains("modo-leitura")
@@ -5285,7 +5285,7 @@ direction: ltr;
   }
 
 
-  /* Com o índice aberto, o botão "modo  leitura" fecha o índice
+  /* Com o índice aberto, o botão "Modo de leitura" fecha o índice
      e abre o conteúdo. Este ouvinte vem antes do que alterna o modo
      leitura, que então o ativa normalmente. */
 
@@ -5342,16 +5342,13 @@ direction: ltr;
   );
 
 
-  /* Abertura: só o índice, a menos que o endereço já aponte
-     para uma seção (link compartilhado). */
-
-  if (telaCelular.matches && !window.location.hash) {
-    mostrarIndiceCelular();
-  }
+  /* Abertura no celular: o índice fica recolhido e o livro abre
+     na capa (ou na seção indicada no endereço). O botão "Índice",
+     no cabeçalho, mostra o índice em tela cheia. */
 
 
   /* =====================================================
-     Modo de leitura
+     MODO LEITURA
      ===================================================== */
 
   if (readButton) {
@@ -5398,14 +5395,14 @@ direction: ltr;
         "title",
         active
           ? "Voltar ao modo normal"
-          : "Modo de leitura"
+          : "Modo leitura"
       );
 
       readButton.setAttribute(
         "aria-label",
         active
           ? "Voltar ao modo normal"
-          : "Ativar Modo de leitura"
+          : "Ativar modo leitura"
       );
     }
 
@@ -6287,8 +6284,50 @@ direction: ltr;
   );
 
 
-  /* Gestos: arrastar da borda direita abre; arrastar para a
-     direita fecha. */
+  /* Gestos no celular:
+       - arrastar da borda direita para a esquerda abre o subíndice;
+       - com o subíndice aberto, arrastar para a direita o fecha;
+       - no texto, arrastar para a esquerda vai para a próxima página
+         e para a direita volta à anterior.
+     O gesto de troca de página é ignorado quando começa em blocos
+     que rolam na horizontal (código, tabelas, fórmulas), no
+     simulador, nas bordas da tela (gesto "voltar" do sistema),
+     durante o desenho das anotações ou com texto selecionado. */
+
+  const ZONA_SEM_GESTO =
+    "pre, table, .sourceCode, mjx-container, .math.display, " +
+    "iframe, canvas, input, textarea, select, " +
+    "#anot-barra, #anot-menu, #subindice-direito, " +
+    "#quarto-sidebar-toc-left, #meu-header";
+
+  function rolaNaHorizontal(el) {
+    for (let n = el; n && n !== document.body; n = n.parentElement) {
+      if (n.scrollWidth > n.clientWidth + 2) {
+        const ox = getComputedStyle(n).overflowX;
+        if (ox === "auto" || ox === "scroll") {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  function mudarPaginaPorGesto(direcao) {
+    const atual = pages.findIndex(function (p) {
+      return !p.hidden;
+    });
+    const destino = atual + direcao;
+    if (atual < 0 || destino < 0 || destino >= pages.length) {
+      return;
+    }
+    showPage(destino, headings[destino], true);
+    const pagina = pages[destino];
+    pagina.classList.remove("entra-pela-direita", "entra-pela-esquerda");
+    void pagina.offsetWidth;
+    pagina.classList.add(
+      direcao > 0 ? "entra-pela-direita" : "entra-pela-esquerda"
+    );
+  }
 
   let toqueInicio = null;
 
@@ -6296,11 +6335,22 @@ direction: ltr;
     "touchstart",
     function (event) {
 
+      if (event.touches.length !== 1) {
+        toqueInicio = null;
+        return;
+      }
+
       const toque = event.touches[0];
+      const alvo = event.target instanceof Element ? event.target : null;
 
       toqueInicio = {
         x: toque.clientX,
-        y: toque.clientY
+        y: toque.clientY,
+        t: Date.now(),
+        podePaginar:
+          !!alvo &&
+          !alvo.closest(ZONA_SEM_GESTO) &&
+          !rolaNaHorizontal(alvo)
       };
 
     },
@@ -6331,14 +6381,35 @@ direction: ltr;
         return;
       }
 
+      const corpo = document.body.classList;
+
       if (dx < 0 && inicio.x > window.innerWidth - 40) {
         abrirSubindice();
-      } else if (
-        dx > 0 &&
-        document.body.classList.contains("subindice-aberto")
-      ) {
-        fecharSubindice();
+        return;
       }
+
+      if (corpo.contains("subindice-aberto")) {
+        if (dx > 0) {
+          fecharSubindice();
+        }
+        return;
+      }
+
+      const selecao = window.getSelection();
+
+      if (
+        !inicio.podePaginar ||
+        corpo.contains("mostrando-indice") ||
+        corpo.contains("anot-desenhando") ||
+        Math.abs(dx) < 80 ||
+        Date.now() - inicio.t > 700 ||
+        inicio.x < 24 ||
+        (selecao && !selecao.isCollapsed)
+      ) {
+        return;
+      }
+
+      mudarPaginaPorGesto(dx < 0 ? 1 : -1);
 
     },
     { passive: true }
@@ -9165,6 +9236,27 @@ border-radius: 12px;
 @media print {
 .podcast-spotify {
 display: none !important;
+}
+}
+
+@keyframes entra-direita {
+from { opacity: 0.4; transform: translateX(40px); }
+to { opacity: 1; transform: none; }
+}
+@keyframes entra-esquerda {
+from { opacity: 0.4; transform: translateX(-40px); }
+to { opacity: 1; transform: none; }
+}
+.pagina-secao.entra-pela-direita {
+animation: entra-direita 0.22s ease-out;
+}
+.pagina-secao.entra-pela-esquerda {
+animation: entra-esquerda 0.22s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+.pagina-secao.entra-pela-direita,
+.pagina-secao.entra-pela-esquerda {
+animation: none;
 }
 }
 </style>
