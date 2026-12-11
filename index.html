@@ -10363,6 +10363,54 @@ rgba(0, 0, 0, calc(var(--sombra-virada, 0) * 0.25)) 60%,
 transparent
 );
 }
+
+.episodio-spotify {
+max-width: 720px;
+margin: 0 0 1.1rem;
+}
+.episodio-titulo {
+display: flex;
+align-items: baseline;
+gap: 0.5rem;
+margin: 0 0 0.35rem;
+font-weight: 600;
+line-height: 1.35;
+}
+.episodio-num {
+flex: none;
+min-width: 1.6em;
+color: #555555;
+}
+.episodio-titulo a {
+color: #111111;
+text-decoration: none;
+}
+.episodio-titulo a:hover {
+text-decoration: underline;
+}
+.episodio-duracao {
+flex: none;
+margin-left: auto;
+color: #666666;
+font-size: 0.85rem;
+font-weight: 400;
+font-variant-numeric: tabular-nums;
+}
+.episodio-spotify iframe {
+display: block;
+width: 100%;
+height: 152px !important;
+border: 0;
+border-radius: 12px;
+}
+@media print {
+.episodio-spotify iframe {
+display: none !important;
+}
+.episodio-spotify {
+margin-bottom: 0.4rem;
+}
+}
 </style>
 </head>
 
@@ -10587,7 +10635,7 @@ transparent
   <li><a href="#síntese-3" id="toc-síntese-3" class="nav-link" data-scroll-target="#síntese-3"><span class="header-section-number">12.7.23</span> Síntese</a></li>
   </ul></li>
   </ul></li>
-  <li><a href="#parte-iv---variáveis-instrumentais" id="toc-parte-iv---variáveis-instrumentais" class="nav-link" data-scroll-target="#parte-iv---variáveis-instrumentais">Parte IV - Variáveis Instrumentais</a></li>
+  <li><a href="#parte-iv---métodos-alternativos-de-estimação" id="toc-parte-iv---métodos-alternativos-de-estimação" class="nav-link" data-scroll-target="#parte-iv---métodos-alternativos-de-estimação">Parte IV - Métodos Alternativos de Estimação</a></li>
   <li><a href="#estimação-de-variáveis-instrumentais" id="toc-estimação-de-variáveis-instrumentais" class="nav-link" data-scroll-target="#estimação-de-variáveis-instrumentais"><span class="header-section-number">13</span> Estimação de Variáveis Instrumentais</a>
   <ul class="collapse">
   <li><a href="#o-problema-de-variáveis-omitidas-em-um-modelo-de-regressão-simples" id="toc-o-problema-de-variáveis-omitidas-em-um-modelo-de-regressão-simples" class="nav-link" data-scroll-target="#o-problema-de-variáveis-omitidas-em-um-modelo-de-regressão-simples"><span class="header-section-number">13.1</span> O problema de variáveis omitidas em um modelo de regressão simples</a></li>
@@ -10605,7 +10653,12 @@ transparent
   </ul></li>
   <li><a href="#declaração-de-uso-de-inteligência-artificial-generativa" id="toc-declaração-de-uso-de-inteligência-artificial-generativa" class="nav-link" data-scroll-target="#declaração-de-uso-de-inteligência-artificial-generativa">Declaração de uso de inteligência artificial generativa</a></li>
   <li><a href="#bibliografia" id="toc-bibliografia" class="nav-link" data-scroll-target="#bibliografia">Bibliografia</a></li>
-  <li><a href="#podcast-formação-de-econometristas" id="toc-podcast-formação-de-econometristas" class="nav-link" data-scroll-target="#podcast-formação-de-econometristas">Podcast: Formação de Econometristas</a></li>
+  <li><a href="#podcast-formação-de-econometristas" id="toc-podcast-formação-de-econometristas" class="nav-link" data-scroll-target="#podcast-formação-de-econometristas">Podcast: Formação de Econometristas</a>
+  <ul class="collapse">
+  <li><a href="#fundamentos-da-econometria-e-da-causalidade" id="toc-fundamentos-da-econometria-e-da-causalidade" class="nav-link" data-scroll-target="#fundamentos-da-econometria-e-da-causalidade">Fundamentos da econometria e da causalidade</a></li>
+  <li><a href="#avaliação-de-impacto-e-identificação-causal" id="toc-avaliação-de-impacto-e-identificação-causal" class="nav-link" data-scroll-target="#avaliação-de-impacto-e-identificação-causal">Avaliação de impacto e identificação causal</a></li>
+  <li><a href="#métodos-de-avaliação-com-dados-observacionais" id="toc-métodos-de-avaliação-com-dados-observacionais" class="nav-link" data-scroll-target="#métodos-de-avaliação-com-dados-observacionais">Métodos de avaliação com dados observacionais</a></li>
+  </ul></li>
   </ul>
 </nav>
 </div>
@@ -15996,7 +16049,7 @@ E[Y_i\mid X_i]-X_i&#39;b
 \right].
 \tag{3.1.4}
 \]</span></p>
-<p>Esse é um dos argumentos centrais do capítulo: <strong>a regressão não precisa ser literalmente o verdadeiro modelo econômico para ser uma ferramenta estatística útil</strong>. Ela resume a CEF por meio de sua melhor aproximação linear.</p>
+<p>Em síntese, <strong>a regressão não precisa ser literalmente o verdadeiro modelo econômico para ser uma ferramenta estatística útil</strong>. Ela resume a CEF por meio de sua melhor aproximação linear.</p>
 </section>
 <section id="da-população-para-a-amostra-ols" class="level3" data-number="12.2.6">
 <h3 data-number="12.2.6" class="anchored" data-anchor-id="da-população-para-a-amostra-ols"><span class="header-section-number">12.2.6</span> Da população para a amostra: OLS</h3>
@@ -16235,7 +16288,7 @@ Y_i
 <section id="exemplo-da-escolaridade" class="level4" data-number="12.3.3.1">
 <h4 data-number="12.3.3.1" class="anchored" data-anchor-id="exemplo-da-escolaridade"><span class="header-section-number">12.3.3.1</span> Exemplo da escolaridade</h4>
 <p>Se habilidade aumenta salários e indivíduos mais habilidosos também estudam mais, então omitir habilidade tende a produzir um coeficiente de escolaridade maior.</p>
-<p>Nos dados da NLSY discutidos pelos autores, o coeficiente da escolaridade diminui à medida que controles para características familiares e habilidade são incorporados. O exemplo ilustra empiricamente a lógica da fórmula de OVB.</p>
+<p>Nos dados da NLSY, o coeficiente da escolaridade diminui à medida que controles para características familiares e habilidade são incorporados. O exemplo ilustra empiricamente a lógica da fórmula de OVB.</p>
 </section>
 </section>
 <section id="nem-todo-controle-é-bom-controle" class="level3" data-number="12.3.4">
@@ -16347,7 +16400,7 @@ P(D_i=1\mid X_i).
 \perp D_i\mid p(X_i).
 \]</span></p>
 <p>Portanto, em princípio, um vetor possivelmente grande de covariáveis pode ser resumido por uma única probabilidade de tratamento.</p>
-<p>O capítulo, contudo, não apresenta regressão e escore de propensão como abordagens fundamentalmente opostas. Ambas são estratégias de controle baseadas na mesma ideia: construir comparações entre unidades tratadas e não tratadas que sejam comparáveis nas características observadas.</p>
+<p>Angrist e Pischke, contudo, não apresentam regressão e escore de propensão como abordagens fundamentalmente opostas. Ambas são estratégias de controle baseadas na mesma ideia: construir comparações entre unidades tratadas e não tratadas que sejam comparáveis nas características observadas.</p>
 <p>Os autores enfatizam que a regressão deve ser, em geral, um ponto de partida natural para o trabalho empírico.</p>
 </section>
 </section>
@@ -16357,7 +16410,7 @@ P(D_i=1\mid X_i).
 <h3 data-number="12.5.1" class="anchored" data-anchor-id="quando-ponderar-regressões"><span class="header-section-number">12.5.1</span> Quando ponderar regressões?</h3>
 <p>Pesos devem ser utilizados quando ajudam a fazer com que a regressão estimada corresponda melhor à população que constitui o alvo da análise.</p>
 <p>Se observações apresentam diferentes probabilidades de entrar na amostra e o objetivo é estimar uma regressão representativa da população, pode fazer sentido utilizar pesos inversamente proporcionais às probabilidades de amostragem.</p>
-<p>Os autores deixam claro, contudo, que ponderação não é uma regra automática. Sua conveniência depende do <strong>estimando</strong>, isto é, do parâmetro populacional que se pretende estimar.</p>
+<p>A ponderação, contudo, não é uma regra automática. Sua conveniência depende do <strong>parâmetro</strong> populacional que se pretende estimar.</p>
 </section>
 <section id="variáveis-dependentes-limitadas" class="level3" data-number="12.5.2">
 <h3 data-number="12.5.2" class="anchored" data-anchor-id="variáveis-dependentes-limitadas"><span class="header-section-number">12.5.2</span> Variáveis dependentes limitadas</h3>
@@ -18011,10 +18064,11 @@ Number of Fisher Scoring iterations: 2</code></pre>
 </section>
 </section>
 </section>
-<section id="parte-iv---variáveis-instrumentais" class="level1 unnumbered">
-<h1 class="unnumbered">Parte IV - Variáveis Instrumentais</h1>
-<!-- Texto de apresentação da Parte IV: o Prof. Marcelo Justus enviará em arquivo separado.
-     O título acima é provisório. -->
+<section id="parte-iv---métodos-alternativos-de-estimação" class="level1 unnumbered">
+<h1 class="unnumbered">Parte IV - Métodos Alternativos de Estimação</h1>
+<p>Nesta parte do livro, são apresentados métodos alternativos de estimação para situações em que algumas das hipóteses clássicas do modelo de regressão não são satisfeitas, sobretudo em razão da endogeneidade dos regressores e da presença de heterogeneidade individual não observada.</p>
+<p>Inicialmente, é apresentado o método de estimação por variáveis instrumentais, que permite lidar com diferentes fontes de endogeneidade, como a omissão de variáveis relevantes, a simultaneidade e os erros de mensuração. Em seguida, são abordados os modelos de regressão com dados em painel, com ênfase nos modelos de efeitos fixos e aleatórios e nas hipóteses sobre a heterogeneidade individual não observada que fundamentam o uso de cada um deles. Por fim, são estudados os modelos dinâmicos com dados em painel e sua estimação pelo método generalizado dos momentos (GMM).</p>
+<p>Assim como nas partes anteriores do livro, a atenção estará voltada às motivações para o uso de cada método, às hipóteses em que se baseiam, às propriedades estatísticas dos estimadores e às suas limitações na pesquisa empírica.</p>
 </section>
 <section id="estimação-de-variáveis-instrumentais" class="level1" data-number="13">
 <h1 data-number="13"><span class="header-section-number">13</span> Estimação de Variáveis Instrumentais</h1>
@@ -18713,10 +18767,65 @@ Wooldridge, J. M. (2016). <em>Introductory econometrics: A modern approach</em> 
 <p><strong>Sobre</strong></p>
 <p>Formação de Econometristas apresenta materiais introdutórios e complementares sobre econometria aplicada, estatística, análise de dados e uso do R, com foco na formação prática e rigorosa para a pesquisa empírica. Os materiais foram elaborados com apoio do NotebookLM, ferramenta de IA da Google, sob supervisão do professor <a href="https://www.marcelojustus.com/" target="_blank">Marcelo Justus</a>. O conteúdo é didático e complementar, não substitui o estudo das referências originais e pode conter simplificações, omissões ou imprecisões.</p>
 <p><strong>Episódios</strong></p>
-<div class="podcast-spotify">
-<iframe data-external="1" title="Podcast Formação de Econometristas no Spotify" src="https://open.spotify.com/embed/show/49uBEo4SaWEPxvwZ7nCxq7?utm_source=generator" width="100%" height="352" frameborder="0" allowfullscreen allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+<p>Sequência didática sugerida, com 12 episódios. A ordem é a de audição recomendada, não a cronológica de publicação. Todos os episódios também estão no <a href="https://open.spotify.com/show/49uBEo4SaWEPxvwZ7nCxq7" target="_blank">Spotify</a>.</p>
+<section id="fundamentos-da-econometria-e-da-causalidade" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="fundamentos-da-econometria-e-da-causalidade">Fundamentos da econometria e da causalidade</h2>
+<div class="episodio-spotify">
+<p class="episodio-titulo"><span class="episodio-num">1</span> <a href="https://open.spotify.com/episode/7DLeCHOVKp4bvz5Y56sZ2I" target="_blank" rel="noopener">A Natureza da Econometria e dos Dados Observacionais</a> <span class="episodio-duracao">24:32</span></p>
+<iframe data-external="1" title="A Natureza da Econometria e dos Dados Observacionais" src="https://open.spotify.com/embed/episode/7DLeCHOVKp4bvz5Y56sZ2I?utm_source=generator" width="100%" height="152" frameborder="0" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
 </div>
-<p><a href="https://open.spotify.com/show/49uBEo4SaWEPxvwZ7nCxq7" target="_blank">Ouvir no Spotify</a></p>
+<div class="episodio-spotify">
+<p class="episodio-titulo"><span class="episodio-num">2</span> <a href="https://open.spotify.com/episode/1IIcCnqO0AVDKqMFVZry1a" target="_blank" rel="noopener">Econometria: Muito Além de &quot;Rodar&quot; Regressões</a> <span class="episodio-duracao">25:10</span></p>
+<iframe data-external="1" title="Econometria: Muito Além de &quot;Rodar&quot; Regressões" src="https://open.spotify.com/embed/episode/1IIcCnqO0AVDKqMFVZry1a?utm_source=generator" width="100%" height="152" frameborder="0" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
+</div>
+<div class="episodio-spotify">
+<p class="episodio-titulo"><span class="episodio-num">3</span> <a href="https://open.spotify.com/episode/1JH6NbTi8ma4L1U8lZZgqL" target="_blank" rel="noopener">Como &quot;Provar&quot; Causalidade no Mundo Real</a> <span class="episodio-duracao">22:47</span></p>
+<iframe data-external="1" title="Como &quot;Provar&quot; Causalidade no Mundo Real" src="https://open.spotify.com/embed/episode/1JH6NbTi8ma4L1U8lZZgqL?utm_source=generator" width="100%" height="152" frameborder="0" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
+</div>
+</section>
+<section id="avaliação-de-impacto-e-identificação-causal" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="avaliação-de-impacto-e-identificação-causal">Avaliação de impacto e identificação causal</h2>
+<div class="episodio-spotify">
+<p class="episodio-titulo"><span class="episodio-num">4</span> <a href="https://open.spotify.com/episode/1RFmrGsfzHWfiWUo3I2M3u" target="_blank" rel="noopener">Boas Intenções Não Garantem Impacto de Uma Política Pública ou Programa Social</a> <span class="episodio-duracao">19:02</span></p>
+<iframe data-external="1" title="Boas Intenções Não Garantem Impacto de Uma Política Pública ou Programa Social" src="https://open.spotify.com/embed/episode/1RFmrGsfzHWfiWUo3I2M3u?utm_source=generator" width="100%" height="152" frameborder="0" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
+</div>
+<div class="episodio-spotify">
+<p class="episodio-titulo"><span class="episodio-num">5</span> <a href="https://open.spotify.com/episode/0TN9RaQ1fuKfdDFJV7ocpQ" target="_blank" rel="noopener">O Impacto Real Versus o Efeito Esperado de Uma Intervenção</a> <span class="episodio-duracao">31:32</span></p>
+<iframe data-external="1" title="O Impacto Real Versus o Efeito Esperado de Uma Intervenção" src="https://open.spotify.com/embed/episode/0TN9RaQ1fuKfdDFJV7ocpQ?utm_source=generator" width="100%" height="152" frameborder="0" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
+</div>
+<div class="episodio-spotify">
+<p class="episodio-titulo"><span class="episodio-num">6</span> <a href="https://open.spotify.com/episode/0d5lsqm1D5uwAGHcLVWDLs" target="_blank" rel="noopener">A Importância do Modelo de Resultados Potenciais na Avaliação de Impacto</a> <span class="episodio-duracao">27:22</span></p>
+<iframe data-external="1" title="A Importância do Modelo de Resultados Potenciais na Avaliação de Impacto" src="https://open.spotify.com/embed/episode/0d5lsqm1D5uwAGHcLVWDLs?utm_source=generator" width="100%" height="152" frameborder="0" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
+</div>
+<div class="episodio-spotify">
+<p class="episodio-titulo"><span class="episodio-num">7</span> <a href="https://open.spotify.com/episode/1oOLo5xtupEgeSkG4zw4QG" target="_blank" rel="noopener">Método de Aleatorização: A Ciência do Sorteio na Avaliação de Impacto de Projetos Sociais e Outras Intervenções</a> <span class="episodio-duracao">31:33</span></p>
+<iframe data-external="1" title="Método de Aleatorização: A Ciência do Sorteio na Avaliação de Impacto de Projetos Sociais e Outras Intervenções" src="https://open.spotify.com/embed/episode/1oOLo5xtupEgeSkG4zw4QG?utm_source=generator" width="100%" height="152" frameborder="0" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
+</div>
+<div class="episodio-spotify">
+<p class="episodio-titulo"><span class="episodio-num">8</span> <a href="https://open.spotify.com/episode/7q1V8TWn87dhhFNQf5Kdlv" target="_blank" rel="noopener">Do Experimento Ideal à Estratégia de Identificação</a> <span class="episodio-duracao">34:27</span></p>
+<iframe data-external="1" title="Do Experimento Ideal à Estratégia de Identificação" src="https://open.spotify.com/embed/episode/7q1V8TWn87dhhFNQf5Kdlv?utm_source=generator" width="100%" height="152" frameborder="0" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
+</div>
+</section>
+<section id="métodos-de-avaliação-com-dados-observacionais" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="métodos-de-avaliação-com-dados-observacionais">Métodos de avaliação com dados observacionais</h2>
+<div class="episodio-spotify">
+<p class="episodio-titulo"><span class="episodio-num">9</span> <a href="https://open.spotify.com/episode/0xEcaJaNAsRzKxjVtRfg0K" target="_blank" rel="noopener">Diferenças em Diferenças: A Intuição por Trás do Método</a> <span class="episodio-duracao">15:43</span></p>
+<iframe data-external="1" title="Diferenças em Diferenças: A Intuição por Trás do Método" src="https://open.spotify.com/embed/episode/0xEcaJaNAsRzKxjVtRfg0K?utm_source=generator" width="100%" height="152" frameborder="0" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
+</div>
+<div class="episodio-spotify">
+<p class="episodio-titulo"><span class="episodio-num">10</span> <a href="https://open.spotify.com/episode/44tdKEj8221ZayzTl9tNMT" target="_blank" rel="noopener">&quot;Gêmeos&quot; Encontrados Pelas Técnicas de Pareamento por Escore de Propensão (PSM)</a> <span class="episodio-duracao">19:16</span></p>
+<iframe data-external="1" title="&quot;Gêmeos&quot; Encontrados Pelas Técnicas de Pareamento por Escore de Propensão (PSM)" src="https://open.spotify.com/embed/episode/44tdKEj8221ZayzTl9tNMT?utm_source=generator" width="100%" height="152" frameborder="0" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
+</div>
+<div class="episodio-spotify">
+<p class="episodio-titulo"><span class="episodio-num">11</span> <a href="https://open.spotify.com/episode/46VrFGBlBc0pN105CqME8S" target="_blank" rel="noopener">O Papel das Variáveis Instrumentais (IV) na Inferência Causal</a> <span class="episodio-duracao">24:51</span></p>
+<iframe data-external="1" title="O Papel das Variáveis Instrumentais (IV) na Inferência Causal" src="https://open.spotify.com/embed/episode/46VrFGBlBc0pN105CqME8S?utm_source=generator" width="100%" height="152" frameborder="0" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
+</div>
+<div class="episodio-spotify">
+<p class="episodio-titulo"><span class="episodio-num">12</span> <a href="https://open.spotify.com/episode/2KBzHR8Pn1YTBgNlJM05Bx" target="_blank" rel="noopener">Método de Controle Sintético: Fundamentos e Avanços Recentes</a> <span class="episodio-duracao">26:58</span></p>
+<iframe data-external="1" title="Método de Controle Sintético: Fundamentos e Avanços Recentes" src="https://open.spotify.com/embed/episode/2KBzHR8Pn1YTBgNlJM05Bx?utm_source=generator" width="100%" height="152" frameborder="0" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
+</div>
+<p><em>Lista atualizada em 09/12/2026.</em></p>
+</section>
 </section>
 
 
