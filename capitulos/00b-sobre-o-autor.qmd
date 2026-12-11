@@ -6,4 +6,14 @@
 
 **[Marcelo Justus](https://www.marcelojustus.com/){target="_blank"}** é economista. Doutor em Economia Aplicada pela USP. Pós-Doutorado (modalidade *Visiting Scientist*) na Harvard University. Livre Docente em Economia pela Unicamp. Professor Associado do Instituto de Economia, Unicamp, onde leciona estatística e econometria na graduação, extensão e pós-graduação. Professor dos Programas de Pós-Graduação em Economia (IE/Unicamp), Desenvolvimento Econômico (IE/Unicamp) e Economia Aplicada (Esalq/USP). Pesquisador do Centro de Estudos em Economia Aplicada, Agrícola e do Meio Ambiente (CEA, IE/Unicamp).
 
+**Saiba mais**
+
+- [Site do autor](https://www.marcelojustus.com/){target="_blank"}
+- [Perfil no Instituto de Economia da Unicamp](https://pesquisa.ie.unicamp.br/profissional/marcelo-justus/){target="_blank"}
+- [Disciplina LES5722 do Programa de Pós-Graduação em Economia Aplicada da Esalq/USP](https://www.esalq.usp.br/pg//programas/economia-aplicada/informacoes-academicas/disciplina/detalhe?sgldis=LES5722){target="_blank"}
+- Cursos de extensão a distância oferecidos pela Unicamp:
+  - [Formação de Econometristas: Fundamentos e Aplicações com R](https://www.eco.unicamp.br/extensao/curso-formacao-de-econometristas-fundamentos-e-aplicacoes-com-r){target="_blank"} ([inscrições na Extecamp](https://www.extecamp.unicamp.br/dados.asp?sigla=%82a%D6%C2%5E%E7%D9%98&of=%F7%12%A1){target="_blank"})
+  - [Fundamentos de Análise Econômica do Direito](https://www.eco.unicamp.br/extensao/curso-fundamentos-de-analise-economica-do-direito){target="_blank"}
+  - [Todos os cursos](https://www.marcelojustus.com/cursos){target="_blank"}
+
 :::
