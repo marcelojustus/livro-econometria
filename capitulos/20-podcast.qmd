@@ -8,10 +8,96 @@ Formação de Econometristas apresenta materiais introdutórios e complementares
 
 **Episódios**
 
+Sequência didática sugerida, com 12 episódios. A ordem é a de audição recomendada, não a cronológica de publicação. Todos os episódios também estão no [Spotify](https://open.spotify.com/show/49uBEo4SaWEPxvwZ7nCxq7){target="_blank"}.
+
+## Fundamentos da econometria e da causalidade {.unnumbered}
+
 ```{=html}
-<div class="podcast-spotify">
-<iframe data-external="1" title="Podcast Formação de Econometristas no Spotify" src="https://open.spotify.com/embed/show/49uBEo4SaWEPxvwZ7nCxq7?utm_source=generator" width="100%" height="352" frameborder="0" allowfullscreen allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+<div class="episodio-spotify">
+<p class="episodio-titulo"><span class="episodio-num">1</span> <a href="https://open.spotify.com/episode/7DLeCHOVKp4bvz5Y56sZ2I" target="_blank" rel="noopener">A Natureza da Econometria e dos Dados Observacionais</a> <span class="episodio-duracao">24:32</span></p>
+<iframe data-external="1" title="A Natureza da Econometria e dos Dados Observacionais" src="https://open.spotify.com/embed/episode/7DLeCHOVKp4bvz5Y56sZ2I?utm_source=generator" width="100%" height="152" frameborder="0" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
 </div>
 ```
 
-[Ouvir no Spotify](https://open.spotify.com/show/49uBEo4SaWEPxvwZ7nCxq7){target="_blank"}
+```{=html}
+<div class="episodio-spotify">
+<p class="episodio-titulo"><span class="episodio-num">2</span> <a href="https://open.spotify.com/episode/1IIcCnqO0AVDKqMFVZry1a" target="_blank" rel="noopener">Econometria: Muito Além de &quot;Rodar&quot; Regressões</a> <span class="episodio-duracao">25:10</span></p>
+<iframe data-external="1" title="Econometria: Muito Além de &quot;Rodar&quot; Regressões" src="https://open.spotify.com/embed/episode/1IIcCnqO0AVDKqMFVZry1a?utm_source=generator" width="100%" height="152" frameborder="0" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
+</div>
+```
+
+```{=html}
+<div class="episodio-spotify">
+<p class="episodio-titulo"><span class="episodio-num">3</span> <a href="https://open.spotify.com/episode/1JH6NbTi8ma4L1U8lZZgqL" target="_blank" rel="noopener">Como &quot;Provar&quot; Causalidade no Mundo Real</a> <span class="episodio-duracao">22:47</span></p>
+<iframe data-external="1" title="Como &quot;Provar&quot; Causalidade no Mundo Real" src="https://open.spotify.com/embed/episode/1JH6NbTi8ma4L1U8lZZgqL?utm_source=generator" width="100%" height="152" frameborder="0" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
+</div>
+```
+
+## Avaliação de impacto e identificação causal {.unnumbered}
+
+```{=html}
+<div class="episodio-spotify">
+<p class="episodio-titulo"><span class="episodio-num">4</span> <a href="https://open.spotify.com/episode/1RFmrGsfzHWfiWUo3I2M3u" target="_blank" rel="noopener">Boas Intenções Não Garantem Impacto de Uma Política Pública ou Programa Social</a> <span class="episodio-duracao">19:02</span></p>
+<iframe data-external="1" title="Boas Intenções Não Garantem Impacto de Uma Política Pública ou Programa Social" src="https://open.spotify.com/embed/episode/1RFmrGsfzHWfiWUo3I2M3u?utm_source=generator" width="100%" height="152" frameborder="0" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
+</div>
+```
+
+```{=html}
+<div class="episodio-spotify">
+<p class="episodio-titulo"><span class="episodio-num">5</span> <a href="https://open.spotify.com/episode/0TN9RaQ1fuKfdDFJV7ocpQ" target="_blank" rel="noopener">O Impacto Real Versus o Efeito Esperado de Uma Intervenção</a> <span class="episodio-duracao">31:32</span></p>
+<iframe data-external="1" title="O Impacto Real Versus o Efeito Esperado de Uma Intervenção" src="https://open.spotify.com/embed/episode/0TN9RaQ1fuKfdDFJV7ocpQ?utm_source=generator" width="100%" height="152" frameborder="0" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
+</div>
+```
+
+```{=html}
+<div class="episodio-spotify">
+<p class="episodio-titulo"><span class="episodio-num">6</span> <a href="https://open.spotify.com/episode/0d5lsqm1D5uwAGHcLVWDLs" target="_blank" rel="noopener">A Importância do Modelo de Resultados Potenciais na Avaliação de Impacto</a> <span class="episodio-duracao">27:22</span></p>
+<iframe data-external="1" title="A Importância do Modelo de Resultados Potenciais na Avaliação de Impacto" src="https://open.spotify.com/embed/episode/0d5lsqm1D5uwAGHcLVWDLs?utm_source=generator" width="100%" height="152" frameborder="0" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
+</div>
+```
+
+```{=html}
+<div class="episodio-spotify">
+<p class="episodio-titulo"><span class="episodio-num">7</span> <a href="https://open.spotify.com/episode/1oOLo5xtupEgeSkG4zw4QG" target="_blank" rel="noopener">Método de Aleatorização: A Ciência do Sorteio na Avaliação de Impacto de Projetos Sociais e Outras Intervenções</a> <span class="episodio-duracao">31:33</span></p>
+<iframe data-external="1" title="Método de Aleatorização: A Ciência do Sorteio na Avaliação de Impacto de Projetos Sociais e Outras Intervenções" src="https://open.spotify.com/embed/episode/1oOLo5xtupEgeSkG4zw4QG?utm_source=generator" width="100%" height="152" frameborder="0" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
+</div>
+```
+
+```{=html}
+<div class="episodio-spotify">
+<p class="episodio-titulo"><span class="episodio-num">8</span> <a href="https://open.spotify.com/episode/7q1V8TWn87dhhFNQf5Kdlv" target="_blank" rel="noopener">Do Experimento Ideal à Estratégia de Identificação</a> <span class="episodio-duracao">34:27</span></p>
+<iframe data-external="1" title="Do Experimento Ideal à Estratégia de Identificação" src="https://open.spotify.com/embed/episode/7q1V8TWn87dhhFNQf5Kdlv?utm_source=generator" width="100%" height="152" frameborder="0" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
+</div>
+```
+
+## Métodos de avaliação com dados observacionais {.unnumbered}
+
+```{=html}
+<div class="episodio-spotify">
+<p class="episodio-titulo"><span class="episodio-num">9</span> <a href="https://open.spotify.com/episode/0xEcaJaNAsRzKxjVtRfg0K" target="_blank" rel="noopener">Diferenças em Diferenças: A Intuição por Trás do Método</a> <span class="episodio-duracao">15:43</span></p>
+<iframe data-external="1" title="Diferenças em Diferenças: A Intuição por Trás do Método" src="https://open.spotify.com/embed/episode/0xEcaJaNAsRzKxjVtRfg0K?utm_source=generator" width="100%" height="152" frameborder="0" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
+</div>
+```
+
+```{=html}
+<div class="episodio-spotify">
+<p class="episodio-titulo"><span class="episodio-num">10</span> <a href="https://open.spotify.com/episode/44tdKEj8221ZayzTl9tNMT" target="_blank" rel="noopener">&quot;Gêmeos&quot; Encontrados Pelas Técnicas de Pareamento por Escore de Propensão (PSM)</a> <span class="episodio-duracao">19:16</span></p>
+<iframe data-external="1" title="&quot;Gêmeos&quot; Encontrados Pelas Técnicas de Pareamento por Escore de Propensão (PSM)" src="https://open.spotify.com/embed/episode/44tdKEj8221ZayzTl9tNMT?utm_source=generator" width="100%" height="152" frameborder="0" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
+</div>
+```
+
+```{=html}
+<div class="episodio-spotify">
+<p class="episodio-titulo"><span class="episodio-num">11</span> <a href="https://open.spotify.com/episode/46VrFGBlBc0pN105CqME8S" target="_blank" rel="noopener">O Papel das Variáveis Instrumentais (IV) na Inferência Causal</a> <span class="episodio-duracao">24:51</span></p>
+<iframe data-external="1" title="O Papel das Variáveis Instrumentais (IV) na Inferência Causal" src="https://open.spotify.com/embed/episode/46VrFGBlBc0pN105CqME8S?utm_source=generator" width="100%" height="152" frameborder="0" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
+</div>
+```
+
+```{=html}
+<div class="episodio-spotify">
+<p class="episodio-titulo"><span class="episodio-num">12</span> <a href="https://open.spotify.com/episode/2KBzHR8Pn1YTBgNlJM05Bx" target="_blank" rel="noopener">Método de Controle Sintético: Fundamentos e Avanços Recentes</a> <span class="episodio-duracao">26:58</span></p>
+<iframe data-external="1" title="Método de Controle Sintético: Fundamentos e Avanços Recentes" src="https://open.spotify.com/embed/episode/2KBzHR8Pn1YTBgNlJM05Bx?utm_source=generator" width="100%" height="152" frameborder="0" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
+</div>
+```
+
+*Lista atualizada em 09/12/2026.*

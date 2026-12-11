@@ -261,7 +261,7 @@ E[Y_i\mid X_i]-X_i'b
 \tag{3.1.4}
 $$
 
-Esse é um dos argumentos centrais do capítulo: **a regressão não precisa ser literalmente o verdadeiro modelo econômico para ser uma ferramenta estatística útil**. Ela resume a CEF por meio de sua melhor aproximação linear.
+Em síntese, **a regressão não precisa ser literalmente o verdadeiro modelo econômico para ser uma ferramenta estatística útil**. Ela resume a CEF por meio de sua melhor aproximação linear.
 
 ### Da população para a amostra: OLS
 
@@ -561,7 +561,7 @@ Se uma variável omitida não estiver relacionada ao regressor de interesse, sua
 
 Se habilidade aumenta salários e indivíduos mais habilidosos também estudam mais, então omitir habilidade tende a produzir um coeficiente de escolaridade maior.
 
-Nos dados da NLSY discutidos pelos autores, o coeficiente da escolaridade diminui à medida que controles para características familiares e habilidade são incorporados. O exemplo ilustra empiricamente a lógica da fórmula de OVB.
+Nos dados da NLSY, o coeficiente da escolaridade diminui à medida que controles para características familiares e habilidade são incorporados. O exemplo ilustra empiricamente a lógica da fórmula de OVB.
 
 ### Nem todo controle é bom controle
 
@@ -703,7 +703,7 @@ $$
 
 Portanto, em princípio, um vetor possivelmente grande de covariáveis pode ser resumido por uma única probabilidade de tratamento.
 
-O capítulo, contudo, não apresenta regressão e escore de propensão como abordagens fundamentalmente opostas. Ambas são estratégias de controle baseadas na mesma ideia: construir comparações entre unidades tratadas e não tratadas que sejam comparáveis nas características observadas.
+Angrist e Pischke, contudo, não apresentam regressão e escore de propensão como abordagens fundamentalmente opostas. Ambas são estratégias de controle baseadas na mesma ideia: construir comparações entre unidades tratadas e não tratadas que sejam comparáveis nas características observadas.
 
 Os autores enfatizam que a regressão deve ser, em geral, um ponto de partida natural para o trabalho empírico.
 
@@ -715,7 +715,7 @@ Pesos devem ser utilizados quando ajudam a fazer com que a regressão estimada c
 
 Se observações apresentam diferentes probabilidades de entrar na amostra e o objetivo é estimar uma regressão representativa da população, pode fazer sentido utilizar pesos inversamente proporcionais às probabilidades de amostragem.
 
-Os autores deixam claro, contudo, que ponderação não é uma regra automática. Sua conveniência depende do **estimando**, isto é, do parâmetro populacional que se pretende estimar.
+A ponderação, contudo, não é uma regra automática. Sua conveniência depende do **parâmetro** populacional que se pretende estimar.
 
 ### Variáveis dependentes limitadas
 

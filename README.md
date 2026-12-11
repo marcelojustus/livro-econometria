@@ -13,7 +13,7 @@ Versão atual: **3.0**.
 | **I. A natureza da econometria e dos dados** | 1. Introdução · 2. A natureza da econometria · 3. Correlação versus causalidade · 4. A natureza dos dados · 5. As quatro perguntas fundamentais · 6. O papel do econometrista e a ética do trabalho empírico |
 | **II. Fundamentos de estatística para econometria** | 7. Distribuições de probabilidade · 8. Estimação de parâmetros (inclui MQO e máxima verossimilhança) · 9. Teoria assintótica · 10. Inferência estatística |
 | **III. Experimento ideal e fundamentos da regressão** | 11. Experimento ideal · 12. Fundamentos da regressão (inclui especificação de modelos e a prática com microdados da PNAD Contínua) |
-| **IV. Variáveis instrumentais** | 13. Estimação de variáveis instrumentais |
+| **IV. Métodos alternativos de estimação** | 13. Estimação de variáveis instrumentais (dados em painel e GMM em preparação) |
 
 Ao final do livro estão a declaração de uso de inteligência artificial generativa, a bibliografia e os episódios do podcast *Formação de Econometristas*.
 

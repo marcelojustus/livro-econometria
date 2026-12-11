@@ -1,4 +1,7 @@
-# Parte IV - Variáveis Instrumentais {.unnumbered}
+# Parte IV - Métodos Alternativos de Estimação {.unnumbered}
 
-<!-- Texto de apresentação da Parte IV: o Prof. Marcelo Justus enviará em arquivo separado.
-     O título acima é provisório. -->
+Nesta parte do livro, são apresentados métodos alternativos de estimação para situações em que algumas das hipóteses clássicas do modelo de regressão não são satisfeitas, sobretudo em razão da endogeneidade dos regressores e da presença de heterogeneidade individual não observada.
+
+Inicialmente, é apresentado o método de estimação por variáveis instrumentais, que permite lidar com diferentes fontes de endogeneidade, como a omissão de variáveis relevantes, a simultaneidade e os erros de mensuração. Em seguida, são abordados os modelos de regressão com dados em painel, com ênfase nos modelos de efeitos fixos e aleatórios e nas hipóteses sobre a heterogeneidade individual não observada que fundamentam o uso de cada um deles. Por fim, são estudados os modelos dinâmicos com dados em painel e sua estimação pelo método generalizado dos momentos (GMM).
+
+Assim como nas partes anteriores do livro, a atenção estará voltada às motivações para o uso de cada método, às hipóteses em que se baseiam, às propriedades estatísticas dos estimadores e às suas limitações na pesquisa empírica.

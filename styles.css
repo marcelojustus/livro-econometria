@@ -1712,3 +1712,72 @@ body.modo-leitura #anot-barra {
     transparent
   );
 }
+
+
+/* Episódios do podcast em players compactos */
+.episodio-spotify {
+  max-width: 720px;
+
+  margin: 0 0 1.1rem;
+}
+
+.episodio-titulo {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+
+  margin: 0 0 0.35rem;
+
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.episodio-num {
+  flex: none;
+
+  min-width: 1.6em;
+
+  color: #555555;
+}
+
+.episodio-titulo a {
+  color: #111111;
+
+  text-decoration: none;
+}
+
+.episodio-titulo a:hover {
+  text-decoration: underline;
+}
+
+.episodio-duracao {
+  flex: none;
+
+  margin-left: auto;
+
+  color: #666666;
+
+  font-size: 0.85rem;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.episodio-spotify iframe {
+  display: block;
+
+  width: 100%;
+  height: 152px !important;
+
+  border: 0;
+  border-radius: 12px;
+}
+
+@media print {
+  .episodio-spotify iframe {
+    display: none !important;
+  }
+
+  .episodio-spotify {
+    margin-bottom: 0.4rem;
+  }
+}
