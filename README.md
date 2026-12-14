@@ -31,19 +31,23 @@ Ao final do livro estão a declaração de uso de inteligência artificial gener
 
 ```
 .
-├── index.qmd              # documento principal: metadados e ordem dos capítulos
-├── capitulos/             # um .qmd por capítulo, parte ou seção do livro
-├── styles.css             # aparência (cabeçalho, índices, capa, impressão, anotações)
-├── leitura.js             # paginação, modo de leitura, índices e botão de PDF
-├── anotacoes.js           # destaques e desenhos do leitor
-├── referencias.bib        # referências bibliográficas
-├── apa.csl                # estilo de citação APA
-├── apps/                  # simulador do quincunx (cópia legível; o livro usa a versão embutida)
-├── fonts/                 # fonte Bodoni Moda da capa (licença SIL OFL em fonts/LICENSES.txt)
-├── capa.png               # imagem da capa para pré-visualização em buscadores e redes sociais
-├── sitemap.xml            # mapa do site para o Google Search Console
-├── fig1_simulacao_tiros.png
-└── foto-justus.jpg
+├── index.qmd                     # documento principal: metadados e ordem dos capítulos
+├── capitulos/                    # um .qmd por capítulo, parte ou seção do livro
+├── estilo/
+│   ├── styles.css                # aparência (cabeçalho, índices, capa, impressão, anotações)
+│   └── fonts/                    # fonte Bodoni Moda da capa (licença SIL OFL em LICENSES.txt)
+├── scripts/
+│   ├── leitura.js                # paginação, modo de leitura, índices e botão de PDF
+│   └── anotacoes.js              # destaques e desenhos do leitor
+├── referencias/
+│   ├── referencias.bib           # referências bibliográficas
+│   └── apa.csl                   # estilo de citação APA
+├── imagens/                      # capa.png (prévia em buscadores e redes sociais),
+│                                 # foto-justus.jpg e fig1_simulacao_tiros.png
+├── icones/                       # ícone do livro na aba, nos favoritos e no celular (favicon)
+├── apps/                         # simulador do quincunx (cópia legível; o livro usa a versão embutida)
+├── sitemap.xml                   # mapa do site (fica na raiz para o Google Search Console)
+└── googleea17ba22613b5439.html   # verificação do Google (precisa ficar na raiz)
 ```
 
 ## Como renderizar

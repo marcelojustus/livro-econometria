@@ -1,0 +1,780 @@
+# Econometria de Dados em Painel: Efeitos Fixos, Efeitos Aleatórios e Modelos Dinâmicos {#sec-dados-painel}
+
+**Pacotes utilizados neste capítulo.** Os exemplos usam o `plm` (estimação e testes de modelos de dados em painel, inclusive GMM, e as bases `Grunfeld` e `EmplUK`), o `lmtest` (função `coeftest()`) e o `sandwich` (matrizes de covariância robustas). Todos são carregados no bloco abaixo.
+
+```{r}
+#| code-fold: true
+#| code-summary: "Mostrar pacotes utilizados neste capítulo"
+
+pacotes <- c("plm", "lmtest", "sandwich")
+
+for (pacote in pacotes) {
+  if (!requireNamespace(pacote, quietly = TRUE)) {
+    install.packages(pacote, dependencies = TRUE)
+  }
+  library(pacote, character.only = TRUE)
+}
+```
+
+## Introdução e fundamentos dos dados em painel
+
+A econometria de dados em painel estuda unidades de observação, como indivíduos, domicílios, empresas, municípios ou países, acompanhadas ao longo do tempo. Esses conjuntos de dados também são chamados de dados longitudinais. Formalmente, um conjunto de dados em painel combina a dimensão de corte transversal (*cross-section*), indexada por $i = 1, 2, \dots, N$, com a dimensão temporal de séries temporais, indexada por $t = 1, 2, \dots, T$. O total de observações é $O = \sum_{i=1}^N T_i$, em que $T_i$ é o número de períodos observados para a unidade $i$. Quando as mesmas $N$ unidades são observadas em todos os $T$ períodos considerados, o painel é **balanceado**, totalizando $NT$ observações; quando há unidades sem observações em parte desses períodos, o painel é **desbalanceado**. A igualdade dos valores de $T_i$ não é, isoladamente, suficiente para garantir balanceamento se as unidades forem observadas em períodos diferentes (Wooldridge, [2002](#ref-wooldridge-2002); Croissant & Millo, [2019](#ref-croissant-millo-2019)).
+
+### Motivação Econométrica e Vantagens Práticas
+
+Uma razão importante para utilizar dados em painel é poder controlar a **heterogeneidade não observada invariante no tempo** (Justus, [2021](#ref-justus-2021); Wooldridge, [2002](#ref-wooldridge-2002)). Em um corte transversal, muitas características que afetam a variável dependente não são observadas. Habilidade individual, práticas de gestão e características geográficas são exemplos de fatores que podem estar relacionados aos regressores e produzir viés de variável omitida.
+
+Com observações repetidas, os estimadores de efeitos fixos e de primeiras diferenças permitem retirar do modelo os componentes individuais que não mudam no tempo. Isso, porém, não garante, por si só, a consistência do estimador nem a identificação causal. Ainda é necessário considerar a exogeneidade dos regressores, os fatores omitidos que variam no tempo, a simultaneidade, os erros de medida, a seleção amostral e a especificação adotada. As demais vantagens potenciais incluem:
+
+* **Mais informação amostral:** a dimensão temporal pode aumentar a variabilidade disponível e a precisão de estimação, mas esses ganhos não são automáticos e dependem da dependência entre observações e da estrutura dos regressores.
+* **Análise da dinâmica:** observações sucessivas permitem estudar persistência e ajustamentos intertemporais, desde que se adotem modelos e hipóteses compatíveis com os processos de interesse.
+* **Redução de problemas de agregação:** dados mais desagregados podem preservar heterogeneidades encobertas por séries agregadas, embora essa vantagem dependa da unidade de observação e da qualidade dos dados.
+
+É importante distinguir associação condicional de efeito causal: dispor de dados em painel não substitui uma estratégia de identificação (Angrist & Pischke, [2009](#ref-angrist2009mostly), cap. 5; [2015](#ref-angrist2015mastering), cap. 5; Justus, [2021](#ref-justus-2021)).
+
+### Notação
+
+Adotamos principalmente a notação de Wooldridge ([2002](#ref-wooldridge-2002), capítulos 10 e 11), com pequenas adaptações para manter a apresentação uniforme. As referências a essa obra correspondem à primeira edição, de 2002.
+
+Considere o seguinte modelo de regressão com efeito individual não observado:
+
+$$y_{it} = \mathbf{x}_{it}\boldsymbol{\beta} + c_i + u_{it}, \quad i = 1, 2, \dots, N; \quad t = 1, 2, \dots, T$$
+
+Nessa equação:
+
+* $y_{it}$ representa a variável dependente escalar observada para a unidade $i$ no período $t$.
+* $\mathbf{x}_{it}$ é um vetor linha $1 \times K$ de variáveis explicativas observáveis para a unidade $i$ no período $t$. Esse vetor pode incluir uma constante e variáveis que variam entre indivíduos e no tempo (ex.: renda, investimento), variáveis invariantes no tempo (ex.: gênero, distância geográfica) ou variáveis constantes entre indivíduos que variam apenas no tempo (ex.: dummies anuais, taxa de inflação nacional).
+* $\boldsymbol{\beta}$ é o vetor coluna $K \times 1$ de coeficientes populacionais de interesse, interpretáveis como efeitos parciais condicionais sob as hipóteses do modelo; sua interpretação causal exige hipóteses adicionais.
+* $c_i$ é o **efeito não observado** (também denominado *heterogeneidade individual não observada* ou *componente individual*). Trata-se de um componente não observado pelo pesquisador e constante ao longo do tempo para cada unidade $i$. Na abordagem de Wooldridge, pode ser tratado como variável aleatória, inclusive correlacionada com os regressores.
+* $u_{it}$ é o **erro idiossincrático** (ou *choque residual*), que varia tanto na dimensão individual $i$ quanto na dimensão temporal $t$. A condição $\operatorname{E}[u_{it}\mid\mathbf{x}_{i1},\dots,\mathbf{x}_{iT},c_i]=0$ é a **hipótese de exogeneidade estrita** apresentada adiante para os modelos tradicionais de painel (POLS, FE, FD e RE), observadas as condições específicas de cada estimador. **Não é uma hipótese geral dos modelos dinâmicos**, nos quais se utilizam condições de momento apropriadas.
+* $v_{it} \equiv c_i + u_{it}$ define o **erro composto** do modelo.
+
+Para modelos dinâmicos, nos quais defasagens da variável dependente entram como regressores, a notação estende-se, em uma especificação autorregressiva estável, para:
+
+$$y_{it} = \rho y_{i,t-1} + \mathbf{x}_{it}\boldsymbol{\beta} + c_i + u_{it}, \quad |\rho| < 1.$$
+
+A restrição $|\rho|<1$ descreve uma dinâmica estável nesse exemplo, mas não é uma exigência geral da teoria assintótica com $N\to\infty$ e $T$ fixo. Quando a série é muito persistente, os instrumentos do GMM em diferenças podem se tornar fracos (Wooldridge, [2002](#ref-wooldridge-2002), seção 11.1; Blundell e Bond, [1998](#ref-blundell-bond-1998)).
+
+Aplicando a primeira diferença ($\Delta y_{it} = y_{it} - y_{i,t-1}$), obtemos:
+
+$$\Delta y_{it} = \rho \Delta y_{i,t-1} + \Delta \mathbf{x}_{it}\boldsymbol{\beta} + \Delta u_{it}$$
+
+Como $\Delta c_i = c_i - c_i = 0$, o efeito individual é eliminado da equação diferenciada.
+
+
+
+## Modelos tradicionais de painel: efeitos fixos e efeitos aleatórios
+
+O estudo dos modelos tradicionais de painel distingue as hipóteses sobre a relação entre o componente individual $c_i$ e os regressores $\mathbf{x}_{it}$, além das condições sobre o erro idiossincrático, a estrutura de covariância e a variação disponível para identificação. A escolha do estimador não pode ser fundamentada apenas na covariância entre $\mathbf{x}_{it}$ e $c_i$.
+
+### O Modelo de Dados Empilhados (*Pooled OLS*)
+
+O MQO empilhado (*Pooled OLS*) reúne as observações das unidades e dos períodos em uma regressão comum, sem incluir efeitos individuais específicos. Em um painel balanceado, utiliza até $NT$ observações:
+
+$$y_{it} = \mathbf{x}_{it}\boldsymbol{\beta} + v_{it}, \quad \text{onde } v_{it} = c_i + u_{it}$$
+
+**Objetivo**
+O MQO empilhado é um ponto de partida simples, pois estima uma regressão comum sem transformar previamente as variáveis.
+
+**Propriedades econométricas e limitações**
+
+Uma condição suficiente usual para a consistência de MQO empilhado é a ortogonalidade do erro composto em relação aos regressores, acompanhada das condições de posto e regularidade:
+
+$$\operatorname{E}[\mathbf{x}_{it}'v_{it}]=\mathbf{0},\qquad v_{it}=c_i+u_{it}.$$
+
+Essa igualdade, isoladamente, não implica as duas condições separadas $\operatorname{E}[\mathbf{x}_{it}'c_i]=\mathbf{0}$ e $\operatorname{E}[\mathbf{x}_{it}'u_{it}]=\mathbf{0}$; a imposição separada de ambas é uma condição suficiente mais forte e usualmente conveniente. Se $c_i$ estiver correlacionado com os regressores, poderá haver viés de variável omitida no estimador empilhado (Wooldridge, [2002](#ref-wooldridge-2002); Croissant & Millo, [2019](#ref-croissant-millo-2019)).
+
+Sob o modelo clássico de componentes de erro, com $c_i$ ortogonal a $u_{it}$ e $u_{it}$ sem autocorrelação serial, para $t\ne s$ temos:
+
+$$\operatorname{Cov}(v_{it},v_{is})=\operatorname{Var}(c_i)=\sigma_c^2.$$
+
+Quando há correlação intragrupo, a matriz convencional de covariância dos coeficientes de MQO, que supõe observações sem essa dependência, não é adequada. Os erros-padrão podem ficar distorcidos. A direção da distorção depende da amostra e dos regressores. Para inferência, uma alternativa é utilizar erros-padrão robustos agrupados por unidade, respeitadas suas condições de validade. A correção dos erros-padrão, porém, não elimina eventual inconsistência dos coeficientes.
+
+### O Modelo e Estimador de Efeitos Fixos (*Within Estimator*)
+
+O estimador de Efeitos Fixos (FE) permite que o componente individual $c_i$ tenha qualquer relação de correlação com os regressores $\mathbf{x}_{it}$. Essa correlação pode ser nula ou diferente de zero.
+
+Na abordagem apresentada por Wooldridge ([2002](#ref-wooldridge-2002)), chamar um estimador de "efeitos fixos" não exige tratar $c_i$ como uma constante não aleatória. O aspecto central é permitir correlação entre $c_i$ e os regressores observados.
+
+**Transformação *Within* (Centralização na Média Individual)**
+Para retirar $c_i$ da equação, o estimador de efeitos fixos utiliza a transformação *within* (*time-demeaning*). Primeiro, calculam-se as médias temporais de cada unidade:
+
+$$\bar{y}_i = \frac{1}{T} \sum_{t=1}^T y_{it}, \quad \bar{\mathbf{x}}_i = \frac{1}{T} \sum_{t=1}^T \mathbf{x}_{it}, \quad \bar{u}_i = \frac{1}{T} \sum_{t=1}^T u_{it}$$
+
+Como $c_i$ não varia no tempo, $\bar{c}_i = c_i$. Subtraindo a equação das médias da equação original, obtemos:
+
+$$(y_{it} - \bar{y}_i) = (\mathbf{x}_{it} - \bar{\mathbf{x}}_i)\boldsymbol{\beta} + (c_i - c_i) + (u_{it} - \bar{u}_i)$$
+
+$$\ddot{y}_{it} = \ddot{\mathbf{x}}_{it}\boldsymbol{\beta} + \ddot{u}_{it}$$
+
+Aqui, $\ddot{y}_{it} \equiv y_{it} - \bar{y}_i$, $\ddot{\mathbf{x}}_{it} \equiv \mathbf{x}_{it} - \bar{\mathbf{x}}_i$ e $\ddot{u}_{it} \equiv u_{it} - \bar{u}_i$. Como $(c_i - c_i) = 0$, o componente individual não observado é eliminado da equação transformada.
+
+**Estimador de MQO sobre os dados transformados**
+O estimador de efeitos fixos $\hat{\boldsymbol{\beta}}_{\text{FE}}$ é obtido aplicando MQO às variáveis transformadas $\ddot{y}_{it}$ e $\ddot{\mathbf{x}}_{it}$, após retirar as colunas sem variação *within* e quaisquer outras colunas linearmente dependentes:
+
+$$\hat{\boldsymbol{\beta}}_{\text{FE}} = \left( \sum_{i=1}^N \sum_{t=1}^T \ddot{\mathbf{x}}_{it}' \ddot{\mathbf{x}}_{it} \right)^{-1} \left( \sum_{i=1}^N \sum_{t=1}^T \ddot{\mathbf{x}}_{it}' \ddot{y}_{it} \right).$$
+
+Na expressão acima, $\ddot{\mathbf{x}}_{it}$ designa somente o subvetor de regressores identificáveis após a transformação, e $\boldsymbol{\beta}$ o subvetor correspondente de coeficientes. Para evitar ambiguidade, denotamos por $K_w$ o número de inclinações linearmente independentes após a transformação *within*. A identificação requer posto pleno da matriz transformada (Wooldridge, [2002](#ref-wooldridge-2002), hipóteses FE.1 e FE.2, seção 10.5.1).
+
+**Identificação e exogeneidade estrita**
+Uma condição suficiente importante para a consistência do estimador de efeitos fixos, quando $N\to\infty$ e $T$ é fixo, é a **exogeneidade estrita** dos erros idiossincrásicos em relação à trajetória completa dos regressores, condicional ao efeito individual, juntamente com identificação (posto pleno das variáveis transformadas) e condições de regularidade. Sob hipóteses apropriadas de amostragem, também se obtém não viés condicional:
+
+$$\text{E}[u_{it} \mid \mathbf{x}_{i1}, \mathbf{x}_{i2}, \dots, \mathbf{x}_{iT}, c_i] = 0, \quad t = 1, \dots, T$$
+
+A exogeneidade estrita pode falhar quando:
+
+1. Houver realimentação (*feedback*) de $u_{it}$ para regressores futuros $\mathbf{x}_{i,t+s}$ (variáveis pré-determinadas).
+2. O modelo incluir a defasagem da variável dependente $y_{i,t-1}$ como regressor (modelos dinâmicos).
+
+**Contribuições e limitações do estimador FE**
+
+* **Contribuição**: Elimina o componente individual invariante no tempo $c_i$ e, sob as demais hipóteses do modelo, evita o viés de variável omitida associado a esse componente, mesmo quando ele está correlacionado com $\mathbf{x}_{it}$.
+* **Limitação Principal**: Como a transformação *Within* calcula $\mathbf{x}_{it} - \bar{\mathbf{x}}_i$, qualquer variável $x_{k,it}$ que seja puramente invariante no tempo para o indivíduo $i$ (por exemplo, raça, sexo, distância geográfica ou escolaridade inicial em adultos) resulta em $\ddot{x}_{k,it} = 0$. Consequentemente, o estimador de Efeitos Fixos **impossibilita a estimação dos parâmetros de variáveis invariantes no tempo** (Wooldridge, [2002](#ref-wooldridge-2002)).
+* **Graus de liberdade:** no painel balanceado, com efeitos exclusivamente individuais e $K_w$ inclinações identificáveis, os graus de liberdade residuais da especificação FE são $NT-N-K_w=N(T-1)-K_w$. O resultado muda com efeitos temporais, amostras incompletas, colinearidade e outras restrições.
+
+### O Estimador de Primeiras Diferenças (*First Differences - FD*)
+
+Outra forma de eliminar $c_i$ é subtrair observações de períodos consecutivos.
+
+**Transformação de primeira diferença**
+Subtrai-se a equação do período $t-1$ da equação do período $t$:
+
+$$(y_{it} - y_{i,t-1}) = (\mathbf{x}_{it} - \mathbf{x}_{i,t-1})\boldsymbol{\beta} + (c_i - c_i) + (u_{it} - u_{i,t-1})$$
+
+$$\Delta y_{it} = \Delta \mathbf{x}_{it}\boldsymbol{\beta} + \Delta u_{it}, \quad t = 2, 3, \dots, T$$
+
+O estimador de Primeiras Diferenças $\hat{\boldsymbol{\beta}}_{\text{FD}}$ é obtido aplicando MQO às variáveis diferenciadas, após retirar colunas com diferenças nulas ou linearmente dependentes. Assim, a fórmula abaixo vale para o subvetor de regressores com posto pleno em diferenças. O intercepto individual constante é eliminado; um intercepto na equação diferenciada pode surgir, por exemplo, de uma tendência temporal comum na equação em níveis:
+
+$$\hat{\boldsymbol{\beta}}_{\text{FD}} = \left( \sum_{i=1}^N \sum_{t=2}^T \Delta \mathbf{x}_{it}' \Delta \mathbf{x}_{it} \right)^{-1} \left( \sum_{i=1}^N \sum_{t=2}^T \Delta \mathbf{x}_{it}' \Delta y_{it} \right)$$
+
+**Comparação entre efeitos fixos (FE) e Primeiras Diferenças (FD)**
+
+* **Caso $T = 2$**: Em um painel balanceado com as mesmas observações e variáveis, FE e FD produzem **coeficientes angulares idênticos** e inferência equivalente quando os estimadores de variância e suas correções de graus de liberdade são compatibilizados. Diferenças de erros-padrão entre programas ou comandos podem decorrer de normalizações distintas. Wooldridge ([2002](#ref-wooldridge-2002), seção 10.7.1) demonstra a equivalência teórica.
+* **Caso $T > 2$**: Os dois estimadores geralmente diferem. Sob exogeneidade e as condições usuais de comparação, a eficiência relativa depende da estrutura de autocorrelação dos erros idiossincrásicos $u_{it}$:
+  - Se $u_{it}$ for não autocorrelacionado (ruído branco), o estimador de Efeitos Fixos (FE) é assintoticamente mais eficiente que o de Primeiras Diferenças (FD).
+  - Se $u_{it}$ seguir um passeio aleatório ($u_{it} = u_{i,t-1} + e_{it}$), as primeiras diferenças $\Delta u_{it} = e_{it}$ tornam-se serialmente não autocorrelacionadas. Nesse caso, o estimador de Primeiras Diferenças (FD) é mais eficiente que o de Efeitos Fixos (Wooldridge, [2002](#ref-wooldridge-2002)).
+
+### O Modelo e Estimador de Efeitos Aleatórios (*Random Effects / FGLS*)
+
+O modelo convencional de Efeitos Aleatórios (RE) requer, além de condições sobre os erros idiossincráticos, a exogeneidade do componente individual em relação à trajetória dos regressores observáveis. Uma hipótese usual mais forte é $\operatorname{E}[c_i\mid\mathbf{x}_{i1},\ldots,\mathbf{x}_{iT}]=\operatorname{E}[c_i]$; ela implica a seguinte condição de covariância:
+
+$$\text{Cov}(\mathbf{x}_{it}, c_i) = \mathbf{0}, \quad t = 1, 2, \dots, T$$
+
+Sob essas hipóteses, $c_i$ não gera viés de variável omitida e passa a compor a estrutura de erros do modelo. O erro composto é dado por $v_{it} = c_i + u_{it}$, apresentando autocorrelação intragrupo estrutural.
+
+**O Estimador Mínimos Quadrados Generalizados Factíveis (MQGL) e a Transformação Quase-Within**
+Na especificação clássica, o estimador de Efeitos Aleatórios utiliza Mínimos Quadrados Generalizados Factíveis (FGLS) e pode alcançar ganhos de eficiência assintótica **sob as hipóteses apropriadas de exogeneidade e de estrutura de covariância**. A transformação efetua centralização parcial na média (*quasi-time-demeaning*) (Wooldridge, [2002](#ref-wooldridge-2002), seções 10.4 e 10.7.2):
+
+$$(y_{it}-\theta\bar y_i)=(\mathbf{x}_{it}-\theta\bar{\mathbf{x}}_i)\boldsymbol\beta+(1-\theta)c_i+(u_{it}-\theta\bar u_i).$$
+
+A constante, quando incluída em $\mathbf{x}_{it}$, é transformada em $1-\theta$; portanto, **não se acrescenta separadamente** um termo $(1-\theta)\beta_0$ à equação acima.
+
+O parâmetro de ponderação $\theta$, com $0 \le \theta \le 1$, é dado por:
+
+$$\theta = 1 - \sqrt{\frac{\sigma_u^2}{\sigma_u^2 + T \sigma_c^2}}$$
+
+Aqui, $\sigma_u^2 = \text{Var}(u_{it})$ é a variância do erro idiossincrástico e $\sigma_c^2 = \text{Var}(c_i)$ é a variância do efeito individual.
+
+**Comportamento limite do parâmetro $\theta$**
+
+1. **Se $\sigma_c^2 = 0$**: O efeito individual não possui variabilidade ($\theta = 0$). A transformação quase-Within reduz-se a $y_{it} - 0 = y_{it}$, e o estimador de Efeitos Aleatórios coincide exatamente com o **Pooled OLS**.
+2. **Se $\sigma_c^2/\sigma_u^2 \to \infty$ ou $T\to\infty$ mantendo $\sigma_c^2>0$ e os componentes pertinentes fixos**: $\theta\to1$. A transformação RE aproxima-se da centralização total na média. Isso não implica, sem condições adicionais, a convergência dos estimadores em qualquer sequência assintótica.
+
+**Estimação factível dos componentes de variância**
+Como $\sigma_u^2$ e $\sigma_c^2$ são desconhecidos na população, o parâmetro $\theta$ precisa ser estimado amostralmente ($\hat{\theta}$). Vários métodos de estimação dos componentes de variância estão disponíveis na literatura econométrica (Croissant & Millo, [2019](#ref-croissant-millo-2019)):
+
+* **Swamy e Arora ([1972](#ref-swamy-arora-1972))**: Método padrão (`random.method = "swar"`). Utiliza os resíduos do modelo Within para estimar $\sigma_u^2$ e os resíduos do modelo Between para estimar $\sigma_c^2$.
+* **Wallace e Hussain ([1969](#ref-wallace-hussain-1969))**: Utiliza os resíduos da regressão Pooled OLS.
+* **Amemiya ([1971](#ref-amemiya-1971))**: Utiliza os resíduos do modelo Within aplicados às variáveis originais.
+* **Nerlove ([1971](#ref-nerlove-1971))**: Baseia-se nas estimativas dos efeitos fixos individuais do modelo Within.
+
+**Vantagens do estimador RE**
+
+1. Permite estimar os coeficientes de variáveis explicativas invariantes no tempo.
+2. Pode ser mais eficiente que FE sob exogeneidade dos componentes, estrutura de covariância corretamente especificada e demais condições do modelo RE.
+
+### Quadro comparativo dos estimadores tradicionais
+
+A @tbl-painel-estimadores resume os quatro estimadores lineares. A comparação não dispensa a análise da exogeneidade do erro idiossincrático e da matriz de covariância.
+
+| Estimador | Relação permitida entre $\mathbf{x}_{it}$ e $c_i$ | Transformação | Variáveis invariantes no tempo | Observação sobre consistência e eficiência |
+| :--- | :--- | :--- | :--- | :--- |
+| **MQO empilhado** | Requer ortogonalidade do erro composto, sob condições usuais | Nenhuma | Estimáveis | Pode ser consistente, mas ineficiente sob correlação intragrupo |
+| **Efeitos fixos (FE)** | Permite correlação arbitrária com $c_i$ | Desvios das médias individuais | Não identificadas diretamente | Exige exogeneidade apropriada de $u_{it}$ e variação *within* |
+| **Primeiras diferenças (FD)** | Permite correlação arbitrária com $c_i$ | Diferenças entre períodos | Não identificadas diretamente | Eficiência relativa depende da autocorrelação de $u_{it}$ |
+| **Efeitos aleatórios (RE)** | Requer exogeneidade do componente individual | Quase centralização | Estimáveis | Potenciais ganhos de eficiência dependem das hipóteses RE e da estrutura de variâncias |
+
+: Quadro comparativo dos estimadores tradicionais de painel. {#tbl-painel-estimadores}
+
+**Efeitos de tempo e efeitos bidirecionais.** Quando há choques comuns a todas as unidades, uma extensão é $y_{it}=\mathbf{x}_{it}\boldsymbol\beta+c_i+\lambda_t+u_{it}$, em que $\lambda_t$ representa efeitos temporais. O modelo com efeitos individuais e temporais é chamado de *two-way fixed effects* na especificação tradicional. A inclusão de efeitos de tempo controla choques aditivos comuns, mas não resolve automaticamente tendências diferenciais ou dependência transversal residual. No `plm`, `effect = "twoways"` permite essa extensão quando compatível com o estimador (Croissant & Millo, [2019](#ref-croissant-millo-2019), seções 2.5 e 4.1).
+
+## Testes de especificação e diagnóstico dos modelos tradicionais de painel
+
+Os testes a seguir permitem comparar especificações de MQO empilhado, efeitos fixos (FE) e efeitos aleatórios (RE). Nenhum deles, isoladamente, verifica todas as condições de identificação ou determina qual estimador deve ser utilizado. Os resultados precisam ser interpretados à luz das hipóteses de cada teste.
+
+### Teste F para Efeitos Individuais
+
+O teste compara a especificação empilhada, com intercepto comum, à alternativa com **interceptos individuais distintos**, mantendo as mesmas variáveis com inclinações comuns. Na fórmula clássica abaixo, supõe-se painel balanceado e $K_w$ regressores com variação *within* identificável, presentes nas duas regressões estimadas sobre exatamente a mesma amostra. As hipóteses são:
+
+* $H_0:\alpha_1=\alpha_2=\cdots=\alpha_N$ (um único intercepto é suficiente).
+* $H_1$: pelo menos dois interceptos individuais diferem.
+
+A estatística usa as somas de quadrados dos resíduos (SQR) dos dois modelos estimados na mesma amostra:
+
+$$F=\frac{(\mathrm{SQR}_{\mathrm{POLS}}-\mathrm{SQR}_{\mathrm{FE}})/(N-1)}{\mathrm{SQR}_{\mathrm{FE}}/(NT-N-K_w)}\ \sim\ F_{N-1,\,NT-N-K_w}\quad\text{sob }H_0.$$
+
+A expressão baseada na diferença entre os $R^2$ *within* e empilhado **não é genericamente válida**, pois esses $R^2$ podem usar decomposições de variância distintas. A distribuição F indicada depende das hipóteses clássicas, incluindo as condições de esfericidade. No `plm`, utiliza-se `pFtest(mod.within, mod.pooling)` (Croissant & Millo, [2019](#ref-croissant-millo-2019), cap. 4). A rejeição indica que a hipótese de interceptos iguais não é compatível com os dados, sob as condições do teste. Ela não demonstra, isoladamente, que FE identifica efeitos causais.
+
+### Teste de Breusch-Pagan para Efeitos Não Observados (Multiplicador de Lagrange)
+
+O teste de Breusch e Pagan ([1980](#ref-breusch-pagan-1980)) avalia, a partir dos resíduos do MQO empilhado, se a variância de $c_i$ é nula. Sua aplicação depende das hipóteses do modelo de componentes de erro.
+
+**Hipóteses do teste**
+
+* $H_0: \sigma_c^2 = \operatorname{Var}(c_i) = 0$ (ausência desse componente de variância; isso, isoladamente, não garante exogeneidade ou adequação geral do MQO empilhado).
+* $H_1: \sigma_c^2 = \operatorname{Var}(c_i)>0$ (Há heterogeneidade individual não observada no modelo de componentes de erro).
+
+**Estatística do teste $LM$**
+
+$$LM = \frac{NT}{2(T - 1)} \left[ \frac{\sum_{i=1}^N \left( \sum_{t=1}^T \hat{v}_{it} \right)^2}{\sum_{i=1}^N \sum_{t=1}^T \hat{v}_{it}^2} - 1 \right]^2 \sim \chi^2_1$$
+
+Aqui, $\hat{v}_{it}$ são os resíduos do MQO empilhado. A rejeição de $H_0$ sugere a presença de um componente individual na estrutura de erros, desde que as hipóteses do teste sejam atendidas. Isso não garante que RE seja consistente ou superior a FE. A distribuição de referência indicada é a aproximação clássica adotada para essa versão do teste e não deve ser extrapolada para estruturas de erro arbitrárias. A exogeneidade de $c_i$ deve ser avaliada separadamente. No pacote `plm`, utiliza-se a função `plmtest()`. Honda ([1985](#ref-honda-1985)) e King e Wu ([1997](#ref-king-wu-1997)) propuseram alternativas unilaterais para testes de componentes de erro.
+
+### Teste de Especificação de Hausman
+
+O teste de Hausman ([1978](#ref-hausman-1978)) compara as estimativas de **Efeitos Fixos (FE)** e **Efeitos Aleatórios (RE)** sob hipóteses específicas. Seu resultado é um elemento de diagnóstico, e não um critério automático e suficiente para selecionar o estimador.
+
+**Lógica do Teste**
+
+* Sob a hipótese nula de exogeneidade do componente individual, e satisfeitas as hipóteses clássicas de covariância, FE e RE são consistentes; RE pode ser mais eficiente que FE.
+* Sob a alternativa de correlação relevante entre $c_i$ e os regressores, o RE convencional pode tornar-se inconsistente, enquanto FE permanece consistente se suas próprias condições de identificação e exogeneidade do erro idiossincrático forem atendidas.
+
+**Estatística do teste de Hausman ($H$)**
+
+$$H = (\hat{\boldsymbol{\beta}}_{\text{FE}} - \hat{\boldsymbol{\beta}}_{\text{RE}})' \left[ \text{Var}(\hat{\boldsymbol{\beta}}_{\text{FE}}) - \text{Var}(\hat{\boldsymbol{\beta}}_{\text{RE}}) \right]^{-1} (\hat{\boldsymbol{\beta}}_{\text{FE}} - \hat{\boldsymbol{\beta}}_{\text{RE}}) \sim \chi^2_K$$
+
+Em que $K$ representa o número de coeficientes de variáveis variantes no tempo comparados.
+
+**Decisão**
+
+* **Rejeição de $H_0$ ($p\text{-valor} < 0{,}05$)**: Há incompatibilidade estatística entre os dois estimadores sob as hipóteses mantidas; isso constitui evidência contra a exogeneidade requerida pelo RE convencional **se** o FE for consistente e os demais pressupostos do teste forem atendidos. Não permite atribuir necessariamente o resultado apenas a $\operatorname{Cov}(\mathbf x_{it},c_i)\ne0$.
+* **Não Rejeição de $H_0$ ($p\text{-valor} \ge 0{,}05$)**: Não há evidência estatística de endogeneidade do efeito individual. **Não se demonstra a validade de RE** apenas pela ausência de rejeição. A escolha deve também considerar as hipóteses substantivas de exogeneidade e a precisão do teste.
+
+**Teste robusto de Hausman por regressão auxiliar e abordagem de Mundlak**
+
+A estatística clássica de Hausman utiliza uma relação específica entre as matrizes de covariância de FE e RE sob a hipótese nula. Na presença de heterocedasticidade ou correlação serial, uma alternativa é o **teste baseado em regressão auxiliar** de Wooldridge, que testa a redundância dos regressores transformados adicionais e admite matriz robusta de covariância. No `plm`, a implementação e a saída do teste robusto estão apresentadas na [Seção 6.2](#sec-estimacao-tradicional), após o carregamento dos dados. Isso permite executar o exemplo durante a compilação do Quarto.
+
+
+A regressão auxiliar de `phtest(method = "aux")` usa regressores quasi-demeaned do modelo RE acrescidos dos regressores plenamente centralizados do FE. Wooldridge ([2002](#ref-wooldridge-2002), seção 10.7.3, equações 10.79–10.80) mostra que **o teste correspondente é equivalente ao teste baseado nas médias individuais proposto por Mundlak ([1978](#ref-mundlak-1978))**, sob as hipóteses e transformações apropriadas. Isso não significa que as duas regressões tenham idêntica parametrização. Uma representação da abordagem de efeitos aleatórios correlacionados é:
+
+$$y_{it}=\mathbf{x}_{it}\boldsymbol\beta+\bar{\mathbf{x}}_i\boldsymbol\gamma+a_i+u_{it},$$
+
+com $a_i$ não correlacionado com a trajetória dos regressores sob a especificação adotada. O teste conjunto de $H_0:\boldsymbol\gamma=\mathbf0$ avalia a restrição de ausência dessa dependência sistemática nas médias, dentro da forma funcional especificada e sob hipóteses que permitam a interpretação do teste. O teste conjunto em Mundlak e o teste auxiliar de Hausman examinam, sob as condições descritas, restrições equivalentes, embora implementados por regressões parametrizadas de forma distinta (Wooldridge, [2002](#ref-wooldridge-2002), seção 10.7.3; Croissant e Millo, [2019](#ref-croissant-millo-2019), seção 5.1.3). A forma robusta requer matriz de covariância adequada à heterocedasticidade e à dependência intragrupo.
+
+### Inferência Robusta e Testes de Autocorrelação
+
+Para fazer inferência, é necessário considerar a estrutura dos erros idiossincráticos e a possibilidade de dependência entre as unidades.
+
+* **Autocorrelação em painéis FE:** `pwartest()` implementa o teste de Wooldridge baseado nos resíduos *within*. `pwfdtest(..., h0 = "fe")` testa, a partir das primeiras diferenças, a hipótese correspondente à ausência de autocorrelação nos erros originais. O padrão de `pwfdtest()` é `h0 = "fd"`, hipótese **distinta**, de ausência de autocorrelação nos erros diferenciados. A função `pbgtest()` implementa uma adaptação do teste de Breusch-Godfrey, não sendo sinônimo do teste de Wooldridge.
+* **Erros-padrão agrupados:** `vcovHC(modelo, method = "arellano", cluster = "group")` acomoda heterocedasticidade e formas gerais de correlação dentro da unidade, sob condições assintóticas apropriadas. Esse agrupamento **não resolve automaticamente** dependência contemporânea entre diferentes unidades (Arellano, [1987](#ref-arellano-1987); Croissant & Millo, [2019](#ref-croissant-millo-2019)).
+* **Dependência transversal e efeitos temporais:** quando plausível, devem-se considerar efeitos de tempo, testes de dependência transversal e matrizes de covariância compatíveis com a estrutura de dependência (Croissant & Millo, [2019](#ref-croissant-millo-2019), caps. 4 e 5; Angrist & Pischke, [2009](#ref-angrist2009mostly), cap. 8).
+
+## Modelos dinâmicos de painel e o problema da endogeneidade
+
+Em muitas aplicações, o comportamento atual depende de decisões anteriores. Isso ocorre, por exemplo, quando há inércia, custos de ajustamento, hábitos de consumo ou persistência tecnológica. Podemos representar essa dinâmica incluindo a variável dependente defasada, $y_{i,t-1}$, entre os regressores.
+
+### Estrutura do Modelo Autorregressivo Dinâmico
+
+O modelo de painel dinâmico AR(1) com efeitos não observados é definido por:
+
+$$y_{it} = \rho y_{i,t-1} + \mathbf{x}_{it}\boldsymbol{\beta} + c_i + u_{it}, \quad i = 1, \dots, N; \quad t = 2, \dots, T$$
+
+A condição $|\rho|<1$ caracteriza a estabilidade do componente AR(1) quando o restante do processo obedece a condições apropriadas; ela não assegura, isoladamente, a estacionariedade de $y_{it}$ na presença de outros regressores. Para a apresentação dos instrumentos internos, assume-se ausência de autocorrelação serial em $u_{it}$ e condições específicas sobre os valores iniciais e a temporalidade dos regressores.
+
+### Inconsistência do Estimador *Pooled OLS*: Tendência a Viés para Cima no AR(1) Simples
+
+Ao estimar o modelo dinâmico por MQO empilhado, ignorando $c_i$, obtém-se:
+
+$$y_{it}=\rho y_{i,t-1}+\mathbf{x}_{it}\boldsymbol\beta+v_{it},\qquad v_{it}=c_i+u_{it}.$$
+
+A variável dependente defasada normalmente incorpora parte da heterogeneidade $c_i$. No modelo AR(1) simples, estacionário e com componentes clássicos de erro, $\operatorname{Cov}(y_{i,t-1},c_i)>0$, o que conduz ao conhecido viés ascendente do coeficiente autorregressivo em MQO empilhado. **O sinal não é universal em modelos com regressores adicionais, outras fontes de endogeneidade ou estruturas diferentes de covariância.** Em aplicações, a estimativa empilhada pode ser usada como referência diagnóstica, não como limite matemático obrigatório (Croissant & Millo, [2019](#ref-croissant-millo-2019), cap. 7; Blundell & Bond, [1998](#ref-blundell-bond-1998)).
+
+### Inconsistência do Estimador *Within* / Efeitos Fixos: O Viés de Nickell
+
+A transformação *within* elimina $c_i$, mas não resolve a endogeneidade de $y_{i,t-1}$. Como a equação dinâmica começa em $t=2$, as médias devem ser calculadas sobre os períodos efetivamente utilizados, de $2$ a $T$:
+
+$$\bar y_i^{(+)}=\frac{1}{T-1}\sum_{t=2}^{T}y_{it},\qquad
+\bar y_i^{(-)}=\frac{1}{T-1}\sum_{t=2}^{T}y_{i,t-1},\qquad
+\bar u_i^{(+)}=\frac{1}{T-1}\sum_{t=2}^{T}u_{it}.$$
+
+Assim,
+
+$$y_{it}-\bar y_i^{(+)}=\rho\left(y_{i,t-1}-\bar y_i^{(-)}\right)
++(\mathbf{x}_{it}-\bar{\mathbf{x}}_i^{(+)})\boldsymbol\beta
++(u_{it}-\bar u_i^{(+)}).$$
+
+O regressor transformado continua correlacionado com o erro transformado. Isso ocorre porque a variável dependente defasada contém choques passados e as médias temporais também incorporam esses choques. Para $T$ fixo e $N\to\infty$, essa correlação não desaparece. No AR(1) simples, o **viés de Nickell** (Nickell, [1981](#ref-nickell-1981)) é negativo sob as hipóteses usuais e tem ordem $1/T$; em modelos gerais, sua magnitude e direção dependem da especificação e das hipóteses (Croissant & Millo, [2019](#ref-croissant-millo-2019), seção 7.1; Angrist & Pischke, [2009](#ref-angrist2009mostly), seção 5.3).
+
+**Referência diagnóstica: comparação de estimativas autorregressivas**
+
+No AR(1) simples, sob condições clássicas, o estimador FE costuma apresentar viés para baixo, enquanto o MQO empilhado tende a apresentar viés para cima. Esses sinais não constituem uma regra para qualquer amostra ou especificação. Comparar as estimativas FE, MQO empilhado e GMM ajuda a identificar resultados que merecem investigação, mas não substitui os testes de diagnóstico dos instrumentos.
+
+### O Estimador de Variáveis Instrumentais de Anderson-Hsiao (IV)
+
+Para lidar com o componente individual $c_i$ e com a endogeneidade da variável dependente defasada, Anderson e Hsiao ([1981](#ref-anderson-hsiao-1981), [1982](#ref-anderson-hsiao-1982)) propuseram aplicar variáveis instrumentais (IV) à equação em primeiras diferenças:
+
+$$\Delta y_{it} = \rho \Delta y_{i,t-1} + \Delta \mathbf{x}_{it}\boldsymbol{\beta} + \Delta u_{it}, \quad t = 3, \dots, T$$
+
+Na equação diferenciada, o regressor $\Delta y_{i,t-1} = y_{i,t-1} - y_{i,t-2}$ é endógeno porque $y_{i,t-1}$ está correlacionado com $u_{i,t-1}$ presente no erro diferenciado $\Delta u_{it} = u_{it} - u_{i,t-1}$.
+
+Anderson e Hsiao ([1981](#ref-anderson-hsiao-1981), [1982](#ref-anderson-hsiao-1982)) sugeriram instrumentar $\Delta y_{i,t-1}$ utilizando:
+
+1. A variável em nível defasada em dois períodos: $y_{i,t-2}$ (Estimador **AH-level**).
+2. A diferença defasada $\Delta y_{i,t-2}=y_{i,t-2}-y_{i,t-3}$ (Estimador **AH-diff**), disponível somente para $t\ge4$ quando o histórico começa em $t=1$.
+
+A validade de $y_{i,t-2}$ como instrumento **não decorre apenas do fato de ser defasado**. Exige ausência da correlação serial relevante nos choques, ortogonalidade dos estados iniciais aos choques subsequentes (ou condição sequencial de exogeneidade equivalente) e outras restrições compatíveis com o processo gerador dos dados (Wooldridge, [2002](#ref-wooldridge-2002), seção 11.1; Arellano e Bond, [1991](#ref-arellano-bond-1991), seção 2). Sob essas condições:
+
+$$\text{E}[y_{i,t-2} \Delta u_{it}] = \text{E}[y_{i,t-2} (u_{it} - u_{i,t-1})] = 0$$
+
+Sob as hipóteses de validade e relevância dos instrumentos e condições de regularidade, o estimador de Anderson-Hsiao é consistente para $N\to\infty$ com $T$ fixo. Ele geralmente não explora todas as restrições de momento lineares disponíveis, podendo ser menos eficiente que uma especificação GMM adequada (Arellano & Bond, [1991](#ref-arellano-bond-1991)).
+
+
+
+## Método dos Momentos Generalizados (GMM) para painéis dinâmicos
+
+Nos painéis dinâmicos, o Método dos Momentos Generalizados (GMM) combina restrições de ortogonalidade justificadas pelas hipóteses do modelo. A eficiência, sempre relativa às restrições efetivamente utilizadas e às hipóteses de ponderação, não é garantida para qualquer matriz instrumental.
+
+### O Estimador GMM em Diferenças de Arellano e Bond (1991)
+
+Arellano e Bond ([1991](#ref-arellano-bond-1991)), a partir de trabalhos anteriores, entre eles Holtz-Eakin, Newey e Rosen ([1988](#ref-holtz-eakin-newey-rosen-1988)), utilizam as restrições de momento que permitem ampliar o conjunto de instrumentos disponíveis à medida que avançam os períodos observados.
+
+Considere a equação em primeiras diferenças para o modelo AR(1). As restrições instrumentais abaixo requerem, além de ausência da correlação serial relevante de $u_{it}$, condições sobre a relação entre os níveis iniciais e os choques posteriores. Em termos mais gerais, podem ser fundamentadas por restrições de exogeneidade sequencial para o modelo dinâmico (Wooldridge, [2002](#ref-wooldridge-2002), seção 11.1):
+
+$$\Delta y_{it} = \rho \Delta y_{i,t-1} + \Delta \mathbf{x}_{it}\boldsymbol{\beta} + \Delta u_{it}, \quad t = 3, 4, \dots, T$$
+
+Para cada período $t$, identificam-se as seguintes condições de momento de ortogonalidade:
+
+* Para $t = 3$: $\Delta u_{i3} = u_{i3} - u_{i2}$. O único nível defasado disponível e válido como instrumento é $y_{i1}$. Condição de momento: $\text{E}[y_{i1} \Delta u_{i3}] = 0$.
+* Para $t = 4$: $\Delta u_{i4} = u_{i4} - u_{i3}$. Os níveis defasados válidos são $y_{i1}$ e $y_{i2}$. Condições de momento: $\text{E}[y_{i1} \Delta u_{i4}] = 0$ e $\text{E}[y_{i2} \Delta u_{i4}] = 0$.
+* Para um período $t$ genérico: Todos os níveis passados $y_{i1}, y_{i2}, \dots, y_{i,t-2}$ são instrumentos válidos para $\Delta u_{it}$:
+
+$$\text{E}[y_{i,t-s} \Delta u_{it}] = 0 \quad \text{para } s \ge 2; \quad t = 3, 4, \dots, T$$
+
+### Estrutura da Matriz de Instrumentos $Z_i$ e Estimadores GMM em Um e Dois Passos
+
+Para um painel balanceado e um AR(1) **sem regressores adicionais**, a matriz de instrumentos em níveis referente à unidade $i$ tem $T-2$ linhas. Cada linha contém os níveis defasados elegíveis para sua respectiva equação diferenciada, com blocos de colunas distintos por período:
+
+Para $T=5$, a matriz é, explicitamente,
+
+$$Z_i^{(y)}=\begin{bmatrix}
+y_{i1}&0&0&0&0&0\\
+0&y_{i1}&y_{i2}&0&0&0\\
+0&0&0&y_{i1}&y_{i2}&y_{i3}
+\end{bmatrix}.$$
+
+Em geral, sua estrutura é de blocos diagonais de vetores-linha $[y_{i1}]$, $[y_{i1},y_{i2}]$, até $[y_{i1},\ldots,y_{i,T-2}]$. O número de colunas instrumentais para $y$ é
+
+$$M_y=\sum_{t=3}^{T}(t-2)=\frac{(T-2)(T-1)}{2}.$$
+
+Com variáveis explicativas adicionais, a matriz completa é $Z_i=[Z_i^{(y)},Z_i^{(x)}]$, **não tendo necessariamente $M_y$ colunas**. A construção de $Z_i^{(x)}$ depende da classificação justificada de cada regressor como estritamente exógeno, predeterminado ou endógeno (Arellano & Bond, [1991](#ref-arellano-bond-1991), seção 2). As condições de momento exigem
+
+$$\operatorname{E}[Z_i'\Delta\mathbf{u}_i]=\mathbf 0,\qquad
+\Delta\mathbf{u}_i=(\Delta u_{i3},\ldots,\Delta u_{iT})'.$$
+
+Definindo $\boldsymbol\delta=(\rho,\boldsymbol\beta')'$ e $\Delta\mathbf W=[\Delta\mathbf y_{-1},\Delta\mathbf X]$, o estimador GMM linear pode ser escrito como
+
+$$\hat{\boldsymbol{\delta}}_{\mathrm{GMM}}=
+\left(\Delta\mathbf W'ZA_NZ'\Delta\mathbf W\right)^{-1}
+\Delta\mathbf W'ZA_NZ'\Delta\mathbf y,$$
+
+quando as matrizes têm posto adequado, com $Z$ formada pelo empilhamento das matrizes individuais e $A_N$ uma matriz de ponderação adequada. Duas variantes são:
+
+* **Um passo (*one-step*):** sob homocedasticidade e ausência de correlação serial dos erros em níveis, pode-se utilizar $A_N=[N^{-1}\sum_i Z_i'HZ_i]^{-1}$, em que $H$ é tridiagonal, com $2$ na diagonal e $-1$ nas diagonais adjacentes.
+* **Dois passos (*two-step*):** a matriz de ponderação é estimada a partir dos resíduos iniciais:
+
+$$\hat A_N=\left[\frac1N\sum_{i=1}^N
+Z_i'\Delta\hat{\mathbf u}^{(1)}_i
+\Delta\hat{\mathbf u}^{(1)'}_iZ_i\right]^{-1}.$$
+
+A estimação em dois passos pode melhorar a eficiência assintótica sob heterocedasticidade, **mas o uso habitual dos instrumentos não é robusto à autocorrelação arbitrária de $u_{it}$**: o conjunto de instrumentos em níveis se apoia em restrições de correlação serial. Os erros-padrão convencionais de dois passos podem ser excessivamente pequenos em amostras finitas. A correção de Windmeijer ([2005](#ref-windmeijer-2005)), acessível para modelos `pgmm` de dois passos por `summary(modelo, robust = TRUE)`, é recomendada para a inferência, sem corrigir instrumentos inválidos (Arellano & Bond, [1991](#ref-arellano-bond-1991); Croissant & Millo, [2019](#ref-croissant-millo-2019), seções 7.2 e 7.4).
+
+### O Problema dos Instrumentos Fracos no GMM em Diferenças
+
+Blundell e Bond ([1998](#ref-blundell-bond-1998)) e Alonso-Borrego e Arellano ([1999](#ref-alonso-borrego-arellano-1999)) discutem uma limitação importante do GMM em diferenças: quando o parâmetro autorregressivo $\rho$ se aproxima de 1 ($\rho \to 1$, indicando uma série altamente persistente, próxima a um passeio aleatório) ou quando a razão entre a variância do efeito individual e do erro idiossincrástico ($\sigma_c^2 / \sigma_u^2$) cresce, os níveis defasados $y_{i,t-2}$ tornam-se **instrumentos fracos** para as primeiras diferenças $\Delta y_{i,t-1}$.
+
+Intuitivamente, se $y_{it}$ segue um processo próximo a um passeio aleatório, o valor em nível no período anterior fornece pouca ou nenhuma informação sobre a variação futura $\Delta y_{it} = y_{it} - y_{i,t-1}$. Nesses cenários, a correlação da equação do primeiro estágio aproxima-se de zero, fazendo com que o estimador GMM em Diferenças apresente **viés em amostra finita** (frequentemente na direção do estimador *within*, nos cenários analisados) e baixa precisão (Blundell & Bond, [1998](#ref-blundell-bond-1998)).
+
+### O Estimador GMM em Sistema de Arellano e Bover (1995) e Blundell e Bond (1998)
+
+Arellano e Bover ([1995](#ref-arellano-bover-1995)) formularam restrições adicionais para combinar equações em níveis e em diferenças; Blundell e Bond ([1998](#ref-blundell-bond-1998)) examinaram sua identificação, a importância das condições iniciais e o desempenho em amostras finitas. Essa extensão é conhecida como **GMM em sistema (*System GMM*)**.
+
+**Restrições adicionais sobre as condições iniciais**
+
+No AR(1) simples, uma condição suficiente relevante para empregar diferenças defasadas como instrumentos nas equações em níveis é a ortogonalidade entre as diferenças e o componente individual:
+
+$$\operatorname{E}[\Delta y_{i,t-1}c_i]=0.$$
+
+Com a hipótese adicional de ortogonalidade de $\Delta y_{i,t-1}$ em relação ao choque corrente $u_{it}$, obtém-se
+
+$$\operatorname{E}[\Delta y_{i,t-1}(c_i+u_{it})]=0.$$
+
+A restrição é comumente relacionada à **estacionariedade em média condicional ou estabilidade das condições iniciais**. Ela não exige necessariamente estacionariedade estrita de toda a distribuição, mas tampouco decorre automaticamente de $|\rho|<1$. Para regressores adicionais são necessárias restrições de momento compatíveis com sua classificação de exogeneidade (Blundell & Bond, [1998](#ref-blundell-bond-1998), seções 2 a 4).
+
+**Empilhamento do sistema de diferenças e níveis**
+
+O estimador combina:
+
+1. Equações **em primeiras diferenças**, usando instrumentos em níveis suficientemente defasados.
+2. Equações **em níveis**, usando diferenças defasadas que atendam às restrições adicionais de ortogonalidade.
+
+O número de equações efetivamente aproveitadas depende do período inicial, das defasagens, das variáveis e do padrão de observações disponíveis. Portanto, a afirmação de que o sistema contém sempre exatamente $2(T-2)$ equações é excessivamente restritiva.
+
+Os experimentos de Monte Carlo de Blundell e Bond ([1998](#ref-blundell-bond-1998)) mostram ganhos substanciais de precisão e redução de viés **nos cenários estudados**, particularmente quando a variável é persistente e os instrumentos em níveis são fracos para a equação diferenciada. Esses ganhos não garantem que GMM em sistema seja preferível em toda aplicação.
+
+### Proliferação de Instrumentos (*Instrument Proliferation*) e Estratégias de Mitigação
+
+No GMM em diferenças sem restrições sobre as defasagens, o número de colunas instrumentais para um AR(1) cresce quadraticamente com $T$ (Roodman, [2009](#ref-roodman-2009); Croissant & Millo, [2019](#ref-croissant-millo-2019)). A inclusão de mais regressores instrumentados e o sistema com equações em níveis podem aumentar ainda mais essa dimensão.
+
+**Possíveis problemas:**
+
+* Sobreajuste dos regressores endógenos e viés em amostras finitas, cuja direção depende da especificação.
+* Perda de poder e comportamento pouco informativo dos testes de sobreidentificação. Um valor-p elevado pode ser consequência da proliferação de instrumentos, e não evidência forte de sua validade.
+* Instabilidade numérica na estimação das matrizes de ponderação.
+
+**Medidas práticas em `pgmm()`:** restringir a profundidade das defasagens instrumentais, como `lag(log(emp), 2:3)` em vez de `lag(log(emp), 2:99)`; utilizar `collapse = TRUE` para reduzir o número de colunas; e relatar, sempre que disponíveis, o número de instrumentos, o número de unidades e a sensibilidade das estimativas a escolhas de defasagens e instrumentos (Croissant & Millo, [2019](#ref-croissant-millo-2019), seções 7.2.4 e 7.3).
+
+### Testes de Diagnóstico para GMM Dinâmico
+
+Os testes devem ser interpretados conjuntamente com a plausibilidade substantiva das condições de momento e com a composição da matriz de instrumentos.
+
+**1. Autocorrelação de Arellano-Bond ($m_1$ e $m_2$)**
+
+Os testes utilizam resíduos das equações em primeiras diferenças:
+
+* **$m_1$:** verifica a hipótese nula de ausência de autocorrelação de primeira ordem em $\Delta u_{it}$. Quando os choques $u_{it}$ não apresentam autocorrelação e têm variância constante ao longo do tempo, a diferenciação produz correlação de primeira ordem igual a $-1/2$. A rejeição de $m_1$ é, portanto, comum e compatível com o modelo, **mas não é uma condição lógica obrigatória** para sua validade.
+* **$m_2$:** verifica a hipótese nula de ausência de autocorrelação de segunda ordem em $\Delta u_{it}$. Sua rejeição é um alerta relevante contra o uso usual de $y_{i,t-2}$ e instrumentos próximos, pois pode indicar violações das restrições de correlação serial. A não rejeição **não prova** validade do modelo nem de todos os instrumentos.
+
+No R, `mtest(modelo, order = 1)` e `mtest(modelo, order = 2)` implementam esses testes (Arellano & Bond, [1991](#ref-arellano-bond-1991), seção 3; Croissant & Millo, [2019](#ref-croissant-millo-2019), seção 7.4.3).
+
+**2. Testes de sobreidentificação de Sargan e Hansen**
+
+Esses testes examinam a compatibilidade conjunta das condições de momento **sob suas respectivas hipóteses assintóticas e formas de ponderação**. O teste clássico de Sargan ([1958](#ref-sargan-1958)) não é robusto à heterocedasticidade arbitrária. A estatística $J$ de Hansen ([1982](#ref-hansen-1982)) pode utilizar uma estimativa robusta da covariância dos momentos, sob as hipóteses correspondentes. A função `sargan()` do pacote `plm` permite calcular testes de sobreidentificação, mas seu nome **não autoriza denominar automaticamente qualquer saída de teste de Hansen robusto**, sem verificar a forma de ponderação empregada.
+
+A rejeição questiona as condições de momento ou a especificação. A não rejeição indica apenas ausência de evidência suficiente contra as restrições testadas, podendo refletir baixo poder estatístico. No GMM em sistema, convém ainda avaliar separadamente as restrições adicionais das equações em níveis, quando a implementação disponível permitir essa análise (Croissant & Millo, [2019](#ref-croissant-millo-2019), seção 7.4.2).
+
+## Aplicação em R com o pacote `plm`
+
+Nesta seção, apresentamos um roteiro computacional autocontido para estimação e teste dos modelos tradicionais de painel e dos modelos dinâmicos no ambiente R utilizando o pacote especializado `plm` (Croissant & Millo, [2008](#ref-croissant-millo-2008), [2019](#ref-croissant-millo-2019)). Os blocos a seguir apresentam os códigos e imprimem explicitamente os resultados quando o Quarto é compilado no RStudio com execução de R habilitada. Os resultados de cada estimação aparecem logo após o respectivo código. Os valores estimados devem ser obtidos pela execução do código; não são substituídos por números presumidos.
+
+**Execução dos exemplos.** Para que as saídas apareçam em HTML e PDF, compile o
+arquivo `.qmd` pelo botão **Render** do RStudio ou pelo comando
+`quarto render painel_V1.qmd --to html` e, em seguida,
+`quarto render painel_V1.qmd --to pdf`, com o R e os pacotes
+necessários instalados. A conversão direta por Pandoc, sem execução prévia de R, mostra o código, mas **não produz os resultados**. A compilação pelo Quarto é interrompida se uma estimação apresentar erro, evitando publicar resultados incompletos sem aviso.
+
+### Preparação do Ambiente e Estruturação do Painel
+
+O primeiro passo consiste em carregar o pacote `plm` e transformar o conjunto de dados tradicional em um objeto da classe `pdata.frame`, declarando formalmente os índices de indivíduo e tempo.
+
+```{r}
+#| label: carregamento-painel-grunfeld
+#| echo: true
+#| eval: true
+#| output: true
+library(plm)
+library(lmtest)
+library(sandwich)
+
+# Largura máxima das saídas de texto para HTML e PDF
+options(width = 70)
+
+# Dados clássicos de investimento de Grunfeld:
+# 10 empresas acompanhadas por 20 anos
+data("Grunfeld", package = "plm")
+
+# Organização como painel: empresa e ano
+pGrunfeld <- pdata.frame(
+  Grunfeld, index = c("firm", "year")
+)
+
+# Verificação das dimensões do painel
+print(pdim(pGrunfeld))
+```
+
+### Modelos tradicionais: estimação e testes F e BP {#sec-estimacao-tradicional}
+
+Abaixo, apresentamos os comandos para estimar os quatro modelos tradicionais de painel para a equação de investimento de Grunfeld ($inv_{it}=\beta_0+\beta_1 value_{it}+\beta_2 capital_{it}+c_i+u_{it}$) e aplicar testes de especificação. A decisão entre estimadores também exige avaliação econômica e diagnósticos dos erros.
+
+```{r}
+#| label: modelos-tradicionais-ajuste
+#| echo: true
+#| eval: true
+#| output: true
+# Modelos tradicionais de painel para os dados de Grunfeld
+mod.pooling <- plm(
+  inv ~ value + capital, data = pGrunfeld,
+  model = "pooling"
+)
+mod.within <- plm(
+  inv ~ value + capital, data = pGrunfeld,
+  model = "within"
+)
+mod.fd <- plm(
+  inv ~ value + capital, data = pGrunfeld,
+  model = "fd"
+)
+mod.random <- plm(
+  inv ~ value + capital, data = pGrunfeld,
+  model = "random", random.method = "swar"
+)
+cat("Modelos tradicionais estimados: MQO, FE, FD e RE.\n")
+```
+
+**Resultados dos quatro estimadores tradicionais**
+
+```{r}
+#| label: modelos-tradicionais-resultados
+#| echo: true
+#| eval: true
+#| output: true
+modelos_tradicionais <- list(
+  "MQO empilhado" = mod.pooling,
+  "Efeitos fixos (FE)" = mod.within,
+  "Primeiras diferenças (FD)" = mod.fd,
+  "Efeitos aleatórios (RE)" = mod.random
+)
+for (nome in names(modelos_tradicionais)) {
+  cat("\n", strrep("=", 42), "\n", nome,
+      "\n", strrep("=", 42), "\n", sep = "")
+  objeto <- modelos_tradicionais[[nome]]
+  cat("Observações utilizadas: ", nobs(objeto),
+      "\n", sep = "")
+  print(summary(objeto))
+}
+```
+
+**Testes de especificação e inferência dos modelos tradicionais**
+
+```{r}
+#| label: modelos-tradicionais-testes
+#| echo: true
+#| eval: true
+#| output: true
+resultado.f <- pFtest(mod.within, mod.pooling)
+resultado.bp <- plmtest(
+  mod.pooling, type = "bp", effect = "individual"
+)
+resultado.hausman <- phtest(mod.within, mod.random)
+resultado.hausman.robusto <- phtest(
+  inv ~ value + capital,
+  data = pGrunfeld,
+  method = "aux",
+  vcov = function(x) {
+    vcovHC(x, method = "arellano", cluster = "group")
+  }
+)
+resultado.fe.robusto <- coeftest(
+  mod.within,
+  vcov = vcovHC(
+    mod.within, method = "arellano", cluster = "group"
+  )
+)
+
+cat("\nTeste F de efeitos individuais:\n")
+print(resultado.f)
+cat("\nTeste LM de Breusch-Pagan:\n")
+print(resultado.bp)
+cat("\nTeste de Hausman convencional:\n")
+print(resultado.hausman)
+cat("\nTeste robusto de Hausman por regressão auxiliar:\n")
+print(resultado.hausman.robusto)
+cat("\nCoeficientes FE com erros-padrão robustos:\n")
+print(resultado.fe.robusto)
+```
+
+**Diagnósticos de autocorrelação nos modelos tradicionais**
+
+```{r}
+#| label: modelos-tradicionais-autocorrelacao
+#| echo: true
+#| eval: true
+#| output: true
+cat("\nTeste de Wooldridge (FE):\n")
+print(pwartest(inv ~ value + capital, data = pGrunfeld))
+
+cat("\nTeste em primeiras diferenças (H0: FE):\n")
+print(pwfdtest(
+  inv ~ value + capital, data = pGrunfeld, h0 = "fe"
+))
+
+cat("\nTeste de Breusch-Godfrey para dados em painel:\n")
+print(pbgtest(mod.within))
+```
+
+
+Quando esses blocos são executados pelo R, a saída de cada modelo inclui coeficientes, medidas de incerteza e estatísticas de ajuste disponíveis no `plm`. Os resultados dos testes aparecem em blocos próprios e são identificados explicitamente. Os valores de *p* devem ser interpretados à luz das hipóteses de cada teste, e não como decisão automática entre estimadores.
+
+### Estimação e Diagnóstico de Modelos Dinâmicos (GMM) {#sec-estimacao-dinamica}
+
+A base `EmplUK`, utilizada na literatura de Arellano e Bond ([1991](#ref-arellano-bond-1991)), apresenta painel desbalanceado de 140 empresas, com 7 a 9 períodos observados e 1.031 registros na versão documentada por Croissant e Millo ([2008](#ref-croissant-millo-2008)). Esses números descrevem a base original, **não o número de observações efetivamente utilizadas nas regressões com defasagens**, que deve ser informado pelas respectivas saídas. O exemplo a seguir é **um exercício didático de especificação**, não uma reprodução das equações completas dos artigos originais.
+
+Para mostrar como se escolhem os instrumentos, tratamos, **apenas neste exercício e sob hipóteses que precisariam ser justificadas empiricamente**, as variáveis logarítmicas de emprego, salários e capital como potencialmente endógenas, utilizando níveis defasados de dois a três períodos como instrumentos GMM. No modelo em sistema, exigem-se ainda as restrições adicionais para instrumentos nas equações em níveis. Restringimos defasagens e colapsamos os instrumentos para diminuir o risco de proliferação. O código não demonstra que essas hipóteses sejam válidas.
+
+```{r}
+#| label: painel-dinamico-dados
+#| echo: true
+#| eval: true
+#| output: true
+# Painel britânico de emprego (EmplUK)
+data("EmplUK", package = "plm")
+pEmplUK <- pdata.frame(
+  EmplUK, index = c("firm", "year")
+)
+print(pdim(pEmplUK))
+```
+
+**Regressões descritivas: MQO empilhado e efeitos fixos**
+
+```{r}
+#| label: painel-dinamico-mqo-fe
+#| echo: true
+#| eval: true
+#| output: true
+# O GMM adiante inclui efeitos temporais (twoways).
+# As comparações exigem cuidado com as especificações.
+form.dyn <- log(emp) ~ lag(log(emp), 1) +
+  log(wage) + log(capital)
+
+pols.dyn <- plm(
+  form.dyn, data = pEmplUK, model = "pooling"
+)
+fe.dyn <- plm(
+  form.dyn, data = pEmplUK, model = "within"
+)
+
+cat("\nMQO empilhado dinâmico: ", nobs(pols.dyn),
+    " observações.\n", sep = "")
+print(summary(pols.dyn))
+
+cat("\nEfeitos fixos dinâmicos: ", nobs(fe.dyn),
+    " observações.\n", sep = "")
+print(summary(fe.dyn))
+```
+
+**Estimação GMM em diferenças e em sistema**
+
+```{r}
+#| label: painel-dinamico-gmm-ajuste
+#| echo: true
+#| eval: true
+#| output: true
+# Tratamento instrumental adotado apenas neste exercício.
+# Momentos e condições iniciais precisam ser justificados.
+form.gmm <- log(emp) ~ lag(log(emp), 1) +
+  log(wage) + log(capital) |
+  lag(log(emp), 2:3) + lag(log(wage), 2:3) +
+  lag(log(capital), 2:3)
+
+gmm.diff <- pgmm(
+  form.gmm, data = pEmplUK,
+  effect = "twoways", model = "twosteps",
+  transformation = "d", collapse = TRUE
+)
+
+gmm.sys <- pgmm(
+  form.gmm, data = pEmplUK,
+  effect = "twoways", model = "twosteps",
+  transformation = "ld", collapse = TRUE
+)
+cat("Estimados os modelos GMM em diferenças e em sistema.\n")
+```
+
+**Resultados completos dos estimadores GMM**
+
+```{r}
+#| label: painel-dinamico-gmm-resultados
+#| echo: true
+#| eval: true
+#| output: true
+# Em dois passos, robust = TRUE utiliza a correção de
+# Windmeijer na matriz de covariância dos coeficientes.
+cat("\nGMM em diferenças: estimativas e diagnósticos\n")
+print(summary(gmm.diff, robust = TRUE))
+
+cat("\nGMM em sistema: estimativas e diagnósticos\n")
+print(summary(gmm.sys, robust = TRUE))
+```
+
+**Instrumentos e testes de diagnóstico dos modelos GMM**
+
+```{r}
+#| label: painel-dinamico-gmm-diagnosticos
+#| echo: true
+#| eval: true
+#| output: true
+# Dimensões das matrizes de instrumentos por unidade.
+# Colunas de W não são o número de observações.
+modelos_gmm <- list(
+  "GMM em diferenças" = gmm.diff,
+  "GMM em sistema" = gmm.sys
+)
+for (nome in names(modelos_gmm)) {
+  modelo <- modelos_gmm[[nome]]
+  cat("\n", strrep("=", 42), "\n", nome,
+      "\n", strrep("=", 42), "\n", sep = "")
+  cat("Unidades presentes em W: ", length(modelo$W),
+      "\n", sep = "")
+  cat("Dimensões das matrizes W_i:\n")
+  dimensoes <- vapply(
+    modelo$W,
+    function(z) paste(dim(z), collapse = " x "),
+    character(1)
+  )
+  print(table(dimensoes))
+
+  cat("\nTeste de sobreidentificação (sargan):\n")
+  print(sargan(modelo))
+  cat("\nTeste de Arellano-Bond AR(1):\n")
+  print(mtest(modelo, order = 1))
+  cat("\nTeste de Arellano-Bond AR(2):\n")
+  print(mtest(modelo, order = 2))
+}
+```
+
+
+Após a execução dos blocos no RStudio, os resultados incluem as estimativas e os diagnósticos de GMM em diferenças e em sistema. A tabela de dimensões das matrizes $W_i$ permite inspecionar a estrutura dos instrumentos por unidade, mas **não substitui uma contagem cuidadosamente definida dos instrumentos independentes do sistema**. Convém também verificar eventuais advertências de singularidade e a sensibilidade das estimativas à seleção dos instrumentos.
+
+**Para analisar os resultados**, confira quantos instrumentos e observações foram usados em cada estimação, repita o exercício com outras defasagens e justifique a classificação de salários e capital. Examine os testes de autocorrelação e sobreidentificação à luz das hipóteses do modelo. Não atribua interpretação causal aos coeficientes sem uma estratégia de identificação defensável. Os comandos devem ser executados em ambiente R apropriado, e seus resultados devem ser verificados antes de qualquer interpretação empírica.
+
+### Síntese Operacional no R
+
+A @tbl-painel-comandos condensa os principais comandos do R para estimação e diagnóstico de modelos de dados em painel.
+
+| Tipo de Modelo / Teste | Função no R (`plm`) | Argumentos-Chave / Sintaxe |
+| :--- | :--- | :--- |
+| **Declarar Painel** | `pdata.frame()` | `data, index = c("id", "tempo")` |
+| **Pooled OLS** | `plm()` | `model = "pooling"` |
+| **Efeitos Fixos (FE)** | `plm()` | `model = "within", effect = "individual"` |
+| **Efeitos Aleatórios (RE)** | `plm()` | `model = "random", random.method = "swar"` |
+| **Primeiras Diferenças (FD)** | `plm()` | `model = "fd"` |
+| **Teste de Poolabilidade** | `pFtest()` | `pFtest(mod.within, mod.pooling)` |
+| **Teste Breusch-Pagan** | `plmtest()` | `plmtest(mod.pooling, type = "bp")` |
+| **Teste de Hausman** | `phtest()` | `phtest(mod.within, mod.random)` |
+| **Hausman robusto** | `phtest()` | `phtest(formula, method = "aux", vcov = função_robusta)` |
+| **Inferência robusta (cluster)** | `coeftest()` | `coeftest(mod, vcov = vcovHC(mod, method = "arellano", cluster = "group"))` |
+| **GMM Diferenças** | `pgmm()` | `model = "twosteps", transformation = "d"` |
+| **GMM Sistema** | `pgmm()` | `model = "twosteps", transformation = "ld"` |
+| **Autocorrelação serial** | `pwartest()` / `pwfdtest()` | `pwartest(formula, data = painel)` |
+| **Autocorrelação em GMM** | `mtest()` | `mtest(mod.gmm, order = 2)` |
+| **Sobreidentificação** | `sargan()` | `sargan(mod.gmm)` (verificar versão e ponderação) |
+| **Instrumentos colapsados** | `pgmm()` | `collapse = TRUE` |
+
+: Principais comandos do R para estimação e diagnóstico de modelos de dados em painel. {#tbl-painel-comandos}
+
+
+
+## Considerações finais
+
+Os estimadores para dados em painel permitem explorar variação transversal e temporal e controlar componentes não observados invariantes no tempo. No entanto, os estimadores FE e FD dos modelos tradicionais dependem de condições de exogeneidade e identificação que não decorrem automaticamente da estrutura longitudinal dos dados. O estimador RE exige restrições adicionais sobre a relação entre os componentes individuais e os regressores.
+
+Nos modelos dinâmicos, a presença de defasagens da variável dependente exige tratamentos específicos da endogeneidade, como estimadores instrumentais e GMM. As vantagens potenciais do GMM em diferenças e em sistema dependem crucialmente das restrições de momento, da força e do número de instrumentos, da temporalidade dos regressores e da adequação da inferência. Testes de diagnóstico são necessários, mas sua não rejeição **não confirma** identificação causal nem garante consistência. A escolha do modelo deve ser orientada pela pergunta econômica, pelas fontes de variação disponíveis e por hipóteses substantivamente defensáveis.
