@@ -5999,7 +5999,7 @@ direction: ltr;
 </style>
 <meta name="description" content="Livro digital gratuito de econometria aplicada com R, de Marcelo Justus (Instituto de Economia da Unicamp): estatística para econometria, inferência causal, regressão, avaliação de impacto, variáveis instrumentais e microdados da PNAD Contínua.">
 <meta name="author" content="Marcelo Justus">
-<meta name="keywords" content="econometria, econometria aplicada, livro de econometria, econometria com R, estatística para economistas, inferência causal, causalidade, avaliação de impacto, avaliação de políticas públicas, análise de regressão, mínimos quadrados ordinários, máxima verossimilhança, variáveis instrumentais, experimento ideal, resultados potenciais, PNAD Contínua, R, Unicamp, Instituto de Economia, Marcelo Justus, Formação de Econometristas, apostila de econometria, Esalq, Economia Aplicada, pós-graduação">
+<meta name="keywords" content="econometria, econometria aplicada, livro de econometria, econometria com R, estatística para economistas, inferência causal, causalidade, avaliação de impacto, avaliação de políticas públicas, análise de regressão, mínimos quadrados ordinários, dados em painel, efeitos fixos, efeitos aleatórios, GMM, painel dinâmico, máxima verossimilhança, variáveis instrumentais, experimento ideal, resultados potenciais, PNAD Contínua, R, Unicamp, Instituto de Economia, Marcelo Justus, Formação de Econometristas, apostila de econometria, Esalq, Economia Aplicada, pós-graduação">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://marcelojustus.github.io/livro-econometria/" data-external="1">
 <meta property="og:type" content="book">
@@ -10651,6 +10651,53 @@ margin-bottom: 0.4rem;
   <li><a href="#sls-mq-em-dois-estágios" id="toc-sls-mq-em-dois-estágios" class="nav-link" data-scroll-target="#sls-mq-em-dois-estágios"><span class="header-section-number">13.4</span> 2SLS: MQ em dois estágios</a></li>
   <li><a href="#teste-de-endogeneidade" id="toc-teste-de-endogeneidade" class="nav-link" data-scroll-target="#teste-de-endogeneidade"><span class="header-section-number">13.5</span> Teste de endogeneidade</a></li>
   <li><a href="#teste-de-restrições-sobreidentificadoras" id="toc-teste-de-restrições-sobreidentificadoras" class="nav-link" data-scroll-target="#teste-de-restrições-sobreidentificadoras"><span class="header-section-number">13.6</span> Teste de restrições sobreidentificadoras</a></li>
+  </ul></li>
+  <li><a href="#sec-dados-painel" id="toc-sec-dados-painel" class="nav-link" data-scroll-target="#sec-dados-painel"><span class="header-section-number">14</span> Econometria de Dados em Painel: Efeitos Fixos, Efeitos Aleatórios e Modelos Dinâmicos</a>
+  <ul class="collapse">
+  <li><a href="#introdução-e-fundamentos-dos-dados-em-painel" id="toc-introdução-e-fundamentos-dos-dados-em-painel" class="nav-link" data-scroll-target="#introdução-e-fundamentos-dos-dados-em-painel"><span class="header-section-number">14.1</span> Introdução e fundamentos dos dados em painel</a>
+  <ul class="collapse">
+  <li><a href="#motivação-econométrica-e-vantagens-práticas" id="toc-motivação-econométrica-e-vantagens-práticas" class="nav-link" data-scroll-target="#motivação-econométrica-e-vantagens-práticas"><span class="header-section-number">14.1.1</span> Motivação Econométrica e Vantagens Práticas</a></li>
+  <li><a href="#notação" id="toc-notação" class="nav-link" data-scroll-target="#notação"><span class="header-section-number">14.1.2</span> Notação</a></li>
+  </ul></li>
+  <li><a href="#modelos-tradicionais-de-painel-efeitos-fixos-e-efeitos-aleatórios" id="toc-modelos-tradicionais-de-painel-efeitos-fixos-e-efeitos-aleatórios" class="nav-link" data-scroll-target="#modelos-tradicionais-de-painel-efeitos-fixos-e-efeitos-aleatórios"><span class="header-section-number">14.2</span> Modelos tradicionais de painel: efeitos fixos e efeitos aleatórios</a>
+  <ul class="collapse">
+  <li><a href="#o-modelo-de-dados-empilhados-pooled-ols" id="toc-o-modelo-de-dados-empilhados-pooled-ols" class="nav-link" data-scroll-target="#o-modelo-de-dados-empilhados-pooled-ols"><span class="header-section-number">14.2.1</span> O Modelo de Dados Empilhados (<em>Pooled OLS</em>)</a></li>
+  <li><a href="#o-modelo-e-estimador-de-efeitos-fixos-within-estimator" id="toc-o-modelo-e-estimador-de-efeitos-fixos-within-estimator" class="nav-link" data-scroll-target="#o-modelo-e-estimador-de-efeitos-fixos-within-estimator"><span class="header-section-number">14.2.2</span> O Modelo e Estimador de Efeitos Fixos (<em>Within Estimator</em>)</a></li>
+  <li><a href="#o-estimador-de-primeiras-diferenças-first-differences---fd" id="toc-o-estimador-de-primeiras-diferenças-first-differences---fd" class="nav-link" data-scroll-target="#o-estimador-de-primeiras-diferenças-first-differences---fd"><span class="header-section-number">14.2.3</span> O Estimador de Primeiras Diferenças (<em>First Differences - FD</em>)</a></li>
+  <li><a href="#o-modelo-e-estimador-de-efeitos-aleatórios-random-effects-fgls" id="toc-o-modelo-e-estimador-de-efeitos-aleatórios-random-effects-fgls" class="nav-link" data-scroll-target="#o-modelo-e-estimador-de-efeitos-aleatórios-random-effects-fgls"><span class="header-section-number">14.2.4</span> O Modelo e Estimador de Efeitos Aleatórios (<em>Random Effects / FGLS</em>)</a></li>
+  <li><a href="#quadro-comparativo-dos-estimadores-tradicionais" id="toc-quadro-comparativo-dos-estimadores-tradicionais" class="nav-link" data-scroll-target="#quadro-comparativo-dos-estimadores-tradicionais"><span class="header-section-number">14.2.5</span> Quadro comparativo dos estimadores tradicionais</a></li>
+  </ul></li>
+  <li><a href="#testes-de-especificação-e-diagnóstico-dos-modelos-tradicionais-de-painel" id="toc-testes-de-especificação-e-diagnóstico-dos-modelos-tradicionais-de-painel" class="nav-link" data-scroll-target="#testes-de-especificação-e-diagnóstico-dos-modelos-tradicionais-de-painel"><span class="header-section-number">14.3</span> Testes de especificação e diagnóstico dos modelos tradicionais de painel</a>
+  <ul class="collapse">
+  <li><a href="#teste-f-para-efeitos-individuais" id="toc-teste-f-para-efeitos-individuais" class="nav-link" data-scroll-target="#teste-f-para-efeitos-individuais"><span class="header-section-number">14.3.1</span> Teste F para Efeitos Individuais</a></li>
+  <li><a href="#teste-de-breusch-pagan-para-efeitos-não-observados-multiplicador-de-lagrange" id="toc-teste-de-breusch-pagan-para-efeitos-não-observados-multiplicador-de-lagrange" class="nav-link" data-scroll-target="#teste-de-breusch-pagan-para-efeitos-não-observados-multiplicador-de-lagrange"><span class="header-section-number">14.3.2</span> Teste de Breusch-Pagan para Efeitos Não Observados (Multiplicador de Lagrange)</a></li>
+  <li><a href="#teste-de-especificação-de-hausman" id="toc-teste-de-especificação-de-hausman" class="nav-link" data-scroll-target="#teste-de-especificação-de-hausman"><span class="header-section-number">14.3.3</span> Teste de Especificação de Hausman</a></li>
+  <li><a href="#inferência-robusta-e-testes-de-autocorrelação" id="toc-inferência-robusta-e-testes-de-autocorrelação" class="nav-link" data-scroll-target="#inferência-robusta-e-testes-de-autocorrelação"><span class="header-section-number">14.3.4</span> Inferência Robusta e Testes de Autocorrelação</a></li>
+  </ul></li>
+  <li><a href="#modelos-dinâmicos-de-painel-e-o-problema-da-endogeneidade" id="toc-modelos-dinâmicos-de-painel-e-o-problema-da-endogeneidade" class="nav-link" data-scroll-target="#modelos-dinâmicos-de-painel-e-o-problema-da-endogeneidade"><span class="header-section-number">14.4</span> Modelos dinâmicos de painel e o problema da endogeneidade</a>
+  <ul class="collapse">
+  <li><a href="#estrutura-do-modelo-autorregressivo-dinâmico" id="toc-estrutura-do-modelo-autorregressivo-dinâmico" class="nav-link" data-scroll-target="#estrutura-do-modelo-autorregressivo-dinâmico"><span class="header-section-number">14.4.1</span> Estrutura do Modelo Autorregressivo Dinâmico</a></li>
+  <li><a href="#inconsistência-do-estimador-pooled-ols-tendência-a-viés-para-cima-no-ar1-simples" id="toc-inconsistência-do-estimador-pooled-ols-tendência-a-viés-para-cima-no-ar1-simples" class="nav-link" data-scroll-target="#inconsistência-do-estimador-pooled-ols-tendência-a-viés-para-cima-no-ar1-simples"><span class="header-section-number">14.4.2</span> Inconsistência do Estimador <em>Pooled OLS</em>: Tendência a Viés para Cima no AR(1) Simples</a></li>
+  <li><a href="#inconsistência-do-estimador-within-efeitos-fixos-o-viés-de-nickell" id="toc-inconsistência-do-estimador-within-efeitos-fixos-o-viés-de-nickell" class="nav-link" data-scroll-target="#inconsistência-do-estimador-within-efeitos-fixos-o-viés-de-nickell"><span class="header-section-number">14.4.3</span> Inconsistência do Estimador <em>Within</em> / Efeitos Fixos: O Viés de Nickell</a></li>
+  <li><a href="#o-estimador-de-variáveis-instrumentais-de-anderson-hsiao-iv" id="toc-o-estimador-de-variáveis-instrumentais-de-anderson-hsiao-iv" class="nav-link" data-scroll-target="#o-estimador-de-variáveis-instrumentais-de-anderson-hsiao-iv"><span class="header-section-number">14.4.4</span> O Estimador de Variáveis Instrumentais de Anderson-Hsiao (IV)</a></li>
+  </ul></li>
+  <li><a href="#método-dos-momentos-generalizados-gmm-para-painéis-dinâmicos" id="toc-método-dos-momentos-generalizados-gmm-para-painéis-dinâmicos" class="nav-link" data-scroll-target="#método-dos-momentos-generalizados-gmm-para-painéis-dinâmicos"><span class="header-section-number">14.5</span> Método dos Momentos Generalizados (GMM) para painéis dinâmicos</a>
+  <ul class="collapse">
+  <li><a href="#o-estimador-gmm-em-diferenças-de-arellano-e-bond-1991" id="toc-o-estimador-gmm-em-diferenças-de-arellano-e-bond-1991" class="nav-link" data-scroll-target="#o-estimador-gmm-em-diferenças-de-arellano-e-bond-1991"><span class="header-section-number">14.5.1</span> O Estimador GMM em Diferenças de Arellano e Bond (1991)</a></li>
+  <li><a href="#estrutura-da-matriz-de-instrumentos-z_i-e-estimadores-gmm-em-um-e-dois-passos" id="toc-estrutura-da-matriz-de-instrumentos-z_i-e-estimadores-gmm-em-um-e-dois-passos" class="nav-link" data-scroll-target="#estrutura-da-matriz-de-instrumentos-z_i-e-estimadores-gmm-em-um-e-dois-passos"><span class="header-section-number">14.5.2</span> Estrutura da Matriz de Instrumentos <span class="math inline">\(Z_i\)</span> e Estimadores GMM em Um e Dois Passos</a></li>
+  <li><a href="#o-problema-dos-instrumentos-fracos-no-gmm-em-diferenças" id="toc-o-problema-dos-instrumentos-fracos-no-gmm-em-diferenças" class="nav-link" data-scroll-target="#o-problema-dos-instrumentos-fracos-no-gmm-em-diferenças"><span class="header-section-number">14.5.3</span> O Problema dos Instrumentos Fracos no GMM em Diferenças</a></li>
+  <li><a href="#o-estimador-gmm-em-sistema-de-arellano-e-bover-1995-e-blundell-e-bond-1998" id="toc-o-estimador-gmm-em-sistema-de-arellano-e-bover-1995-e-blundell-e-bond-1998" class="nav-link" data-scroll-target="#o-estimador-gmm-em-sistema-de-arellano-e-bover-1995-e-blundell-e-bond-1998"><span class="header-section-number">14.5.4</span> O Estimador GMM em Sistema de Arellano e Bover (1995) e Blundell e Bond (1998)</a></li>
+  <li><a href="#proliferação-de-instrumentos-instrument-proliferation-e-estratégias-de-mitigação" id="toc-proliferação-de-instrumentos-instrument-proliferation-e-estratégias-de-mitigação" class="nav-link" data-scroll-target="#proliferação-de-instrumentos-instrument-proliferation-e-estratégias-de-mitigação"><span class="header-section-number">14.5.5</span> Proliferação de Instrumentos (<em>Instrument Proliferation</em>) e Estratégias de Mitigação</a></li>
+  <li><a href="#testes-de-diagnóstico-para-gmm-dinâmico" id="toc-testes-de-diagnóstico-para-gmm-dinâmico" class="nav-link" data-scroll-target="#testes-de-diagnóstico-para-gmm-dinâmico"><span class="header-section-number">14.5.6</span> Testes de Diagnóstico para GMM Dinâmico</a></li>
+  </ul></li>
+  <li><a href="#aplicação-em-r-com-o-pacote-plm" id="toc-aplicação-em-r-com-o-pacote-plm" class="nav-link" data-scroll-target="#aplicação-em-r-com-o-pacote-plm"><span class="header-section-number">14.6</span> Aplicação em R com o pacote <code>plm</code></a>
+  <ul class="collapse">
+  <li><a href="#preparação-do-ambiente-e-estruturação-do-painel" id="toc-preparação-do-ambiente-e-estruturação-do-painel" class="nav-link" data-scroll-target="#preparação-do-ambiente-e-estruturação-do-painel"><span class="header-section-number">14.6.1</span> Preparação do Ambiente e Estruturação do Painel</a></li>
+  <li><a href="#sec-estimacao-tradicional" id="toc-sec-estimacao-tradicional" class="nav-link" data-scroll-target="#sec-estimacao-tradicional"><span class="header-section-number">14.6.2</span> Modelos tradicionais: estimação e testes F e BP</a></li>
+  <li><a href="#sec-estimacao-dinamica" id="toc-sec-estimacao-dinamica" class="nav-link" data-scroll-target="#sec-estimacao-dinamica"><span class="header-section-number">14.6.3</span> Estimação e Diagnóstico de Modelos Dinâmicos (GMM)</a></li>
+  <li><a href="#síntese-operacional-no-r" id="toc-síntese-operacional-no-r" class="nav-link" data-scroll-target="#síntese-operacional-no-r"><span class="header-section-number">14.6.4</span> Síntese Operacional no R</a></li>
+  </ul></li>
+  <li><a href="#considerações-finais-1" id="toc-considerações-finais-1" class="nav-link" data-scroll-target="#considerações-finais-1"><span class="header-section-number">14.7</span> Considerações finais</a></li>
   </ul></li>
   <li><a href="#declaração-de-uso-de-inteligência-artificial-generativa" id="toc-declaração-de-uso-de-inteligência-artificial-generativa" class="nav-link" data-scroll-target="#declaração-de-uso-de-inteligência-artificial-generativa">Declaração de uso de inteligência artificial generativa</a></li>
   <li><a href="#bibliografia" id="toc-bibliografia" class="nav-link" data-scroll-target="#bibliografia">Bibliografia</a></li>
@@ -18717,21 +18764,1215 @@ Wald test: 8.141 on 3 and 424 DF,  p-value: 2.787e-05 </code></pre>
 </div>
 </section>
 </section>
+<section id="sec-dados-painel" class="level1" data-number="14">
+<h1 data-number="14"><span class="header-section-number">14</span> Econometria de Dados em Painel: Efeitos Fixos, Efeitos Aleatórios e Modelos Dinâmicos</h1>
+<p><strong>Pacotes utilizados neste capítulo.</strong> Os exemplos usam o <code>plm</code> (estimação e testes de modelos de dados em painel, inclusive GMM, e as bases <code>Grunfeld</code> e <code>EmplUK</code>), o <code>lmtest</code> (função <code>coeftest()</code>) e o <code>sandwich</code> (matrizes de covariância robustas). Todos são carregados no bloco abaixo.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Mostrar pacotes utilizados neste capítulo</summary>
+<div class="sourceCode cell-code" id="cb281"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb281-1"><a href="#cb281-1" aria-hidden="true" tabindex="-1"></a>pacotes <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;plm&quot;</span>, <span class="st">&quot;lmtest&quot;</span>, <span class="st">&quot;sandwich&quot;</span>)</span>
+<span id="cb281-2"><a href="#cb281-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb281-3"><a href="#cb281-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (pacote <span class="cf">in</span> pacotes) {</span>
+<span id="cb281-4"><a href="#cb281-4" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="sc">!</span><span class="fu">requireNamespace</span>(pacote, <span class="at">quietly =</span> <span class="cn">TRUE</span>)) {</span>
+<span id="cb281-5"><a href="#cb281-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">install.packages</span>(pacote, <span class="at">dependencies =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb281-6"><a href="#cb281-6" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb281-7"><a href="#cb281-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">library</span>(pacote, <span class="at">character.only =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb281-8"><a href="#cb281-8" aria-hidden="true" tabindex="-1"></a>}</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+<section id="introdução-e-fundamentos-dos-dados-em-painel" class="level2" data-number="14.1">
+<h2 data-number="14.1" class="anchored" data-anchor-id="introdução-e-fundamentos-dos-dados-em-painel"><span class="header-section-number">14.1</span> Introdução e fundamentos dos dados em painel</h2>
+<p>A econometria de dados em painel estuda unidades de observação, como indivíduos, domicílios, empresas, municípios ou países, acompanhadas ao longo do tempo. Esses conjuntos de dados também são chamados de dados longitudinais. Formalmente, um conjunto de dados em painel combina a dimensão de corte transversal (<em>cross-section</em>), indexada por <span class="math inline">\(i = 1, 2, \dots, N\)</span>, com a dimensão temporal de séries temporais, indexada por <span class="math inline">\(t = 1, 2, \dots, T\)</span>. O total de observações é <span class="math inline">\(O = \sum_{i=1}^N T_i\)</span>, em que <span class="math inline">\(T_i\)</span> é o número de períodos observados para a unidade <span class="math inline">\(i\)</span>. Quando as mesmas <span class="math inline">\(N\)</span> unidades são observadas em todos os <span class="math inline">\(T\)</span> períodos considerados, o painel é <strong>balanceado</strong>, totalizando <span class="math inline">\(NT\)</span> observações; quando há unidades sem observações em parte desses períodos, o painel é <strong>desbalanceado</strong>. A igualdade dos valores de <span class="math inline">\(T_i\)</span> não é, isoladamente, suficiente para garantir balanceamento se as unidades forem observadas em períodos diferentes (Wooldridge, <a href="#ref-wooldridge-2002">2002</a>; Croissant &amp; Millo, <a href="#ref-croissant-millo-2019">2019</a>).</p>
+<section id="motivação-econométrica-e-vantagens-práticas" class="level3" data-number="14.1.1">
+<h3 data-number="14.1.1" class="anchored" data-anchor-id="motivação-econométrica-e-vantagens-práticas"><span class="header-section-number">14.1.1</span> Motivação Econométrica e Vantagens Práticas</h3>
+<p>Uma razão importante para utilizar dados em painel é poder controlar a <strong>heterogeneidade não observada invariante no tempo</strong> (Justus, <a href="#ref-justus-2021">2021</a>; Wooldridge, <a href="#ref-wooldridge-2002">2002</a>). Em um corte transversal, muitas características que afetam a variável dependente não são observadas. Habilidade individual, práticas de gestão e características geográficas são exemplos de fatores que podem estar relacionados aos regressores e produzir viés de variável omitida.</p>
+<p>Com observações repetidas, os estimadores de efeitos fixos e de primeiras diferenças permitem retirar do modelo os componentes individuais que não mudam no tempo. Isso, porém, não garante, por si só, a consistência do estimador nem a identificação causal. Ainda é necessário considerar a exogeneidade dos regressores, os fatores omitidos que variam no tempo, a simultaneidade, os erros de medida, a seleção amostral e a especificação adotada. As demais vantagens potenciais incluem:</p>
+<ul>
+<li><strong>Mais informação amostral:</strong> a dimensão temporal pode aumentar a variabilidade disponível e a precisão de estimação, mas esses ganhos não são automáticos e dependem da dependência entre observações e da estrutura dos regressores.</li>
+<li><strong>Análise da dinâmica:</strong> observações sucessivas permitem estudar persistência e ajustamentos intertemporais, desde que se adotem modelos e hipóteses compatíveis com os processos de interesse.</li>
+<li><strong>Redução de problemas de agregação:</strong> dados mais desagregados podem preservar heterogeneidades encobertas por séries agregadas, embora essa vantagem dependa da unidade de observação e da qualidade dos dados.</li>
+</ul>
+<p>É importante distinguir associação condicional de efeito causal: dispor de dados em painel não substitui uma estratégia de identificação (Angrist &amp; Pischke, <a href="#ref-angrist2009mostly">2009</a>, cap. 5; <a href="#ref-angrist2015mastering">2015</a>, cap. 5; Justus, <a href="#ref-justus-2021">2021</a>).</p>
+</section>
+<section id="notação" class="level3" data-number="14.1.2">
+<h3 data-number="14.1.2" class="anchored" data-anchor-id="notação"><span class="header-section-number">14.1.2</span> Notação</h3>
+<p>Adotamos principalmente a notação de Wooldridge (<a href="#ref-wooldridge-2002">2002</a>, capítulos 10 e 11), com pequenas adaptações para manter a apresentação uniforme. As referências a essa obra correspondem à primeira edição, de 2002.</p>
+<p>Considere o seguinte modelo de regressão com efeito individual não observado:</p>
+<p><span class="math display">\[y_{it} = \mathbf{x}_{it}\boldsymbol{\beta} + c_i + u_{it}, \quad i = 1, 2, \dots, N; \quad t = 1, 2, \dots, T\]</span></p>
+<p>Nessa equação:</p>
+<ul>
+<li><span class="math inline">\(y_{it}\)</span> representa a variável dependente escalar observada para a unidade <span class="math inline">\(i\)</span> no período <span class="math inline">\(t\)</span>.</li>
+<li><span class="math inline">\(\mathbf{x}_{it}\)</span> é um vetor linha <span class="math inline">\(1 \times K\)</span> de variáveis explicativas observáveis para a unidade <span class="math inline">\(i\)</span> no período <span class="math inline">\(t\)</span>. Esse vetor pode incluir uma constante e variáveis que variam entre indivíduos e no tempo (ex.: renda, investimento), variáveis invariantes no tempo (ex.: gênero, distância geográfica) ou variáveis constantes entre indivíduos que variam apenas no tempo (ex.: dummies anuais, taxa de inflação nacional).</li>
+<li><span class="math inline">\(\boldsymbol{\beta}\)</span> é o vetor coluna <span class="math inline">\(K \times 1\)</span> de coeficientes populacionais de interesse, interpretáveis como efeitos parciais condicionais sob as hipóteses do modelo; sua interpretação causal exige hipóteses adicionais.</li>
+<li><span class="math inline">\(c_i\)</span> é o <strong>efeito não observado</strong> (também denominado <em>heterogeneidade individual não observada</em> ou <em>componente individual</em>). Trata-se de um componente não observado pelo pesquisador e constante ao longo do tempo para cada unidade <span class="math inline">\(i\)</span>. Na abordagem de Wooldridge, pode ser tratado como variável aleatória, inclusive correlacionada com os regressores.</li>
+<li><span class="math inline">\(u_{it}\)</span> é o <strong>erro idiossincrático</strong> (ou <em>choque residual</em>), que varia tanto na dimensão individual <span class="math inline">\(i\)</span> quanto na dimensão temporal <span class="math inline">\(t\)</span>. A condição <span class="math inline">\(\operatorname{E}[u_{it}\mid\mathbf{x}_{i1},\dots,\mathbf{x}_{iT},c_i]=0\)</span> é a <strong>hipótese de exogeneidade estrita</strong> apresentada adiante para os modelos tradicionais de painel (POLS, FE, FD e RE), observadas as condições específicas de cada estimador. <strong>Não é uma hipótese geral dos modelos dinâmicos</strong>, nos quais se utilizam condições de momento apropriadas.</li>
+<li><span class="math inline">\(v_{it} \equiv c_i + u_{it}\)</span> define o <strong>erro composto</strong> do modelo.</li>
+</ul>
+<p>Para modelos dinâmicos, nos quais defasagens da variável dependente entram como regressores, a notação estende-se, em uma especificação autorregressiva estável, para:</p>
+<p><span class="math display">\[y_{it} = \rho y_{i,t-1} + \mathbf{x}_{it}\boldsymbol{\beta} + c_i + u_{it}, \quad |\rho| &lt; 1.\]</span></p>
+<p>A restrição <span class="math inline">\(|\rho|&lt;1\)</span> descreve uma dinâmica estável nesse exemplo, mas não é uma exigência geral da teoria assintótica com <span class="math inline">\(N\to\infty\)</span> e <span class="math inline">\(T\)</span> fixo. Quando a série é muito persistente, os instrumentos do GMM em diferenças podem se tornar fracos (Wooldridge, <a href="#ref-wooldridge-2002">2002</a>, seção 11.1; Blundell e Bond, <a href="#ref-blundell-bond-1998">1998</a>).</p>
+<p>Aplicando a primeira diferença (<span class="math inline">\(\Delta y_{it} = y_{it} - y_{i,t-1}\)</span>), obtemos:</p>
+<p><span class="math display">\[\Delta y_{it} = \rho \Delta y_{i,t-1} + \Delta \mathbf{x}_{it}\boldsymbol{\beta} + \Delta u_{it}\]</span></p>
+<p>Como <span class="math inline">\(\Delta c_i = c_i - c_i = 0\)</span>, o efeito individual é eliminado da equação diferenciada.</p>
+</section>
+</section>
+<section id="modelos-tradicionais-de-painel-efeitos-fixos-e-efeitos-aleatórios" class="level2" data-number="14.2">
+<h2 data-number="14.2" class="anchored" data-anchor-id="modelos-tradicionais-de-painel-efeitos-fixos-e-efeitos-aleatórios"><span class="header-section-number">14.2</span> Modelos tradicionais de painel: efeitos fixos e efeitos aleatórios</h2>
+<p>O estudo dos modelos tradicionais de painel distingue as hipóteses sobre a relação entre o componente individual <span class="math inline">\(c_i\)</span> e os regressores <span class="math inline">\(\mathbf{x}_{it}\)</span>, além das condições sobre o erro idiossincrático, a estrutura de covariância e a variação disponível para identificação. A escolha do estimador não pode ser fundamentada apenas na covariância entre <span class="math inline">\(\mathbf{x}_{it}\)</span> e <span class="math inline">\(c_i\)</span>.</p>
+<section id="o-modelo-de-dados-empilhados-pooled-ols" class="level3" data-number="14.2.1">
+<h3 data-number="14.2.1" class="anchored" data-anchor-id="o-modelo-de-dados-empilhados-pooled-ols"><span class="header-section-number">14.2.1</span> O Modelo de Dados Empilhados (<em>Pooled OLS</em>)</h3>
+<p>O MQO empilhado (<em>Pooled OLS</em>) reúne as observações das unidades e dos períodos em uma regressão comum, sem incluir efeitos individuais específicos. Em um painel balanceado, utiliza até <span class="math inline">\(NT\)</span> observações:</p>
+<p><span class="math display">\[y_{it} = \mathbf{x}_{it}\boldsymbol{\beta} + v_{it}, \quad \text{onde } v_{it} = c_i + u_{it}\]</span></p>
+<p><strong>Objetivo</strong> O MQO empilhado é um ponto de partida simples, pois estima uma regressão comum sem transformar previamente as variáveis.</p>
+<p><strong>Propriedades econométricas e limitações</strong></p>
+<p>Uma condição suficiente usual para a consistência de MQO empilhado é a ortogonalidade do erro composto em relação aos regressores, acompanhada das condições de posto e regularidade:</p>
+<p><span class="math display">\[\operatorname{E}[\mathbf{x}_{it}&#39;v_{it}]=\mathbf{0},\qquad v_{it}=c_i+u_{it}.\]</span></p>
+<p>Essa igualdade, isoladamente, não implica as duas condições separadas <span class="math inline">\(\operatorname{E}[\mathbf{x}_{it}&#39;c_i]=\mathbf{0}\)</span> e <span class="math inline">\(\operatorname{E}[\mathbf{x}_{it}&#39;u_{it}]=\mathbf{0}\)</span>; a imposição separada de ambas é uma condição suficiente mais forte e usualmente conveniente. Se <span class="math inline">\(c_i\)</span> estiver correlacionado com os regressores, poderá haver viés de variável omitida no estimador empilhado (Wooldridge, <a href="#ref-wooldridge-2002">2002</a>; Croissant &amp; Millo, <a href="#ref-croissant-millo-2019">2019</a>).</p>
+<p>Sob o modelo clássico de componentes de erro, com <span class="math inline">\(c_i\)</span> ortogonal a <span class="math inline">\(u_{it}\)</span> e <span class="math inline">\(u_{it}\)</span> sem autocorrelação serial, para <span class="math inline">\(t\ne s\)</span> temos:</p>
+<p><span class="math display">\[\operatorname{Cov}(v_{it},v_{is})=\operatorname{Var}(c_i)=\sigma_c^2.\]</span></p>
+<p>Quando há correlação intragrupo, a matriz convencional de covariância dos coeficientes de MQO, que supõe observações sem essa dependência, não é adequada. Os erros-padrão podem ficar distorcidos. A direção da distorção depende da amostra e dos regressores. Para inferência, uma alternativa é utilizar erros-padrão robustos agrupados por unidade, respeitadas suas condições de validade. A correção dos erros-padrão, porém, não elimina eventual inconsistência dos coeficientes.</p>
+</section>
+<section id="o-modelo-e-estimador-de-efeitos-fixos-within-estimator" class="level3" data-number="14.2.2">
+<h3 data-number="14.2.2" class="anchored" data-anchor-id="o-modelo-e-estimador-de-efeitos-fixos-within-estimator"><span class="header-section-number">14.2.2</span> O Modelo e Estimador de Efeitos Fixos (<em>Within Estimator</em>)</h3>
+<p>O estimador de Efeitos Fixos (FE) permite que o componente individual <span class="math inline">\(c_i\)</span> tenha qualquer relação de correlação com os regressores <span class="math inline">\(\mathbf{x}_{it}\)</span>. Essa correlação pode ser nula ou diferente de zero.</p>
+<p>Na abordagem apresentada por Wooldridge (<a href="#ref-wooldridge-2002">2002</a>), chamar um estimador de “efeitos fixos” não exige tratar <span class="math inline">\(c_i\)</span> como uma constante não aleatória. O aspecto central é permitir correlação entre <span class="math inline">\(c_i\)</span> e os regressores observados.</p>
+<p><strong>Transformação <em>Within</em> (Centralização na Média Individual)</strong> Para retirar <span class="math inline">\(c_i\)</span> da equação, o estimador de efeitos fixos utiliza a transformação <em>within</em> (<em>time-demeaning</em>). Primeiro, calculam-se as médias temporais de cada unidade:</p>
+<p><span class="math display">\[\bar{y}_i = \frac{1}{T} \sum_{t=1}^T y_{it}, \quad \bar{\mathbf{x}}_i = \frac{1}{T} \sum_{t=1}^T \mathbf{x}_{it}, \quad \bar{u}_i = \frac{1}{T} \sum_{t=1}^T u_{it}\]</span></p>
+<p>Como <span class="math inline">\(c_i\)</span> não varia no tempo, <span class="math inline">\(\bar{c}_i = c_i\)</span>. Subtraindo a equação das médias da equação original, obtemos:</p>
+<p><span class="math display">\[(y_{it} - \bar{y}_i) = (\mathbf{x}_{it} - \bar{\mathbf{x}}_i)\boldsymbol{\beta} + (c_i - c_i) + (u_{it} - \bar{u}_i)\]</span></p>
+<p><span class="math display">\[\ddot{y}_{it} = \ddot{\mathbf{x}}_{it}\boldsymbol{\beta} + \ddot{u}_{it}\]</span></p>
+<p>Aqui, <span class="math inline">\(\ddot{y}_{it} \equiv y_{it} - \bar{y}_i\)</span>, <span class="math inline">\(\ddot{\mathbf{x}}_{it} \equiv \mathbf{x}_{it} - \bar{\mathbf{x}}_i\)</span> e <span class="math inline">\(\ddot{u}_{it} \equiv u_{it} - \bar{u}_i\)</span>. Como <span class="math inline">\((c_i - c_i) = 0\)</span>, o componente individual não observado é eliminado da equação transformada.</p>
+<p><strong>Estimador de MQO sobre os dados transformados</strong> O estimador de efeitos fixos <span class="math inline">\(\hat{\boldsymbol{\beta}}_{\text{FE}}\)</span> é obtido aplicando MQO às variáveis transformadas <span class="math inline">\(\ddot{y}_{it}\)</span> e <span class="math inline">\(\ddot{\mathbf{x}}_{it}\)</span>, após retirar as colunas sem variação <em>within</em> e quaisquer outras colunas linearmente dependentes:</p>
+<p><span class="math display">\[\hat{\boldsymbol{\beta}}_{\text{FE}} = \left( \sum_{i=1}^N \sum_{t=1}^T \ddot{\mathbf{x}}_{it}&#39; \ddot{\mathbf{x}}_{it} \right)^{-1} \left( \sum_{i=1}^N \sum_{t=1}^T \ddot{\mathbf{x}}_{it}&#39; \ddot{y}_{it} \right).\]</span></p>
+<p>Na expressão acima, <span class="math inline">\(\ddot{\mathbf{x}}_{it}\)</span> designa somente o subvetor de regressores identificáveis após a transformação, e <span class="math inline">\(\boldsymbol{\beta}\)</span> o subvetor correspondente de coeficientes. Para evitar ambiguidade, denotamos por <span class="math inline">\(K_w\)</span> o número de inclinações linearmente independentes após a transformação <em>within</em>. A identificação requer posto pleno da matriz transformada (Wooldridge, <a href="#ref-wooldridge-2002">2002</a>, hipóteses FE.1 e FE.2, seção 10.5.1).</p>
+<p><strong>Identificação e exogeneidade estrita</strong> Uma condição suficiente importante para a consistência do estimador de efeitos fixos, quando <span class="math inline">\(N\to\infty\)</span> e <span class="math inline">\(T\)</span> é fixo, é a <strong>exogeneidade estrita</strong> dos erros idiossincrásicos em relação à trajetória completa dos regressores, condicional ao efeito individual, juntamente com identificação (posto pleno das variáveis transformadas) e condições de regularidade. Sob hipóteses apropriadas de amostragem, também se obtém não viés condicional:</p>
+<p><span class="math display">\[\text{E}[u_{it} \mid \mathbf{x}_{i1}, \mathbf{x}_{i2}, \dots, \mathbf{x}_{iT}, c_i] = 0, \quad t = 1, \dots, T\]</span></p>
+<p>A exogeneidade estrita pode falhar quando:</p>
+<ol type="1">
+<li>Houver realimentação (<em>feedback</em>) de <span class="math inline">\(u_{it}\)</span> para regressores futuros <span class="math inline">\(\mathbf{x}_{i,t+s}\)</span> (variáveis pré-determinadas).</li>
+<li>O modelo incluir a defasagem da variável dependente <span class="math inline">\(y_{i,t-1}\)</span> como regressor (modelos dinâmicos).</li>
+</ol>
+<p><strong>Contribuições e limitações do estimador FE</strong></p>
+<ul>
+<li><strong>Contribuição</strong>: Elimina o componente individual invariante no tempo <span class="math inline">\(c_i\)</span> e, sob as demais hipóteses do modelo, evita o viés de variável omitida associado a esse componente, mesmo quando ele está correlacionado com <span class="math inline">\(\mathbf{x}_{it}\)</span>.</li>
+<li><strong>Limitação Principal</strong>: Como a transformação <em>Within</em> calcula <span class="math inline">\(\mathbf{x}_{it} - \bar{\mathbf{x}}_i\)</span>, qualquer variável <span class="math inline">\(x_{k,it}\)</span> que seja puramente invariante no tempo para o indivíduo <span class="math inline">\(i\)</span> (por exemplo, raça, sexo, distância geográfica ou escolaridade inicial em adultos) resulta em <span class="math inline">\(\ddot{x}_{k,it} = 0\)</span>. Consequentemente, o estimador de Efeitos Fixos <strong>impossibilita a estimação dos parâmetros de variáveis invariantes no tempo</strong> (Wooldridge, <a href="#ref-wooldridge-2002">2002</a>).</li>
+<li><strong>Graus de liberdade:</strong> no painel balanceado, com efeitos exclusivamente individuais e <span class="math inline">\(K_w\)</span> inclinações identificáveis, os graus de liberdade residuais da especificação FE são <span class="math inline">\(NT-N-K_w=N(T-1)-K_w\)</span>. O resultado muda com efeitos temporais, amostras incompletas, colinearidade e outras restrições.</li>
+</ul>
+</section>
+<section id="o-estimador-de-primeiras-diferenças-first-differences---fd" class="level3" data-number="14.2.3">
+<h3 data-number="14.2.3" class="anchored" data-anchor-id="o-estimador-de-primeiras-diferenças-first-differences---fd"><span class="header-section-number">14.2.3</span> O Estimador de Primeiras Diferenças (<em>First Differences - FD</em>)</h3>
+<p>Outra forma de eliminar <span class="math inline">\(c_i\)</span> é subtrair observações de períodos consecutivos.</p>
+<p><strong>Transformação de primeira diferença</strong> Subtrai-se a equação do período <span class="math inline">\(t-1\)</span> da equação do período <span class="math inline">\(t\)</span>:</p>
+<p><span class="math display">\[(y_{it} - y_{i,t-1}) = (\mathbf{x}_{it} - \mathbf{x}_{i,t-1})\boldsymbol{\beta} + (c_i - c_i) + (u_{it} - u_{i,t-1})\]</span></p>
+<p><span class="math display">\[\Delta y_{it} = \Delta \mathbf{x}_{it}\boldsymbol{\beta} + \Delta u_{it}, \quad t = 2, 3, \dots, T\]</span></p>
+<p>O estimador de Primeiras Diferenças <span class="math inline">\(\hat{\boldsymbol{\beta}}_{\text{FD}}\)</span> é obtido aplicando MQO às variáveis diferenciadas, após retirar colunas com diferenças nulas ou linearmente dependentes. Assim, a fórmula abaixo vale para o subvetor de regressores com posto pleno em diferenças. O intercepto individual constante é eliminado; um intercepto na equação diferenciada pode surgir, por exemplo, de uma tendência temporal comum na equação em níveis:</p>
+<p><span class="math display">\[\hat{\boldsymbol{\beta}}_{\text{FD}} = \left( \sum_{i=1}^N \sum_{t=2}^T \Delta \mathbf{x}_{it}&#39; \Delta \mathbf{x}_{it} \right)^{-1} \left( \sum_{i=1}^N \sum_{t=2}^T \Delta \mathbf{x}_{it}&#39; \Delta y_{it} \right)\]</span></p>
+<p><strong>Comparação entre efeitos fixos (FE) e Primeiras Diferenças (FD)</strong></p>
+<ul>
+<li><strong>Caso <span class="math inline">\(T = 2\)</span></strong>: Em um painel balanceado com as mesmas observações e variáveis, FE e FD produzem <strong>coeficientes angulares idênticos</strong> e inferência equivalente quando os estimadores de variância e suas correções de graus de liberdade são compatibilizados. Diferenças de erros-padrão entre programas ou comandos podem decorrer de normalizações distintas. Wooldridge (<a href="#ref-wooldridge-2002">2002</a>, seção 10.7.1) demonstra a equivalência teórica.</li>
+<li><strong>Caso <span class="math inline">\(T &gt; 2\)</span></strong>: Os dois estimadores geralmente diferem. Sob exogeneidade e as condições usuais de comparação, a eficiência relativa depende da estrutura de autocorrelação dos erros idiossincrásicos <span class="math inline">\(u_{it}\)</span>:
+<ul>
+<li>Se <span class="math inline">\(u_{it}\)</span> for não autocorrelacionado (ruído branco), o estimador de Efeitos Fixos (FE) é assintoticamente mais eficiente que o de Primeiras Diferenças (FD).</li>
+<li>Se <span class="math inline">\(u_{it}\)</span> seguir um passeio aleatório (<span class="math inline">\(u_{it} = u_{i,t-1} + e_{it}\)</span>), as primeiras diferenças <span class="math inline">\(\Delta u_{it} = e_{it}\)</span> tornam-se serialmente não autocorrelacionadas. Nesse caso, o estimador de Primeiras Diferenças (FD) é mais eficiente que o de Efeitos Fixos (Wooldridge, <a href="#ref-wooldridge-2002">2002</a>).</li>
+</ul></li>
+</ul>
+</section>
+<section id="o-modelo-e-estimador-de-efeitos-aleatórios-random-effects-fgls" class="level3" data-number="14.2.4">
+<h3 data-number="14.2.4" class="anchored" data-anchor-id="o-modelo-e-estimador-de-efeitos-aleatórios-random-effects-fgls"><span class="header-section-number">14.2.4</span> O Modelo e Estimador de Efeitos Aleatórios (<em>Random Effects / FGLS</em>)</h3>
+<p>O modelo convencional de Efeitos Aleatórios (RE) requer, além de condições sobre os erros idiossincráticos, a exogeneidade do componente individual em relação à trajetória dos regressores observáveis. Uma hipótese usual mais forte é <span class="math inline">\(\operatorname{E}[c_i\mid\mathbf{x}_{i1},\ldots,\mathbf{x}_{iT}]=\operatorname{E}[c_i]\)</span>; ela implica a seguinte condição de covariância:</p>
+<p><span class="math display">\[\text{Cov}(\mathbf{x}_{it}, c_i) = \mathbf{0}, \quad t = 1, 2, \dots, T\]</span></p>
+<p>Sob essas hipóteses, <span class="math inline">\(c_i\)</span> não gera viés de variável omitida e passa a compor a estrutura de erros do modelo. O erro composto é dado por <span class="math inline">\(v_{it} = c_i + u_{it}\)</span>, apresentando autocorrelação intragrupo estrutural.</p>
+<p><strong>O Estimador Mínimos Quadrados Generalizados Factíveis (MQGL) e a Transformação Quase-Within</strong> Na especificação clássica, o estimador de Efeitos Aleatórios utiliza Mínimos Quadrados Generalizados Factíveis (FGLS) e pode alcançar ganhos de eficiência assintótica <strong>sob as hipóteses apropriadas de exogeneidade e de estrutura de covariância</strong>. A transformação efetua centralização parcial na média (<em>quasi-time-demeaning</em>) (Wooldridge, <a href="#ref-wooldridge-2002">2002</a>, seções 10.4 e 10.7.2):</p>
+<p><span class="math display">\[(y_{it}-\theta\bar y_i)=(\mathbf{x}_{it}-\theta\bar{\mathbf{x}}_i)\boldsymbol\beta+(1-\theta)c_i+(u_{it}-\theta\bar u_i).\]</span></p>
+<p>A constante, quando incluída em <span class="math inline">\(\mathbf{x}_{it}\)</span>, é transformada em <span class="math inline">\(1-\theta\)</span>; portanto, <strong>não se acrescenta separadamente</strong> um termo <span class="math inline">\((1-\theta)\beta_0\)</span> à equação acima.</p>
+<p>O parâmetro de ponderação <span class="math inline">\(\theta\)</span>, com <span class="math inline">\(0 \le \theta \le 1\)</span>, é dado por:</p>
+<p><span class="math display">\[\theta = 1 - \sqrt{\frac{\sigma_u^2}{\sigma_u^2 + T \sigma_c^2}}\]</span></p>
+<p>Aqui, <span class="math inline">\(\sigma_u^2 = \text{Var}(u_{it})\)</span> é a variância do erro idiossincrástico e <span class="math inline">\(\sigma_c^2 = \text{Var}(c_i)\)</span> é a variância do efeito individual.</p>
+<p><strong>Comportamento limite do parâmetro <span class="math inline">\(\theta\)</span></strong></p>
+<ol type="1">
+<li><strong>Se <span class="math inline">\(\sigma_c^2 = 0\)</span></strong>: O efeito individual não possui variabilidade (<span class="math inline">\(\theta = 0\)</span>). A transformação quase-Within reduz-se a <span class="math inline">\(y_{it} - 0 = y_{it}\)</span>, e o estimador de Efeitos Aleatórios coincide exatamente com o <strong>Pooled OLS</strong>.</li>
+<li><strong>Se <span class="math inline">\(\sigma_c^2/\sigma_u^2 \to \infty\)</span> ou <span class="math inline">\(T\to\infty\)</span> mantendo <span class="math inline">\(\sigma_c^2&gt;0\)</span> e os componentes pertinentes fixos</strong>: <span class="math inline">\(\theta\to1\)</span>. A transformação RE aproxima-se da centralização total na média. Isso não implica, sem condições adicionais, a convergência dos estimadores em qualquer sequência assintótica.</li>
+</ol>
+<p><strong>Estimação factível dos componentes de variância</strong> Como <span class="math inline">\(\sigma_u^2\)</span> e <span class="math inline">\(\sigma_c^2\)</span> são desconhecidos na população, o parâmetro <span class="math inline">\(\theta\)</span> precisa ser estimado amostralmente (<span class="math inline">\(\hat{\theta}\)</span>). Vários métodos de estimação dos componentes de variância estão disponíveis na literatura econométrica (Croissant &amp; Millo, <a href="#ref-croissant-millo-2019">2019</a>):</p>
+<ul>
+<li><strong>Swamy e Arora (<a href="#ref-swamy-arora-1972">1972</a>)</strong>: Método padrão (<code>random.method = &quot;swar&quot;</code>). Utiliza os resíduos do modelo Within para estimar <span class="math inline">\(\sigma_u^2\)</span> e os resíduos do modelo Between para estimar <span class="math inline">\(\sigma_c^2\)</span>.</li>
+<li><strong>Wallace e Hussain (<a href="#ref-wallace-hussain-1969">1969</a>)</strong>: Utiliza os resíduos da regressão Pooled OLS.</li>
+<li><strong>Amemiya (<a href="#ref-amemiya-1971">1971</a>)</strong>: Utiliza os resíduos do modelo Within aplicados às variáveis originais.</li>
+<li><strong>Nerlove (<a href="#ref-nerlove-1971">1971</a>)</strong>: Baseia-se nas estimativas dos efeitos fixos individuais do modelo Within.</li>
+</ul>
+<p><strong>Vantagens do estimador RE</strong></p>
+<ol type="1">
+<li>Permite estimar os coeficientes de variáveis explicativas invariantes no tempo.</li>
+<li>Pode ser mais eficiente que FE sob exogeneidade dos componentes, estrutura de covariância corretamente especificada e demais condições do modelo RE.</li>
+</ol>
+</section>
+<section id="quadro-comparativo-dos-estimadores-tradicionais" class="level3" data-number="14.2.5">
+<h3 data-number="14.2.5" class="anchored" data-anchor-id="quadro-comparativo-dos-estimadores-tradicionais"><span class="header-section-number">14.2.5</span> Quadro comparativo dos estimadores tradicionais</h3>
+<p>A <a href="#tbl-painel-estimadores" class="quarto-xref">Tabela 2</a> resume os quatro estimadores lineares. A comparação não dispensa a análise da exogeneidade do erro idiossincrático e da matriz de covariância.</p>
+<div id="tbl-painel-estimadores" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-painel-estimadores-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Tabela 2: Quadro comparativo dos estimadores tradicionais de painel.
+</figcaption>
+<div aria-describedby="tbl-painel-estimadores-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Estimador</th>
+<th style="text-align: left;">Relação permitida entre <span class="math inline">\(\mathbf{x}_{it}\)</span> e <span class="math inline">\(c_i\)</span></th>
+<th style="text-align: left;">Transformação</th>
+<th style="text-align: left;">Variáveis invariantes no tempo</th>
+<th style="text-align: left;">Observação sobre consistência e eficiência</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>MQO empilhado</strong></td>
+<td style="text-align: left;">Requer ortogonalidade do erro composto, sob condições usuais</td>
+<td style="text-align: left;">Nenhuma</td>
+<td style="text-align: left;">Estimáveis</td>
+<td style="text-align: left;">Pode ser consistente, mas ineficiente sob correlação intragrupo</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Efeitos fixos (FE)</strong></td>
+<td style="text-align: left;">Permite correlação arbitrária com <span class="math inline">\(c_i\)</span></td>
+<td style="text-align: left;">Desvios das médias individuais</td>
+<td style="text-align: left;">Não identificadas diretamente</td>
+<td style="text-align: left;">Exige exogeneidade apropriada de <span class="math inline">\(u_{it}\)</span> e variação <em>within</em></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Primeiras diferenças (FD)</strong></td>
+<td style="text-align: left;">Permite correlação arbitrária com <span class="math inline">\(c_i\)</span></td>
+<td style="text-align: left;">Diferenças entre períodos</td>
+<td style="text-align: left;">Não identificadas diretamente</td>
+<td style="text-align: left;">Eficiência relativa depende da autocorrelação de <span class="math inline">\(u_{it}\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Efeitos aleatórios (RE)</strong></td>
+<td style="text-align: left;">Requer exogeneidade do componente individual</td>
+<td style="text-align: left;">Quase centralização</td>
+<td style="text-align: left;">Estimáveis</td>
+<td style="text-align: left;">Potenciais ganhos de eficiência dependem das hipóteses RE e da estrutura de variâncias</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p><strong>Efeitos de tempo e efeitos bidirecionais.</strong> Quando há choques comuns a todas as unidades, uma extensão é <span class="math inline">\(y_{it}=\mathbf{x}_{it}\boldsymbol\beta+c_i+\lambda_t+u_{it}\)</span>, em que <span class="math inline">\(\lambda_t\)</span> representa efeitos temporais. O modelo com efeitos individuais e temporais é chamado de <em>two-way fixed effects</em> na especificação tradicional. A inclusão de efeitos de tempo controla choques aditivos comuns, mas não resolve automaticamente tendências diferenciais ou dependência transversal residual. No <code>plm</code>, <code>effect = &quot;twoways&quot;</code> permite essa extensão quando compatível com o estimador (Croissant &amp; Millo, <a href="#ref-croissant-millo-2019">2019</a>, seções 2.5 e 4.1).</p>
+</section>
+</section>
+<section id="testes-de-especificação-e-diagnóstico-dos-modelos-tradicionais-de-painel" class="level2" data-number="14.3">
+<h2 data-number="14.3" class="anchored" data-anchor-id="testes-de-especificação-e-diagnóstico-dos-modelos-tradicionais-de-painel"><span class="header-section-number">14.3</span> Testes de especificação e diagnóstico dos modelos tradicionais de painel</h2>
+<p>Os testes a seguir permitem comparar especificações de MQO empilhado, efeitos fixos (FE) e efeitos aleatórios (RE). Nenhum deles, isoladamente, verifica todas as condições de identificação ou determina qual estimador deve ser utilizado. Os resultados precisam ser interpretados à luz das hipóteses de cada teste.</p>
+<section id="teste-f-para-efeitos-individuais" class="level3" data-number="14.3.1">
+<h3 data-number="14.3.1" class="anchored" data-anchor-id="teste-f-para-efeitos-individuais"><span class="header-section-number">14.3.1</span> Teste F para Efeitos Individuais</h3>
+<p>O teste compara a especificação empilhada, com intercepto comum, à alternativa com <strong>interceptos individuais distintos</strong>, mantendo as mesmas variáveis com inclinações comuns. Na fórmula clássica abaixo, supõe-se painel balanceado e <span class="math inline">\(K_w\)</span> regressores com variação <em>within</em> identificável, presentes nas duas regressões estimadas sobre exatamente a mesma amostra. As hipóteses são:</p>
+<ul>
+<li><span class="math inline">\(H_0:\alpha_1=\alpha_2=\cdots=\alpha_N\)</span> (um único intercepto é suficiente).</li>
+<li><span class="math inline">\(H_1\)</span>: pelo menos dois interceptos individuais diferem.</li>
+</ul>
+<p>A estatística usa as somas de quadrados dos resíduos (SQR) dos dois modelos estimados na mesma amostra:</p>
+<p><span class="math display">\[F=\frac{(\mathrm{SQR}_{\mathrm{POLS}}-\mathrm{SQR}_{\mathrm{FE}})/(N-1)}{\mathrm{SQR}_{\mathrm{FE}}/(NT-N-K_w)}\ \sim\ F_{N-1,\,NT-N-K_w}\quad\text{sob }H_0.\]</span></p>
+<p>A expressão baseada na diferença entre os <span class="math inline">\(R^2\)</span> <em>within</em> e empilhado <strong>não é genericamente válida</strong>, pois esses <span class="math inline">\(R^2\)</span> podem usar decomposições de variância distintas. A distribuição F indicada depende das hipóteses clássicas, incluindo as condições de esfericidade. No <code>plm</code>, utiliza-se <code>pFtest(mod.within, mod.pooling)</code> (Croissant &amp; Millo, <a href="#ref-croissant-millo-2019">2019</a>, cap. 4). A rejeição indica que a hipótese de interceptos iguais não é compatível com os dados, sob as condições do teste. Ela não demonstra, isoladamente, que FE identifica efeitos causais.</p>
+</section>
+<section id="teste-de-breusch-pagan-para-efeitos-não-observados-multiplicador-de-lagrange" class="level3" data-number="14.3.2">
+<h3 data-number="14.3.2" class="anchored" data-anchor-id="teste-de-breusch-pagan-para-efeitos-não-observados-multiplicador-de-lagrange"><span class="header-section-number">14.3.2</span> Teste de Breusch-Pagan para Efeitos Não Observados (Multiplicador de Lagrange)</h3>
+<p>O teste de Breusch e Pagan (<a href="#ref-breusch-pagan-1980">1980</a>) avalia, a partir dos resíduos do MQO empilhado, se a variância de <span class="math inline">\(c_i\)</span> é nula. Sua aplicação depende das hipóteses do modelo de componentes de erro.</p>
+<p><strong>Hipóteses do teste</strong></p>
+<ul>
+<li><span class="math inline">\(H_0: \sigma_c^2 = \operatorname{Var}(c_i) = 0\)</span> (ausência desse componente de variância; isso, isoladamente, não garante exogeneidade ou adequação geral do MQO empilhado).</li>
+<li><span class="math inline">\(H_1: \sigma_c^2 = \operatorname{Var}(c_i)&gt;0\)</span> (Há heterogeneidade individual não observada no modelo de componentes de erro).</li>
+</ul>
+<p><strong>Estatística do teste <span class="math inline">\(LM\)</span></strong></p>
+<p><span class="math display">\[LM = \frac{NT}{2(T - 1)} \left[ \frac{\sum_{i=1}^N \left( \sum_{t=1}^T \hat{v}_{it} \right)^2}{\sum_{i=1}^N \sum_{t=1}^T \hat{v}_{it}^2} - 1 \right]^2 \sim \chi^2_1\]</span></p>
+<p>Aqui, <span class="math inline">\(\hat{v}_{it}\)</span> são os resíduos do MQO empilhado. A rejeição de <span class="math inline">\(H_0\)</span> sugere a presença de um componente individual na estrutura de erros, desde que as hipóteses do teste sejam atendidas. Isso não garante que RE seja consistente ou superior a FE. A distribuição de referência indicada é a aproximação clássica adotada para essa versão do teste e não deve ser extrapolada para estruturas de erro arbitrárias. A exogeneidade de <span class="math inline">\(c_i\)</span> deve ser avaliada separadamente. No pacote <code>plm</code>, utiliza-se a função <code>plmtest()</code>. Honda (<a href="#ref-honda-1985">1985</a>) e King e Wu (<a href="#ref-king-wu-1997">1997</a>) propuseram alternativas unilaterais para testes de componentes de erro.</p>
+</section>
+<section id="teste-de-especificação-de-hausman" class="level3" data-number="14.3.3">
+<h3 data-number="14.3.3" class="anchored" data-anchor-id="teste-de-especificação-de-hausman"><span class="header-section-number">14.3.3</span> Teste de Especificação de Hausman</h3>
+<p>O teste de Hausman (<a href="#ref-hausman-1978">1978</a>) compara as estimativas de <strong>Efeitos Fixos (FE)</strong> e <strong>Efeitos Aleatórios (RE)</strong> sob hipóteses específicas. Seu resultado é um elemento de diagnóstico, e não um critério automático e suficiente para selecionar o estimador.</p>
+<p><strong>Lógica do Teste</strong></p>
+<ul>
+<li>Sob a hipótese nula de exogeneidade do componente individual, e satisfeitas as hipóteses clássicas de covariância, FE e RE são consistentes; RE pode ser mais eficiente que FE.</li>
+<li>Sob a alternativa de correlação relevante entre <span class="math inline">\(c_i\)</span> e os regressores, o RE convencional pode tornar-se inconsistente, enquanto FE permanece consistente se suas próprias condições de identificação e exogeneidade do erro idiossincrático forem atendidas.</li>
+</ul>
+<p><strong>Estatística do teste de Hausman (<span class="math inline">\(H\)</span>)</strong></p>
+<p><span class="math display">\[H = (\hat{\boldsymbol{\beta}}_{\text{FE}} - \hat{\boldsymbol{\beta}}_{\text{RE}})&#39; \left[ \text{Var}(\hat{\boldsymbol{\beta}}_{\text{FE}}) - \text{Var}(\hat{\boldsymbol{\beta}}_{\text{RE}}) \right]^{-1} (\hat{\boldsymbol{\beta}}_{\text{FE}} - \hat{\boldsymbol{\beta}}_{\text{RE}}) \sim \chi^2_K\]</span></p>
+<p>Em que <span class="math inline">\(K\)</span> representa o número de coeficientes de variáveis variantes no tempo comparados.</p>
+<p><strong>Decisão</strong></p>
+<ul>
+<li><strong>Rejeição de <span class="math inline">\(H_0\)</span> (<span class="math inline">\(p\text{-valor} &lt; 0{,}05\)</span>)</strong>: Há incompatibilidade estatística entre os dois estimadores sob as hipóteses mantidas; isso constitui evidência contra a exogeneidade requerida pelo RE convencional <strong>se</strong> o FE for consistente e os demais pressupostos do teste forem atendidos. Não permite atribuir necessariamente o resultado apenas a <span class="math inline">\(\operatorname{Cov}(\mathbf x_{it},c_i)\ne0\)</span>.</li>
+<li><strong>Não Rejeição de <span class="math inline">\(H_0\)</span> (<span class="math inline">\(p\text{-valor} \ge 0{,}05\)</span>)</strong>: Não há evidência estatística de endogeneidade do efeito individual. <strong>Não se demonstra a validade de RE</strong> apenas pela ausência de rejeição. A escolha deve também considerar as hipóteses substantivas de exogeneidade e a precisão do teste.</li>
+</ul>
+<p><strong>Teste robusto de Hausman por regressão auxiliar e abordagem de Mundlak</strong></p>
+<p>A estatística clássica de Hausman utiliza uma relação específica entre as matrizes de covariância de FE e RE sob a hipótese nula. Na presença de heterocedasticidade ou correlação serial, uma alternativa é o <strong>teste baseado em regressão auxiliar</strong> de Wooldridge, que testa a redundância dos regressores transformados adicionais e admite matriz robusta de covariância. No <code>plm</code>, a implementação e a saída do teste robusto estão apresentadas na <a href="#sec-estimacao-tradicional">Seção 6.2</a>, após o carregamento dos dados. Isso permite executar o exemplo durante a compilação do Quarto.</p>
+<p>A regressão auxiliar de <code>phtest(method = &quot;aux&quot;)</code> usa regressores quasi-demeaned do modelo RE acrescidos dos regressores plenamente centralizados do FE. Wooldridge (<a href="#ref-wooldridge-2002">2002</a>, seção 10.7.3, equações 10.79–10.80) mostra que <strong>o teste correspondente é equivalente ao teste baseado nas médias individuais proposto por Mundlak (<a href="#ref-mundlak-1978">1978</a>)</strong>, sob as hipóteses e transformações apropriadas. Isso não significa que as duas regressões tenham idêntica parametrização. Uma representação da abordagem de efeitos aleatórios correlacionados é:</p>
+<p><span class="math display">\[y_{it}=\mathbf{x}_{it}\boldsymbol\beta+\bar{\mathbf{x}}_i\boldsymbol\gamma+a_i+u_{it},\]</span></p>
+<p>com <span class="math inline">\(a_i\)</span> não correlacionado com a trajetória dos regressores sob a especificação adotada. O teste conjunto de <span class="math inline">\(H_0:\boldsymbol\gamma=\mathbf0\)</span> avalia a restrição de ausência dessa dependência sistemática nas médias, dentro da forma funcional especificada e sob hipóteses que permitam a interpretação do teste. O teste conjunto em Mundlak e o teste auxiliar de Hausman examinam, sob as condições descritas, restrições equivalentes, embora implementados por regressões parametrizadas de forma distinta (Wooldridge, <a href="#ref-wooldridge-2002">2002</a>, seção 10.7.3; Croissant e Millo, <a href="#ref-croissant-millo-2019">2019</a>, seção 5.1.3). A forma robusta requer matriz de covariância adequada à heterocedasticidade e à dependência intragrupo.</p>
+</section>
+<section id="inferência-robusta-e-testes-de-autocorrelação" class="level3" data-number="14.3.4">
+<h3 data-number="14.3.4" class="anchored" data-anchor-id="inferência-robusta-e-testes-de-autocorrelação"><span class="header-section-number">14.3.4</span> Inferência Robusta e Testes de Autocorrelação</h3>
+<p>Para fazer inferência, é necessário considerar a estrutura dos erros idiossincráticos e a possibilidade de dependência entre as unidades.</p>
+<ul>
+<li><strong>Autocorrelação em painéis FE:</strong> <code>pwartest()</code> implementa o teste de Wooldridge baseado nos resíduos <em>within</em>. <code>pwfdtest(..., h0 = &quot;fe&quot;)</code> testa, a partir das primeiras diferenças, a hipótese correspondente à ausência de autocorrelação nos erros originais. O padrão de <code>pwfdtest()</code> é <code>h0 = &quot;fd&quot;</code>, hipótese <strong>distinta</strong>, de ausência de autocorrelação nos erros diferenciados. A função <code>pbgtest()</code> implementa uma adaptação do teste de Breusch-Godfrey, não sendo sinônimo do teste de Wooldridge.</li>
+<li><strong>Erros-padrão agrupados:</strong> <code>vcovHC(modelo, method = &quot;arellano&quot;, cluster = &quot;group&quot;)</code> acomoda heterocedasticidade e formas gerais de correlação dentro da unidade, sob condições assintóticas apropriadas. Esse agrupamento <strong>não resolve automaticamente</strong> dependência contemporânea entre diferentes unidades (Arellano, <a href="#ref-arellano-1987">1987</a>; Croissant &amp; Millo, <a href="#ref-croissant-millo-2019">2019</a>).</li>
+<li><strong>Dependência transversal e efeitos temporais:</strong> quando plausível, devem-se considerar efeitos de tempo, testes de dependência transversal e matrizes de covariância compatíveis com a estrutura de dependência (Croissant &amp; Millo, <a href="#ref-croissant-millo-2019">2019</a>, caps. 4 e 5; Angrist &amp; Pischke, <a href="#ref-angrist2009mostly">2009</a>, cap. 8).</li>
+</ul>
+</section>
+</section>
+<section id="modelos-dinâmicos-de-painel-e-o-problema-da-endogeneidade" class="level2" data-number="14.4">
+<h2 data-number="14.4" class="anchored" data-anchor-id="modelos-dinâmicos-de-painel-e-o-problema-da-endogeneidade"><span class="header-section-number">14.4</span> Modelos dinâmicos de painel e o problema da endogeneidade</h2>
+<p>Em muitas aplicações, o comportamento atual depende de decisões anteriores. Isso ocorre, por exemplo, quando há inércia, custos de ajustamento, hábitos de consumo ou persistência tecnológica. Podemos representar essa dinâmica incluindo a variável dependente defasada, <span class="math inline">\(y_{i,t-1}\)</span>, entre os regressores.</p>
+<section id="estrutura-do-modelo-autorregressivo-dinâmico" class="level3" data-number="14.4.1">
+<h3 data-number="14.4.1" class="anchored" data-anchor-id="estrutura-do-modelo-autorregressivo-dinâmico"><span class="header-section-number">14.4.1</span> Estrutura do Modelo Autorregressivo Dinâmico</h3>
+<p>O modelo de painel dinâmico AR(1) com efeitos não observados é definido por:</p>
+<p><span class="math display">\[y_{it} = \rho y_{i,t-1} + \mathbf{x}_{it}\boldsymbol{\beta} + c_i + u_{it}, \quad i = 1, \dots, N; \quad t = 2, \dots, T\]</span></p>
+<p>A condição <span class="math inline">\(|\rho|&lt;1\)</span> caracteriza a estabilidade do componente AR(1) quando o restante do processo obedece a condições apropriadas; ela não assegura, isoladamente, a estacionariedade de <span class="math inline">\(y_{it}\)</span> na presença de outros regressores. Para a apresentação dos instrumentos internos, assume-se ausência de autocorrelação serial em <span class="math inline">\(u_{it}\)</span> e condições específicas sobre os valores iniciais e a temporalidade dos regressores.</p>
+</section>
+<section id="inconsistência-do-estimador-pooled-ols-tendência-a-viés-para-cima-no-ar1-simples" class="level3" data-number="14.4.2">
+<h3 data-number="14.4.2" class="anchored" data-anchor-id="inconsistência-do-estimador-pooled-ols-tendência-a-viés-para-cima-no-ar1-simples"><span class="header-section-number">14.4.2</span> Inconsistência do Estimador <em>Pooled OLS</em>: Tendência a Viés para Cima no AR(1) Simples</h3>
+<p>Ao estimar o modelo dinâmico por MQO empilhado, ignorando <span class="math inline">\(c_i\)</span>, obtém-se:</p>
+<p><span class="math display">\[y_{it}=\rho y_{i,t-1}+\mathbf{x}_{it}\boldsymbol\beta+v_{it},\qquad v_{it}=c_i+u_{it}.\]</span></p>
+<p>A variável dependente defasada normalmente incorpora parte da heterogeneidade <span class="math inline">\(c_i\)</span>. No modelo AR(1) simples, estacionário e com componentes clássicos de erro, <span class="math inline">\(\operatorname{Cov}(y_{i,t-1},c_i)&gt;0\)</span>, o que conduz ao conhecido viés ascendente do coeficiente autorregressivo em MQO empilhado. <strong>O sinal não é universal em modelos com regressores adicionais, outras fontes de endogeneidade ou estruturas diferentes de covariância.</strong> Em aplicações, a estimativa empilhada pode ser usada como referência diagnóstica, não como limite matemático obrigatório (Croissant &amp; Millo, <a href="#ref-croissant-millo-2019">2019</a>, cap. 7; Blundell &amp; Bond, <a href="#ref-blundell-bond-1998">1998</a>).</p>
+</section>
+<section id="inconsistência-do-estimador-within-efeitos-fixos-o-viés-de-nickell" class="level3" data-number="14.4.3">
+<h3 data-number="14.4.3" class="anchored" data-anchor-id="inconsistência-do-estimador-within-efeitos-fixos-o-viés-de-nickell"><span class="header-section-number">14.4.3</span> Inconsistência do Estimador <em>Within</em> / Efeitos Fixos: O Viés de Nickell</h3>
+<p>A transformação <em>within</em> elimina <span class="math inline">\(c_i\)</span>, mas não resolve a endogeneidade de <span class="math inline">\(y_{i,t-1}\)</span>. Como a equação dinâmica começa em <span class="math inline">\(t=2\)</span>, as médias devem ser calculadas sobre os períodos efetivamente utilizados, de <span class="math inline">\(2\)</span> a <span class="math inline">\(T\)</span>:</p>
+<p><span class="math display">\[\bar y_i^{(+)}=\frac{1}{T-1}\sum_{t=2}^{T}y_{it},\qquad
+\bar y_i^{(-)}=\frac{1}{T-1}\sum_{t=2}^{T}y_{i,t-1},\qquad
+\bar u_i^{(+)}=\frac{1}{T-1}\sum_{t=2}^{T}u_{it}.\]</span></p>
+<p>Assim,</p>
+<p><span class="math display">\[y_{it}-\bar y_i^{(+)}=\rho\left(y_{i,t-1}-\bar y_i^{(-)}\right)
++(\mathbf{x}_{it}-\bar{\mathbf{x}}_i^{(+)})\boldsymbol\beta
++(u_{it}-\bar u_i^{(+)}).\]</span></p>
+<p>O regressor transformado continua correlacionado com o erro transformado. Isso ocorre porque a variável dependente defasada contém choques passados e as médias temporais também incorporam esses choques. Para <span class="math inline">\(T\)</span> fixo e <span class="math inline">\(N\to\infty\)</span>, essa correlação não desaparece. No AR(1) simples, o <strong>viés de Nickell</strong> (Nickell, <a href="#ref-nickell-1981">1981</a>) é negativo sob as hipóteses usuais e tem ordem <span class="math inline">\(1/T\)</span>; em modelos gerais, sua magnitude e direção dependem da especificação e das hipóteses (Croissant &amp; Millo, <a href="#ref-croissant-millo-2019">2019</a>, seção 7.1; Angrist &amp; Pischke, <a href="#ref-angrist2009mostly">2009</a>, seção 5.3).</p>
+<p><strong>Referência diagnóstica: comparação de estimativas autorregressivas</strong></p>
+<p>No AR(1) simples, sob condições clássicas, o estimador FE costuma apresentar viés para baixo, enquanto o MQO empilhado tende a apresentar viés para cima. Esses sinais não constituem uma regra para qualquer amostra ou especificação. Comparar as estimativas FE, MQO empilhado e GMM ajuda a identificar resultados que merecem investigação, mas não substitui os testes de diagnóstico dos instrumentos.</p>
+</section>
+<section id="o-estimador-de-variáveis-instrumentais-de-anderson-hsiao-iv" class="level3" data-number="14.4.4">
+<h3 data-number="14.4.4" class="anchored" data-anchor-id="o-estimador-de-variáveis-instrumentais-de-anderson-hsiao-iv"><span class="header-section-number">14.4.4</span> O Estimador de Variáveis Instrumentais de Anderson-Hsiao (IV)</h3>
+<p>Para lidar com o componente individual <span class="math inline">\(c_i\)</span> e com a endogeneidade da variável dependente defasada, Anderson e Hsiao (<a href="#ref-anderson-hsiao-1981">1981</a>, <a href="#ref-anderson-hsiao-1982">1982</a>) propuseram aplicar variáveis instrumentais (IV) à equação em primeiras diferenças:</p>
+<p><span class="math display">\[\Delta y_{it} = \rho \Delta y_{i,t-1} + \Delta \mathbf{x}_{it}\boldsymbol{\beta} + \Delta u_{it}, \quad t = 3, \dots, T\]</span></p>
+<p>Na equação diferenciada, o regressor <span class="math inline">\(\Delta y_{i,t-1} = y_{i,t-1} - y_{i,t-2}\)</span> é endógeno porque <span class="math inline">\(y_{i,t-1}\)</span> está correlacionado com <span class="math inline">\(u_{i,t-1}\)</span> presente no erro diferenciado <span class="math inline">\(\Delta u_{it} = u_{it} - u_{i,t-1}\)</span>.</p>
+<p>Anderson e Hsiao (<a href="#ref-anderson-hsiao-1981">1981</a>, <a href="#ref-anderson-hsiao-1982">1982</a>) sugeriram instrumentar <span class="math inline">\(\Delta y_{i,t-1}\)</span> utilizando:</p>
+<ol type="1">
+<li>A variável em nível defasada em dois períodos: <span class="math inline">\(y_{i,t-2}\)</span> (Estimador <strong>AH-level</strong>).</li>
+<li>A diferença defasada <span class="math inline">\(\Delta y_{i,t-2}=y_{i,t-2}-y_{i,t-3}\)</span> (Estimador <strong>AH-diff</strong>), disponível somente para <span class="math inline">\(t\ge4\)</span> quando o histórico começa em <span class="math inline">\(t=1\)</span>.</li>
+</ol>
+<p>A validade de <span class="math inline">\(y_{i,t-2}\)</span> como instrumento <strong>não decorre apenas do fato de ser defasado</strong>. Exige ausência da correlação serial relevante nos choques, ortogonalidade dos estados iniciais aos choques subsequentes (ou condição sequencial de exogeneidade equivalente) e outras restrições compatíveis com o processo gerador dos dados (Wooldridge, <a href="#ref-wooldridge-2002">2002</a>, seção 11.1; Arellano e Bond, <a href="#ref-arellano-bond-1991">1991</a>, seção 2). Sob essas condições:</p>
+<p><span class="math display">\[\text{E}[y_{i,t-2} \Delta u_{it}] = \text{E}[y_{i,t-2} (u_{it} - u_{i,t-1})] = 0\]</span></p>
+<p>Sob as hipóteses de validade e relevância dos instrumentos e condições de regularidade, o estimador de Anderson-Hsiao é consistente para <span class="math inline">\(N\to\infty\)</span> com <span class="math inline">\(T\)</span> fixo. Ele geralmente não explora todas as restrições de momento lineares disponíveis, podendo ser menos eficiente que uma especificação GMM adequada (Arellano &amp; Bond, <a href="#ref-arellano-bond-1991">1991</a>).</p>
+</section>
+</section>
+<section id="método-dos-momentos-generalizados-gmm-para-painéis-dinâmicos" class="level2" data-number="14.5">
+<h2 data-number="14.5" class="anchored" data-anchor-id="método-dos-momentos-generalizados-gmm-para-painéis-dinâmicos"><span class="header-section-number">14.5</span> Método dos Momentos Generalizados (GMM) para painéis dinâmicos</h2>
+<p>Nos painéis dinâmicos, o Método dos Momentos Generalizados (GMM) combina restrições de ortogonalidade justificadas pelas hipóteses do modelo. A eficiência, sempre relativa às restrições efetivamente utilizadas e às hipóteses de ponderação, não é garantida para qualquer matriz instrumental.</p>
+<section id="o-estimador-gmm-em-diferenças-de-arellano-e-bond-1991" class="level3" data-number="14.5.1">
+<h3 data-number="14.5.1" class="anchored" data-anchor-id="o-estimador-gmm-em-diferenças-de-arellano-e-bond-1991"><span class="header-section-number">14.5.1</span> O Estimador GMM em Diferenças de Arellano e Bond (1991)</h3>
+<p>Arellano e Bond (<a href="#ref-arellano-bond-1991">1991</a>), a partir de trabalhos anteriores, entre eles Holtz-Eakin, Newey e Rosen (<a href="#ref-holtz-eakin-newey-rosen-1988">1988</a>), utilizam as restrições de momento que permitem ampliar o conjunto de instrumentos disponíveis à medida que avançam os períodos observados.</p>
+<p>Considere a equação em primeiras diferenças para o modelo AR(1). As restrições instrumentais abaixo requerem, além de ausência da correlação serial relevante de <span class="math inline">\(u_{it}\)</span>, condições sobre a relação entre os níveis iniciais e os choques posteriores. Em termos mais gerais, podem ser fundamentadas por restrições de exogeneidade sequencial para o modelo dinâmico (Wooldridge, <a href="#ref-wooldridge-2002">2002</a>, seção 11.1):</p>
+<p><span class="math display">\[\Delta y_{it} = \rho \Delta y_{i,t-1} + \Delta \mathbf{x}_{it}\boldsymbol{\beta} + \Delta u_{it}, \quad t = 3, 4, \dots, T\]</span></p>
+<p>Para cada período <span class="math inline">\(t\)</span>, identificam-se as seguintes condições de momento de ortogonalidade:</p>
+<ul>
+<li>Para <span class="math inline">\(t = 3\)</span>: <span class="math inline">\(\Delta u_{i3} = u_{i3} - u_{i2}\)</span>. O único nível defasado disponível e válido como instrumento é <span class="math inline">\(y_{i1}\)</span>. Condição de momento: <span class="math inline">\(\text{E}[y_{i1} \Delta u_{i3}] = 0\)</span>.</li>
+<li>Para <span class="math inline">\(t = 4\)</span>: <span class="math inline">\(\Delta u_{i4} = u_{i4} - u_{i3}\)</span>. Os níveis defasados válidos são <span class="math inline">\(y_{i1}\)</span> e <span class="math inline">\(y_{i2}\)</span>. Condições de momento: <span class="math inline">\(\text{E}[y_{i1} \Delta u_{i4}] = 0\)</span> e <span class="math inline">\(\text{E}[y_{i2} \Delta u_{i4}] = 0\)</span>.</li>
+<li>Para um período <span class="math inline">\(t\)</span> genérico: Todos os níveis passados <span class="math inline">\(y_{i1}, y_{i2}, \dots, y_{i,t-2}\)</span> são instrumentos válidos para <span class="math inline">\(\Delta u_{it}\)</span>:</li>
+</ul>
+<p><span class="math display">\[\text{E}[y_{i,t-s} \Delta u_{it}] = 0 \quad \text{para } s \ge 2; \quad t = 3, 4, \dots, T\]</span></p>
+</section>
+<section id="estrutura-da-matriz-de-instrumentos-z_i-e-estimadores-gmm-em-um-e-dois-passos" class="level3" data-number="14.5.2">
+<h3 data-number="14.5.2" class="anchored" data-anchor-id="estrutura-da-matriz-de-instrumentos-z_i-e-estimadores-gmm-em-um-e-dois-passos"><span class="header-section-number">14.5.2</span> Estrutura da Matriz de Instrumentos <span class="math inline">\(Z_i\)</span> e Estimadores GMM em Um e Dois Passos</h3>
+<p>Para um painel balanceado e um AR(1) <strong>sem regressores adicionais</strong>, a matriz de instrumentos em níveis referente à unidade <span class="math inline">\(i\)</span> tem <span class="math inline">\(T-2\)</span> linhas. Cada linha contém os níveis defasados elegíveis para sua respectiva equação diferenciada, com blocos de colunas distintos por período:</p>
+<p>Para <span class="math inline">\(T=5\)</span>, a matriz é, explicitamente,</p>
+<p><span class="math display">\[Z_i^{(y)}=\begin{bmatrix}
+y_{i1}&amp;0&amp;0&amp;0&amp;0&amp;0\\
+0&amp;y_{i1}&amp;y_{i2}&amp;0&amp;0&amp;0\\
+0&amp;0&amp;0&amp;y_{i1}&amp;y_{i2}&amp;y_{i3}
+\end{bmatrix}.\]</span></p>
+<p>Em geral, sua estrutura é de blocos diagonais de vetores-linha <span class="math inline">\([y_{i1}]\)</span>, <span class="math inline">\([y_{i1},y_{i2}]\)</span>, até <span class="math inline">\([y_{i1},\ldots,y_{i,T-2}]\)</span>. O número de colunas instrumentais para <span class="math inline">\(y\)</span> é</p>
+<p><span class="math display">\[M_y=\sum_{t=3}^{T}(t-2)=\frac{(T-2)(T-1)}{2}.\]</span></p>
+<p>Com variáveis explicativas adicionais, a matriz completa é <span class="math inline">\(Z_i=[Z_i^{(y)},Z_i^{(x)}]\)</span>, <strong>não tendo necessariamente <span class="math inline">\(M_y\)</span> colunas</strong>. A construção de <span class="math inline">\(Z_i^{(x)}\)</span> depende da classificação justificada de cada regressor como estritamente exógeno, predeterminado ou endógeno (Arellano &amp; Bond, <a href="#ref-arellano-bond-1991">1991</a>, seção 2). As condições de momento exigem</p>
+<p><span class="math display">\[\operatorname{E}[Z_i&#39;\Delta\mathbf{u}_i]=\mathbf 0,\qquad
+\Delta\mathbf{u}_i=(\Delta u_{i3},\ldots,\Delta u_{iT})&#39;.\]</span></p>
+<p>Definindo <span class="math inline">\(\boldsymbol\delta=(\rho,\boldsymbol\beta&#39;)&#39;\)</span> e <span class="math inline">\(\Delta\mathbf W=[\Delta\mathbf y_{-1},\Delta\mathbf X]\)</span>, o estimador GMM linear pode ser escrito como</p>
+<p><span class="math display">\[\hat{\boldsymbol{\delta}}_{\mathrm{GMM}}=
+\left(\Delta\mathbf W&#39;ZA_NZ&#39;\Delta\mathbf W\right)^{-1}
+\Delta\mathbf W&#39;ZA_NZ&#39;\Delta\mathbf y,\]</span></p>
+<p>quando as matrizes têm posto adequado, com <span class="math inline">\(Z\)</span> formada pelo empilhamento das matrizes individuais e <span class="math inline">\(A_N\)</span> uma matriz de ponderação adequada. Duas variantes são:</p>
+<ul>
+<li><strong>Um passo (<em>one-step</em>):</strong> sob homocedasticidade e ausência de correlação serial dos erros em níveis, pode-se utilizar <span class="math inline">\(A_N=[N^{-1}\sum_i Z_i&#39;HZ_i]^{-1}\)</span>, em que <span class="math inline">\(H\)</span> é tridiagonal, com <span class="math inline">\(2\)</span> na diagonal e <span class="math inline">\(-1\)</span> nas diagonais adjacentes.</li>
+<li><strong>Dois passos (<em>two-step</em>):</strong> a matriz de ponderação é estimada a partir dos resíduos iniciais:</li>
+</ul>
+<p><span class="math display">\[\hat A_N=\left[\frac1N\sum_{i=1}^N
+Z_i&#39;\Delta\hat{\mathbf u}^{(1)}_i
+\Delta\hat{\mathbf u}^{(1)&#39;}_iZ_i\right]^{-1}.\]</span></p>
+<p>A estimação em dois passos pode melhorar a eficiência assintótica sob heterocedasticidade, <strong>mas o uso habitual dos instrumentos não é robusto à autocorrelação arbitrária de <span class="math inline">\(u_{it}\)</span></strong>: o conjunto de instrumentos em níveis se apoia em restrições de correlação serial. Os erros-padrão convencionais de dois passos podem ser excessivamente pequenos em amostras finitas. A correção de Windmeijer (<a href="#ref-windmeijer-2005">2005</a>), acessível para modelos <code>pgmm</code> de dois passos por <code>summary(modelo, robust = TRUE)</code>, é recomendada para a inferência, sem corrigir instrumentos inválidos (Arellano &amp; Bond, <a href="#ref-arellano-bond-1991">1991</a>; Croissant &amp; Millo, <a href="#ref-croissant-millo-2019">2019</a>, seções 7.2 e 7.4).</p>
+</section>
+<section id="o-problema-dos-instrumentos-fracos-no-gmm-em-diferenças" class="level3" data-number="14.5.3">
+<h3 data-number="14.5.3" class="anchored" data-anchor-id="o-problema-dos-instrumentos-fracos-no-gmm-em-diferenças"><span class="header-section-number">14.5.3</span> O Problema dos Instrumentos Fracos no GMM em Diferenças</h3>
+<p>Blundell e Bond (<a href="#ref-blundell-bond-1998">1998</a>) e Alonso-Borrego e Arellano (<a href="#ref-alonso-borrego-arellano-1999">1999</a>) discutem uma limitação importante do GMM em diferenças: quando o parâmetro autorregressivo <span class="math inline">\(\rho\)</span> se aproxima de 1 (<span class="math inline">\(\rho \to 1\)</span>, indicando uma série altamente persistente, próxima a um passeio aleatório) ou quando a razão entre a variância do efeito individual e do erro idiossincrástico (<span class="math inline">\(\sigma_c^2 / \sigma_u^2\)</span>) cresce, os níveis defasados <span class="math inline">\(y_{i,t-2}\)</span> tornam-se <strong>instrumentos fracos</strong> para as primeiras diferenças <span class="math inline">\(\Delta y_{i,t-1}\)</span>.</p>
+<p>Intuitivamente, se <span class="math inline">\(y_{it}\)</span> segue um processo próximo a um passeio aleatório, o valor em nível no período anterior fornece pouca ou nenhuma informação sobre a variação futura <span class="math inline">\(\Delta y_{it} = y_{it} - y_{i,t-1}\)</span>. Nesses cenários, a correlação da equação do primeiro estágio aproxima-se de zero, fazendo com que o estimador GMM em Diferenças apresente <strong>viés em amostra finita</strong> (frequentemente na direção do estimador <em>within</em>, nos cenários analisados) e baixa precisão (Blundell &amp; Bond, <a href="#ref-blundell-bond-1998">1998</a>).</p>
+</section>
+<section id="o-estimador-gmm-em-sistema-de-arellano-e-bover-1995-e-blundell-e-bond-1998" class="level3" data-number="14.5.4">
+<h3 data-number="14.5.4" class="anchored" data-anchor-id="o-estimador-gmm-em-sistema-de-arellano-e-bover-1995-e-blundell-e-bond-1998"><span class="header-section-number">14.5.4</span> O Estimador GMM em Sistema de Arellano e Bover (1995) e Blundell e Bond (1998)</h3>
+<p>Arellano e Bover (<a href="#ref-arellano-bover-1995">1995</a>) formularam restrições adicionais para combinar equações em níveis e em diferenças; Blundell e Bond (<a href="#ref-blundell-bond-1998">1998</a>) examinaram sua identificação, a importância das condições iniciais e o desempenho em amostras finitas. Essa extensão é conhecida como <strong>GMM em sistema (<em>System GMM</em>)</strong>.</p>
+<p><strong>Restrições adicionais sobre as condições iniciais</strong></p>
+<p>No AR(1) simples, uma condição suficiente relevante para empregar diferenças defasadas como instrumentos nas equações em níveis é a ortogonalidade entre as diferenças e o componente individual:</p>
+<p><span class="math display">\[\operatorname{E}[\Delta y_{i,t-1}c_i]=0.\]</span></p>
+<p>Com a hipótese adicional de ortogonalidade de <span class="math inline">\(\Delta y_{i,t-1}\)</span> em relação ao choque corrente <span class="math inline">\(u_{it}\)</span>, obtém-se</p>
+<p><span class="math display">\[\operatorname{E}[\Delta y_{i,t-1}(c_i+u_{it})]=0.\]</span></p>
+<p>A restrição é comumente relacionada à <strong>estacionariedade em média condicional ou estabilidade das condições iniciais</strong>. Ela não exige necessariamente estacionariedade estrita de toda a distribuição, mas tampouco decorre automaticamente de <span class="math inline">\(|\rho|&lt;1\)</span>. Para regressores adicionais são necessárias restrições de momento compatíveis com sua classificação de exogeneidade (Blundell &amp; Bond, <a href="#ref-blundell-bond-1998">1998</a>, seções 2 a 4).</p>
+<p><strong>Empilhamento do sistema de diferenças e níveis</strong></p>
+<p>O estimador combina:</p>
+<ol type="1">
+<li>Equações <strong>em primeiras diferenças</strong>, usando instrumentos em níveis suficientemente defasados.</li>
+<li>Equações <strong>em níveis</strong>, usando diferenças defasadas que atendam às restrições adicionais de ortogonalidade.</li>
+</ol>
+<p>O número de equações efetivamente aproveitadas depende do período inicial, das defasagens, das variáveis e do padrão de observações disponíveis. Portanto, a afirmação de que o sistema contém sempre exatamente <span class="math inline">\(2(T-2)\)</span> equações é excessivamente restritiva.</p>
+<p>Os experimentos de Monte Carlo de Blundell e Bond (<a href="#ref-blundell-bond-1998">1998</a>) mostram ganhos substanciais de precisão e redução de viés <strong>nos cenários estudados</strong>, particularmente quando a variável é persistente e os instrumentos em níveis são fracos para a equação diferenciada. Esses ganhos não garantem que GMM em sistema seja preferível em toda aplicação.</p>
+</section>
+<section id="proliferação-de-instrumentos-instrument-proliferation-e-estratégias-de-mitigação" class="level3" data-number="14.5.5">
+<h3 data-number="14.5.5" class="anchored" data-anchor-id="proliferação-de-instrumentos-instrument-proliferation-e-estratégias-de-mitigação"><span class="header-section-number">14.5.5</span> Proliferação de Instrumentos (<em>Instrument Proliferation</em>) e Estratégias de Mitigação</h3>
+<p>No GMM em diferenças sem restrições sobre as defasagens, o número de colunas instrumentais para um AR(1) cresce quadraticamente com <span class="math inline">\(T\)</span> (Roodman, <a href="#ref-roodman-2009">2009</a>; Croissant &amp; Millo, <a href="#ref-croissant-millo-2019">2019</a>). A inclusão de mais regressores instrumentados e o sistema com equações em níveis podem aumentar ainda mais essa dimensão.</p>
+<p><strong>Possíveis problemas:</strong></p>
+<ul>
+<li>Sobreajuste dos regressores endógenos e viés em amostras finitas, cuja direção depende da especificação.</li>
+<li>Perda de poder e comportamento pouco informativo dos testes de sobreidentificação. Um valor-p elevado pode ser consequência da proliferação de instrumentos, e não evidência forte de sua validade.</li>
+<li>Instabilidade numérica na estimação das matrizes de ponderação.</li>
+</ul>
+<p><strong>Medidas práticas em <code>pgmm()</code>:</strong> restringir a profundidade das defasagens instrumentais, como <code>lag(log(emp), 2:3)</code> em vez de <code>lag(log(emp), 2:99)</code>; utilizar <code>collapse = TRUE</code> para reduzir o número de colunas; e relatar, sempre que disponíveis, o número de instrumentos, o número de unidades e a sensibilidade das estimativas a escolhas de defasagens e instrumentos (Croissant &amp; Millo, <a href="#ref-croissant-millo-2019">2019</a>, seções 7.2.4 e 7.3).</p>
+</section>
+<section id="testes-de-diagnóstico-para-gmm-dinâmico" class="level3" data-number="14.5.6">
+<h3 data-number="14.5.6" class="anchored" data-anchor-id="testes-de-diagnóstico-para-gmm-dinâmico"><span class="header-section-number">14.5.6</span> Testes de Diagnóstico para GMM Dinâmico</h3>
+<p>Os testes devem ser interpretados conjuntamente com a plausibilidade substantiva das condições de momento e com a composição da matriz de instrumentos.</p>
+<p><strong>1. Autocorrelação de Arellano-Bond (<span class="math inline">\(m_1\)</span> e <span class="math inline">\(m_2\)</span>)</strong></p>
+<p>Os testes utilizam resíduos das equações em primeiras diferenças:</p>
+<ul>
+<li><strong><span class="math inline">\(m_1\)</span>:</strong> verifica a hipótese nula de ausência de autocorrelação de primeira ordem em <span class="math inline">\(\Delta u_{it}\)</span>. Quando os choques <span class="math inline">\(u_{it}\)</span> não apresentam autocorrelação e têm variância constante ao longo do tempo, a diferenciação produz correlação de primeira ordem igual a <span class="math inline">\(-1/2\)</span>. A rejeição de <span class="math inline">\(m_1\)</span> é, portanto, comum e compatível com o modelo, <strong>mas não é uma condição lógica obrigatória</strong> para sua validade.</li>
+<li><strong><span class="math inline">\(m_2\)</span>:</strong> verifica a hipótese nula de ausência de autocorrelação de segunda ordem em <span class="math inline">\(\Delta u_{it}\)</span>. Sua rejeição é um alerta relevante contra o uso usual de <span class="math inline">\(y_{i,t-2}\)</span> e instrumentos próximos, pois pode indicar violações das restrições de correlação serial. A não rejeição <strong>não prova</strong> validade do modelo nem de todos os instrumentos.</li>
+</ul>
+<p>No R, <code>mtest(modelo, order = 1)</code> e <code>mtest(modelo, order = 2)</code> implementam esses testes (Arellano &amp; Bond, <a href="#ref-arellano-bond-1991">1991</a>, seção 3; Croissant &amp; Millo, <a href="#ref-croissant-millo-2019">2019</a>, seção 7.4.3).</p>
+<p><strong>2. Testes de sobreidentificação de Sargan e Hansen</strong></p>
+<p>Esses testes examinam a compatibilidade conjunta das condições de momento <strong>sob suas respectivas hipóteses assintóticas e formas de ponderação</strong>. O teste clássico de Sargan (<a href="#ref-sargan-1958">1958</a>) não é robusto à heterocedasticidade arbitrária. A estatística <span class="math inline">\(J\)</span> de Hansen (<a href="#ref-hansen-1982">1982</a>) pode utilizar uma estimativa robusta da covariância dos momentos, sob as hipóteses correspondentes. A função <code>sargan()</code> do pacote <code>plm</code> permite calcular testes de sobreidentificação, mas seu nome <strong>não autoriza denominar automaticamente qualquer saída de teste de Hansen robusto</strong>, sem verificar a forma de ponderação empregada.</p>
+<p>A rejeição questiona as condições de momento ou a especificação. A não rejeição indica apenas ausência de evidência suficiente contra as restrições testadas, podendo refletir baixo poder estatístico. No GMM em sistema, convém ainda avaliar separadamente as restrições adicionais das equações em níveis, quando a implementação disponível permitir essa análise (Croissant &amp; Millo, <a href="#ref-croissant-millo-2019">2019</a>, seção 7.4.2).</p>
+</section>
+</section>
+<section id="aplicação-em-r-com-o-pacote-plm" class="level2" data-number="14.6">
+<h2 data-number="14.6" class="anchored" data-anchor-id="aplicação-em-r-com-o-pacote-plm"><span class="header-section-number">14.6</span> Aplicação em R com o pacote <code>plm</code></h2>
+<p>Nesta seção, apresentamos um roteiro computacional autocontido para estimação e teste dos modelos tradicionais de painel e dos modelos dinâmicos no ambiente R utilizando o pacote especializado <code>plm</code> (Croissant &amp; Millo, <a href="#ref-croissant-millo-2008">2008</a>, <a href="#ref-croissant-millo-2019">2019</a>). Os blocos a seguir apresentam os códigos e imprimem explicitamente os resultados quando o Quarto é compilado no RStudio com execução de R habilitada. Os resultados de cada estimação aparecem logo após o respectivo código. Os valores estimados devem ser obtidos pela execução do código; não são substituídos por números presumidos.</p>
+<p><strong>Execução dos exemplos.</strong> Para que as saídas apareçam em HTML e PDF, compile o arquivo <code>.qmd</code> pelo botão <strong>Render</strong> do RStudio ou pelo comando <code>quarto render painel_V1.qmd --to html</code> e, em seguida, <code>quarto render painel_V1.qmd --to pdf</code>, com o R e os pacotes necessários instalados. A conversão direta por Pandoc, sem execução prévia de R, mostra o código, mas <strong>não produz os resultados</strong>. A compilação pelo Quarto é interrompida se uma estimação apresentar erro, evitando publicar resultados incompletos sem aviso.</p>
+<section id="preparação-do-ambiente-e-estruturação-do-painel" class="level3" data-number="14.6.1">
+<h3 data-number="14.6.1" class="anchored" data-anchor-id="preparação-do-ambiente-e-estruturação-do-painel"><span class="header-section-number">14.6.1</span> Preparação do Ambiente e Estruturação do Painel</h3>
+<p>O primeiro passo consiste em carregar o pacote <code>plm</code> e transformar o conjunto de dados tradicional em um objeto da classe <code>pdata.frame</code>, declarando formalmente os índices de indivíduo e tempo.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb282"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb282-1"><a href="#cb282-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(plm)</span>
+<span id="cb282-2"><a href="#cb282-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(lmtest)</span>
+<span id="cb282-3"><a href="#cb282-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(sandwich)</span>
+<span id="cb282-4"><a href="#cb282-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb282-5"><a href="#cb282-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Largura máxima das saídas de texto para HTML e PDF</span></span>
+<span id="cb282-6"><a href="#cb282-6" aria-hidden="true" tabindex="-1"></a><span class="fu">options</span>(<span class="at">width =</span> <span class="dv">70</span>)</span>
+<span id="cb282-7"><a href="#cb282-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb282-8"><a href="#cb282-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Dados clássicos de investimento de Grunfeld:</span></span>
+<span id="cb282-9"><a href="#cb282-9" aria-hidden="true" tabindex="-1"></a><span class="co"># 10 empresas acompanhadas por 20 anos</span></span>
+<span id="cb282-10"><a href="#cb282-10" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(<span class="st">&quot;Grunfeld&quot;</span>, <span class="at">package =</span> <span class="st">&quot;plm&quot;</span>)</span>
+<span id="cb282-11"><a href="#cb282-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb282-12"><a href="#cb282-12" aria-hidden="true" tabindex="-1"></a><span class="co"># Organização como painel: empresa e ano</span></span>
+<span id="cb282-13"><a href="#cb282-13" aria-hidden="true" tabindex="-1"></a>pGrunfeld <span class="ot">&lt;-</span> <span class="fu">pdata.frame</span>(</span>
+<span id="cb282-14"><a href="#cb282-14" aria-hidden="true" tabindex="-1"></a>  Grunfeld, <span class="at">index =</span> <span class="fu">c</span>(<span class="st">&quot;firm&quot;</span>, <span class="st">&quot;year&quot;</span>)</span>
+<span id="cb282-15"><a href="#cb282-15" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb282-16"><a href="#cb282-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb282-17"><a href="#cb282-17" aria-hidden="true" tabindex="-1"></a><span class="co"># Verificação das dimensões do painel</span></span>
+<span id="cb282-18"><a href="#cb282-18" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">pdim</span>(pGrunfeld))</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Balanced Panel: n = 10, T = 20, N = 200</code></pre>
+</div>
+</div>
+</section>
+<section id="sec-estimacao-tradicional" class="level3" data-number="14.6.2">
+<h3 data-number="14.6.2" class="anchored" data-anchor-id="sec-estimacao-tradicional"><span class="header-section-number">14.6.2</span> Modelos tradicionais: estimação e testes F e BP</h3>
+<p>Abaixo, apresentamos os comandos para estimar os quatro modelos tradicionais de painel para a equação de investimento de Grunfeld (<span class="math inline">\(inv_{it}=\beta_0+\beta_1 value_{it}+\beta_2 capital_{it}+c_i+u_{it}\)</span>) e aplicar testes de especificação. A decisão entre estimadores também exige avaliação econômica e diagnósticos dos erros.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb284"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb284-1"><a href="#cb284-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Modelos tradicionais de painel para os dados de Grunfeld</span></span>
+<span id="cb284-2"><a href="#cb284-2" aria-hidden="true" tabindex="-1"></a>mod.pooling <span class="ot">&lt;-</span> <span class="fu">plm</span>(</span>
+<span id="cb284-3"><a href="#cb284-3" aria-hidden="true" tabindex="-1"></a>  inv <span class="sc">~</span> value <span class="sc">+</span> capital, <span class="at">data =</span> pGrunfeld,</span>
+<span id="cb284-4"><a href="#cb284-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">model =</span> <span class="st">&quot;pooling&quot;</span></span>
+<span id="cb284-5"><a href="#cb284-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb284-6"><a href="#cb284-6" aria-hidden="true" tabindex="-1"></a>mod.within <span class="ot">&lt;-</span> <span class="fu">plm</span>(</span>
+<span id="cb284-7"><a href="#cb284-7" aria-hidden="true" tabindex="-1"></a>  inv <span class="sc">~</span> value <span class="sc">+</span> capital, <span class="at">data =</span> pGrunfeld,</span>
+<span id="cb284-8"><a href="#cb284-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">model =</span> <span class="st">&quot;within&quot;</span></span>
+<span id="cb284-9"><a href="#cb284-9" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb284-10"><a href="#cb284-10" aria-hidden="true" tabindex="-1"></a>mod.fd <span class="ot">&lt;-</span> <span class="fu">plm</span>(</span>
+<span id="cb284-11"><a href="#cb284-11" aria-hidden="true" tabindex="-1"></a>  inv <span class="sc">~</span> value <span class="sc">+</span> capital, <span class="at">data =</span> pGrunfeld,</span>
+<span id="cb284-12"><a href="#cb284-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">model =</span> <span class="st">&quot;fd&quot;</span></span>
+<span id="cb284-13"><a href="#cb284-13" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb284-14"><a href="#cb284-14" aria-hidden="true" tabindex="-1"></a>mod.random <span class="ot">&lt;-</span> <span class="fu">plm</span>(</span>
+<span id="cb284-15"><a href="#cb284-15" aria-hidden="true" tabindex="-1"></a>  inv <span class="sc">~</span> value <span class="sc">+</span> capital, <span class="at">data =</span> pGrunfeld,</span>
+<span id="cb284-16"><a href="#cb284-16" aria-hidden="true" tabindex="-1"></a>  <span class="at">model =</span> <span class="st">&quot;random&quot;</span>, <span class="at">random.method =</span> <span class="st">&quot;swar&quot;</span></span>
+<span id="cb284-17"><a href="#cb284-17" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb284-18"><a href="#cb284-18" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Modelos tradicionais estimados: MQO, FE, FD e RE.</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Modelos tradicionais estimados: MQO, FE, FD e RE.</code></pre>
+</div>
+</div>
+<p><strong>Resultados dos quatro estimadores tradicionais</strong></p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb286"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb286-1"><a href="#cb286-1" aria-hidden="true" tabindex="-1"></a>modelos_tradicionais <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb286-2"><a href="#cb286-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;MQO empilhado&quot;</span> <span class="ot">=</span> mod.pooling,</span>
+<span id="cb286-3"><a href="#cb286-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;Efeitos fixos (FE)&quot;</span> <span class="ot">=</span> mod.within,</span>
+<span id="cb286-4"><a href="#cb286-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;Primeiras diferenças (FD)&quot;</span> <span class="ot">=</span> mod.fd,</span>
+<span id="cb286-5"><a href="#cb286-5" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;Efeitos aleatórios (RE)&quot;</span> <span class="ot">=</span> mod.random</span>
+<span id="cb286-6"><a href="#cb286-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb286-7"><a href="#cb286-7" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (nome <span class="cf">in</span> <span class="fu">names</span>(modelos_tradicionais)) {</span>
+<span id="cb286-8"><a href="#cb286-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>, <span class="fu">strrep</span>(<span class="st">&quot;=&quot;</span>, <span class="dv">42</span>), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>, nome,</span>
+<span id="cb286-9"><a href="#cb286-9" aria-hidden="true" tabindex="-1"></a>      <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>, <span class="fu">strrep</span>(<span class="st">&quot;=&quot;</span>, <span class="dv">42</span>), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>, <span class="at">sep =</span> <span class="st">&quot;&quot;</span>)</span>
+<span id="cb286-10"><a href="#cb286-10" aria-hidden="true" tabindex="-1"></a>  objeto <span class="ot">&lt;-</span> modelos_tradicionais[[nome]]</span>
+<span id="cb286-11"><a href="#cb286-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">&quot;Observações utilizadas: &quot;</span>, <span class="fu">nobs</span>(objeto),</span>
+<span id="cb286-12"><a href="#cb286-12" aria-hidden="true" tabindex="-1"></a>      <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>, <span class="at">sep =</span> <span class="st">&quot;&quot;</span>)</span>
+<span id="cb286-13"><a href="#cb286-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">print</span>(<span class="fu">summary</span>(objeto))</span>
+<span id="cb286-14"><a href="#cb286-14" aria-hidden="true" tabindex="-1"></a>}</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+==========================================
+MQO empilhado
+==========================================
+Observações utilizadas: 200
+Pooling Model
+
+Call:
+plm(formula = inv ~ value + capital, data = pGrunfeld, model = &quot;pooling&quot;)
+
+Balanced Panel: n = 10, T = 20, N = 200
+
+Residuals:
+     Min.   1st Qu.    Median   3rd Qu.      Max. 
+-291.6757  -30.0137    5.3033   34.8293  369.4464 
+
+Coefficients:
+               Estimate  Std. Error t-value  Pr(&gt;|t|)    
+(Intercept) -42.7143694   9.5116760 -4.4907 1.207e-05 ***
+value         0.1155622   0.0058357 19.8026 &lt; 2.2e-16 ***
+capital       0.2306785   0.0254758  9.0548 &lt; 2.2e-16 ***
+---
+Signif. codes:  0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1
+
+Total Sum of Squares:    9359900
+Residual Sum of Squares: 1755900
+R-Squared:      0.81241
+Adj. R-Squared: 0.8105
+F-statistic: 426.576 on 2 and 197 DF, p-value: &lt; 2.22e-16
+
+==========================================
+Efeitos fixos (FE)
+==========================================
+Observações utilizadas: 200
+Oneway (individual) effect Within Model
+
+Call:
+plm(formula = inv ~ value + capital, data = pGrunfeld, model = &quot;within&quot;)
+
+Balanced Panel: n = 10, T = 20, N = 200
+
+Residuals:
+      Min.    1st Qu.     Median    3rd Qu.       Max. 
+-184.00857  -17.64316    0.56337   19.19222  250.70974 
+
+Coefficients:
+        Estimate Std. Error t-value  Pr(&gt;|t|)    
+value   0.110124   0.011857  9.2879 &lt; 2.2e-16 ***
+capital 0.310065   0.017355 17.8666 &lt; 2.2e-16 ***
+---
+Signif. codes:  0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1
+
+Total Sum of Squares:    2244400
+Residual Sum of Squares: 523480
+R-Squared:      0.76676
+Adj. R-Squared: 0.75311
+F-statistic: 309.014 on 2 and 188 DF, p-value: &lt; 2.22e-16
+
+==========================================
+Primeiras diferenças (FD)
+==========================================
+Observações utilizadas: 190
+Oneway (individual) effect First-Difference Model
+
+Call:
+plm(formula = inv ~ value + capital, data = pGrunfeld, model = &quot;fd&quot;)
+
+Balanced Panel: n = 10, T = 20, N = 200
+Observations used in estimation: 190
+
+Residuals:
+       Min.     1st Qu.      Median     3rd Qu.        Max. 
+-200.889558  -13.889063    0.016677    9.504223  195.634938 
+
+Coefficients:
+              Estimate Std. Error t-value  Pr(&gt;|t|)    
+(Intercept) -1.8188902  3.5655931 -0.5101    0.6106    
+value        0.0897625  0.0083636 10.7325 &lt; 2.2e-16 ***
+capital      0.2917667  0.0537516  5.4281 1.752e-07 ***
+---
+Signif. codes:  0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1
+
+Total Sum of Squares:    584410
+Residual Sum of Squares: 345460
+R-Squared:      0.40888
+Adj. R-Squared: 0.40256
+F-statistic: 64.6736 on 2 and 187 DF, p-value: &lt; 2.22e-16
+
+==========================================
+Efeitos aleatórios (RE)
+==========================================
+Observações utilizadas: 200
+Oneway (individual) effect Random Effect Model 
+   (Swamy-Arora&#39;s transformation)
+
+Call:
+plm(formula = inv ~ value + capital, data = pGrunfeld, model = &quot;random&quot;, 
+    random.method = &quot;swar&quot;)
+
+Balanced Panel: n = 10, T = 20, N = 200
+
+Effects:
+                  var std.dev share
+idiosyncratic 2784.46   52.77 0.282
+individual    7089.80   84.20 0.718
+theta: 0.8612
+
+Residuals:
+     Min.   1st Qu.    Median   3rd Qu.      Max. 
+-177.6063  -19.7350    4.6851   19.5105  252.8743 
+
+Coefficients:
+              Estimate Std. Error z-value Pr(&gt;|z|)    
+(Intercept) -57.834415  28.898935 -2.0013  0.04536 *  
+value         0.109781   0.010493 10.4627  &lt; 2e-16 ***
+capital       0.308113   0.017180 17.9339  &lt; 2e-16 ***
+---
+Signif. codes:  0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1
+
+Total Sum of Squares:    2381400
+Residual Sum of Squares: 548900
+R-Squared:      0.7695
+Adj. R-Squared: 0.76716
+Chisq: 657.674 on 2 DF, p-value: &lt; 2.22e-16</code></pre>
+</div>
+</div>
+<p><strong>Testes de especificação e inferência dos modelos tradicionais</strong></p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb288"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb288-1"><a href="#cb288-1" aria-hidden="true" tabindex="-1"></a>resultado.f <span class="ot">&lt;-</span> <span class="fu">pFtest</span>(mod.within, mod.pooling)</span>
+<span id="cb288-2"><a href="#cb288-2" aria-hidden="true" tabindex="-1"></a>resultado.bp <span class="ot">&lt;-</span> <span class="fu">plmtest</span>(</span>
+<span id="cb288-3"><a href="#cb288-3" aria-hidden="true" tabindex="-1"></a>  mod.pooling, <span class="at">type =</span> <span class="st">&quot;bp&quot;</span>, <span class="at">effect =</span> <span class="st">&quot;individual&quot;</span></span>
+<span id="cb288-4"><a href="#cb288-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb288-5"><a href="#cb288-5" aria-hidden="true" tabindex="-1"></a>resultado.hausman <span class="ot">&lt;-</span> <span class="fu">phtest</span>(mod.within, mod.random)</span>
+<span id="cb288-6"><a href="#cb288-6" aria-hidden="true" tabindex="-1"></a>resultado.hausman.robusto <span class="ot">&lt;-</span> <span class="fu">phtest</span>(</span>
+<span id="cb288-7"><a href="#cb288-7" aria-hidden="true" tabindex="-1"></a>  inv <span class="sc">~</span> value <span class="sc">+</span> capital,</span>
+<span id="cb288-8"><a href="#cb288-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> pGrunfeld,</span>
+<span id="cb288-9"><a href="#cb288-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">&quot;aux&quot;</span>,</span>
+<span id="cb288-10"><a href="#cb288-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">vcov =</span> <span class="cf">function</span>(x) {</span>
+<span id="cb288-11"><a href="#cb288-11" aria-hidden="true" tabindex="-1"></a>    <span class="fu">vcovHC</span>(x, <span class="at">method =</span> <span class="st">&quot;arellano&quot;</span>, <span class="at">cluster =</span> <span class="st">&quot;group&quot;</span>)</span>
+<span id="cb288-12"><a href="#cb288-12" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb288-13"><a href="#cb288-13" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb288-14"><a href="#cb288-14" aria-hidden="true" tabindex="-1"></a>resultado.fe.robusto <span class="ot">&lt;-</span> <span class="fu">coeftest</span>(</span>
+<span id="cb288-15"><a href="#cb288-15" aria-hidden="true" tabindex="-1"></a>  mod.within,</span>
+<span id="cb288-16"><a href="#cb288-16" aria-hidden="true" tabindex="-1"></a>  <span class="at">vcov =</span> <span class="fu">vcovHC</span>(</span>
+<span id="cb288-17"><a href="#cb288-17" aria-hidden="true" tabindex="-1"></a>    mod.within, <span class="at">method =</span> <span class="st">&quot;arellano&quot;</span>, <span class="at">cluster =</span> <span class="st">&quot;group&quot;</span></span>
+<span id="cb288-18"><a href="#cb288-18" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb288-19"><a href="#cb288-19" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb288-20"><a href="#cb288-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb288-21"><a href="#cb288-21" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;</span><span class="sc">\n</span><span class="st">Teste F de efeitos individuais:</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Teste F de efeitos individuais:</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb290"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb290-1"><a href="#cb290-1" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(resultado.f)</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    F test for individual effects
+
+data:  inv ~ value + capital
+F = 49.177, df1 = 9, df2 = 188, p-value &lt; 2.2e-16
+alternative hypothesis: significant effects</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb292"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb292-1"><a href="#cb292-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;</span><span class="sc">\n</span><span class="st">Teste LM de Breusch-Pagan:</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Teste LM de Breusch-Pagan:</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb294"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb294-1"><a href="#cb294-1" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(resultado.bp)</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Lagrange Multiplier Test - (Breusch-Pagan)
+
+data:  inv ~ value + capital
+chisq = 798.16, df = 1, p-value &lt; 2.2e-16
+alternative hypothesis: significant effects</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb296"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb296-1"><a href="#cb296-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;</span><span class="sc">\n</span><span class="st">Teste de Hausman convencional:</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Teste de Hausman convencional:</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb298"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb298-1"><a href="#cb298-1" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(resultado.hausman)</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Hausman Test
+
+data:  inv ~ value + capital
+chisq = 2.3304, df = 2, p-value = 0.3119
+alternative hypothesis: one model is inconsistent</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb300"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb300-1"><a href="#cb300-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;</span><span class="sc">\n</span><span class="st">Teste robusto de Hausman por regressão auxiliar:</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Teste robusto de Hausman por regressão auxiliar:</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb302"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb302-1"><a href="#cb302-1" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(resultado.hausman.robusto)</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Regression-based Hausman test, vcov: function(x) {
+    Regression-based Hausman test, vcov: vcovHC(x, method =
+    &quot;arellano&quot;, cluster = &quot;group&quot;)
+    Regression-based Hausman test, vcov: }
+
+data:  inv ~ value + capital
+chisq = 8.2998, df = 2, p-value = 0.01577
+alternative hypothesis: one model is inconsistent</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb304"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb304-1"><a href="#cb304-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;</span><span class="sc">\n</span><span class="st">Coeficientes FE com erros-padrão robustos:</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Coeficientes FE com erros-padrão robustos:</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb306"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb306-1"><a href="#cb306-1" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(resultado.fe.robusto)</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+t test of coefficients:
+
+        Estimate Std. Error t value  Pr(&gt;|t|)    
+value   0.110124   0.014342  7.6783 8.566e-13 ***
+capital 0.310065   0.049793  6.2271 3.033e-09 ***
+---
+Signif. codes:  0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1</code></pre>
+</div>
+</div>
+<p><strong>Diagnósticos de autocorrelação nos modelos tradicionais</strong></p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb308"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb308-1"><a href="#cb308-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;</span><span class="sc">\n</span><span class="st">Teste de Wooldridge (FE):</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Teste de Wooldridge (FE):</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb310"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb310-1"><a href="#cb310-1" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">pwartest</span>(inv <span class="sc">~</span> value <span class="sc">+</span> capital, <span class="at">data =</span> pGrunfeld))</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Wooldridge&#39;s test for serial correlation in FE panels
+
+data:  plm.model
+F = 76.929, df1 = 1, df2 = 188, p-value = 1.057e-15
+alternative hypothesis: serial correlation</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb312"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb312-1"><a href="#cb312-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;</span><span class="sc">\n</span><span class="st">Teste em primeiras diferenças (H0: FE):</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Teste em primeiras diferenças (H0: FE):</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb314"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb314-1"><a href="#cb314-1" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">pwfdtest</span>(</span>
+<span id="cb314-2"><a href="#cb314-2" aria-hidden="true" tabindex="-1"></a>  inv <span class="sc">~</span> value <span class="sc">+</span> capital, <span class="at">data =</span> pGrunfeld, <span class="at">h0 =</span> <span class="st">&quot;fe&quot;</span></span>
+<span id="cb314-3"><a href="#cb314-3" aria-hidden="true" tabindex="-1"></a>))</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Wooldridge&#39;s first-difference test for serial correlation in
+    panels
+
+data:  plm.model
+F = 371.89, df1 = 1, df2 = 178, p-value &lt; 2.2e-16
+alternative hypothesis: serial correlation in original errors</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb316"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb316-1"><a href="#cb316-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;</span><span class="sc">\n</span><span class="st">Teste de Breusch-Godfrey para dados em painel:</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Teste de Breusch-Godfrey para dados em painel:</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb318"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb318-1"><a href="#cb318-1" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">pbgtest</span>(mod.within))</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Breusch-Godfrey/Wooldridge test for serial correlation in
+    panel models
+
+data:  inv ~ value + capital
+chisq = 65.063, df = 20, p-value = 1.14e-06
+alternative hypothesis: serial correlation in idiosyncratic errors</code></pre>
+</div>
+</div>
+<p>Quando esses blocos são executados pelo R, a saída de cada modelo inclui coeficientes, medidas de incerteza e estatísticas de ajuste disponíveis no <code>plm</code>. Os resultados dos testes aparecem em blocos próprios e são identificados explicitamente. Os valores de <em>p</em> devem ser interpretados à luz das hipóteses de cada teste, e não como decisão automática entre estimadores.</p>
+</section>
+<section id="sec-estimacao-dinamica" class="level3" data-number="14.6.3">
+<h3 data-number="14.6.3" class="anchored" data-anchor-id="sec-estimacao-dinamica"><span class="header-section-number">14.6.3</span> Estimação e Diagnóstico de Modelos Dinâmicos (GMM)</h3>
+<p>A base <code>EmplUK</code>, utilizada na literatura de Arellano e Bond (<a href="#ref-arellano-bond-1991">1991</a>), apresenta painel desbalanceado de 140 empresas, com 7 a 9 períodos observados e 1.031 registros na versão documentada por Croissant e Millo (<a href="#ref-croissant-millo-2008">2008</a>). Esses números descrevem a base original, <strong>não o número de observações efetivamente utilizadas nas regressões com defasagens</strong>, que deve ser informado pelas respectivas saídas. O exemplo a seguir é <strong>um exercício didático de especificação</strong>, não uma reprodução das equações completas dos artigos originais.</p>
+<p>Para mostrar como se escolhem os instrumentos, tratamos, <strong>apenas neste exercício e sob hipóteses que precisariam ser justificadas empiricamente</strong>, as variáveis logarítmicas de emprego, salários e capital como potencialmente endógenas, utilizando níveis defasados de dois a três períodos como instrumentos GMM. No modelo em sistema, exigem-se ainda as restrições adicionais para instrumentos nas equações em níveis. Restringimos defasagens e colapsamos os instrumentos para diminuir o risco de proliferação. O código não demonstra que essas hipóteses sejam válidas.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb320"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb320-1"><a href="#cb320-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Painel britânico de emprego (EmplUK)</span></span>
+<span id="cb320-2"><a href="#cb320-2" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(<span class="st">&quot;EmplUK&quot;</span>, <span class="at">package =</span> <span class="st">&quot;plm&quot;</span>)</span>
+<span id="cb320-3"><a href="#cb320-3" aria-hidden="true" tabindex="-1"></a>pEmplUK <span class="ot">&lt;-</span> <span class="fu">pdata.frame</span>(</span>
+<span id="cb320-4"><a href="#cb320-4" aria-hidden="true" tabindex="-1"></a>  EmplUK, <span class="at">index =</span> <span class="fu">c</span>(<span class="st">&quot;firm&quot;</span>, <span class="st">&quot;year&quot;</span>)</span>
+<span id="cb320-5"><a href="#cb320-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb320-6"><a href="#cb320-6" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">pdim</span>(pEmplUK))</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Unbalanced Panel: n = 140, T = 7-9, N = 1031</code></pre>
+</div>
+</div>
+<p><strong>Regressões descritivas: MQO empilhado e efeitos fixos</strong></p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb322"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb322-1"><a href="#cb322-1" aria-hidden="true" tabindex="-1"></a><span class="co"># O GMM adiante inclui efeitos temporais (twoways).</span></span>
+<span id="cb322-2"><a href="#cb322-2" aria-hidden="true" tabindex="-1"></a><span class="co"># As comparações exigem cuidado com as especificações.</span></span>
+<span id="cb322-3"><a href="#cb322-3" aria-hidden="true" tabindex="-1"></a>form.dyn <span class="ot">&lt;-</span> <span class="fu">log</span>(emp) <span class="sc">~</span> <span class="fu">lag</span>(<span class="fu">log</span>(emp), <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb322-4"><a href="#cb322-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">log</span>(wage) <span class="sc">+</span> <span class="fu">log</span>(capital)</span>
+<span id="cb322-5"><a href="#cb322-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb322-6"><a href="#cb322-6" aria-hidden="true" tabindex="-1"></a>pols.dyn <span class="ot">&lt;-</span> <span class="fu">plm</span>(</span>
+<span id="cb322-7"><a href="#cb322-7" aria-hidden="true" tabindex="-1"></a>  form.dyn, <span class="at">data =</span> pEmplUK, <span class="at">model =</span> <span class="st">&quot;pooling&quot;</span></span>
+<span id="cb322-8"><a href="#cb322-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb322-9"><a href="#cb322-9" aria-hidden="true" tabindex="-1"></a>fe.dyn <span class="ot">&lt;-</span> <span class="fu">plm</span>(</span>
+<span id="cb322-10"><a href="#cb322-10" aria-hidden="true" tabindex="-1"></a>  form.dyn, <span class="at">data =</span> pEmplUK, <span class="at">model =</span> <span class="st">&quot;within&quot;</span></span>
+<span id="cb322-11"><a href="#cb322-11" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb322-12"><a href="#cb322-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb322-13"><a href="#cb322-13" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;</span><span class="sc">\n</span><span class="st">MQO empilhado dinâmico: &quot;</span>, <span class="fu">nobs</span>(pols.dyn),</span>
+<span id="cb322-14"><a href="#cb322-14" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot; observações.</span><span class="sc">\n</span><span class="st">&quot;</span>, <span class="at">sep =</span> <span class="st">&quot;&quot;</span>)</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+MQO empilhado dinâmico: 891 observações.</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb324"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb324-1"><a href="#cb324-1" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">summary</span>(pols.dyn))</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Pooling Model
+
+Call:
+plm(formula = form.dyn, data = pEmplUK, model = &quot;pooling&quot;)
+
+Unbalanced Panel: n = 140, T = 6-8, N = 891
+
+Residuals:
+     Min.   1st Qu.    Median   3rd Qu.      Max. 
+-0.912044 -0.054941  0.005249  0.062931  0.812343 
+
+Coefficients:
+                   Estimate Std. Error  t-value  Pr(&gt;|t|)    
+(Intercept)       0.3896929  0.0563938   6.9102 9.237e-12 ***
+lag(log(emp), 1)  0.9306293  0.0076669 121.3821 &lt; 2.2e-16 ***
+log(wage)        -0.1049837  0.0170605  -6.1536 1.145e-09 ***
+log(capital)      0.0643668  0.0067624   9.5183 &lt; 2.2e-16 ***
+---
+Signif. codes:  0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1
+
+Total Sum of Squares:    1601
+Residual Sum of Squares: 14.958
+R-Squared:      0.99066
+Adj. R-Squared: 0.99063
+F-statistic: 31351 on 3 and 887 DF, p-value: &lt; 2.22e-16</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb326"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb326-1"><a href="#cb326-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;</span><span class="sc">\n</span><span class="st">Efeitos fixos dinâmicos: &quot;</span>, <span class="fu">nobs</span>(fe.dyn),</span>
+<span id="cb326-2"><a href="#cb326-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot; observações.</span><span class="sc">\n</span><span class="st">&quot;</span>, <span class="at">sep =</span> <span class="st">&quot;&quot;</span>)</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Efeitos fixos dinâmicos: 891 observações.</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb328"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb328-1"><a href="#cb328-1" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">summary</span>(fe.dyn))</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Oneway (individual) effect Within Model
+
+Call:
+plm(formula = form.dyn, data = pEmplUK, model = &quot;within&quot;)
+
+Unbalanced Panel: n = 140, T = 6-8, N = 891
+
+Residuals:
+      Min.    1st Qu.     Median    3rd Qu.       Max. 
+-0.5701420 -0.0557909  0.0010929  0.0543892  0.4467558 
+
+Coefficients:
+                  Estimate Std. Error t-value  Pr(&gt;|t|)    
+lag(log(emp), 1)  0.528010   0.028939  18.246 &lt; 2.2e-16 ***
+log(wage)        -0.501308   0.047670 -10.516 &lt; 2.2e-16 ***
+log(capital)      0.369441   0.023238  15.898 &lt; 2.2e-16 ***
+---
+Signif. codes:  0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1
+
+Total Sum of Squares:    32.324
+Residual Sum of Squares: 8.6575
+R-Squared:      0.73216
+Adj. R-Squared: 0.68132
+F-statistic: 681.583 on 3 and 748 DF, p-value: &lt; 2.22e-16</code></pre>
+</div>
+</div>
+<p><strong>Estimação GMM em diferenças e em sistema</strong></p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb330"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb330-1"><a href="#cb330-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Tratamento instrumental adotado apenas neste exercício.</span></span>
+<span id="cb330-2"><a href="#cb330-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Momentos e condições iniciais precisam ser justificados.</span></span>
+<span id="cb330-3"><a href="#cb330-3" aria-hidden="true" tabindex="-1"></a>form.gmm <span class="ot">&lt;-</span> <span class="fu">log</span>(emp) <span class="sc">~</span> <span class="fu">lag</span>(<span class="fu">log</span>(emp), <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb330-4"><a href="#cb330-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">log</span>(wage) <span class="sc">+</span> <span class="fu">log</span>(capital) <span class="sc">|</span></span>
+<span id="cb330-5"><a href="#cb330-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">lag</span>(<span class="fu">log</span>(emp), <span class="dv">2</span><span class="sc">:</span><span class="dv">3</span>) <span class="sc">+</span> <span class="fu">lag</span>(<span class="fu">log</span>(wage), <span class="dv">2</span><span class="sc">:</span><span class="dv">3</span>) <span class="sc">+</span></span>
+<span id="cb330-6"><a href="#cb330-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">lag</span>(<span class="fu">log</span>(capital), <span class="dv">2</span><span class="sc">:</span><span class="dv">3</span>)</span>
+<span id="cb330-7"><a href="#cb330-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb330-8"><a href="#cb330-8" aria-hidden="true" tabindex="-1"></a>gmm.diff <span class="ot">&lt;-</span> <span class="fu">pgmm</span>(</span>
+<span id="cb330-9"><a href="#cb330-9" aria-hidden="true" tabindex="-1"></a>  form.gmm, <span class="at">data =</span> pEmplUK,</span>
+<span id="cb330-10"><a href="#cb330-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">effect =</span> <span class="st">&quot;twoways&quot;</span>, <span class="at">model =</span> <span class="st">&quot;twosteps&quot;</span>,</span>
+<span id="cb330-11"><a href="#cb330-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">transformation =</span> <span class="st">&quot;d&quot;</span>, <span class="at">collapse =</span> <span class="cn">TRUE</span></span>
+<span id="cb330-12"><a href="#cb330-12" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb330-13"><a href="#cb330-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb330-14"><a href="#cb330-14" aria-hidden="true" tabindex="-1"></a>gmm.sys <span class="ot">&lt;-</span> <span class="fu">pgmm</span>(</span>
+<span id="cb330-15"><a href="#cb330-15" aria-hidden="true" tabindex="-1"></a>  form.gmm, <span class="at">data =</span> pEmplUK,</span>
+<span id="cb330-16"><a href="#cb330-16" aria-hidden="true" tabindex="-1"></a>  <span class="at">effect =</span> <span class="st">&quot;twoways&quot;</span>, <span class="at">model =</span> <span class="st">&quot;twosteps&quot;</span>,</span>
+<span id="cb330-17"><a href="#cb330-17" aria-hidden="true" tabindex="-1"></a>  <span class="at">transformation =</span> <span class="st">&quot;ld&quot;</span>, <span class="at">collapse =</span> <span class="cn">TRUE</span></span>
+<span id="cb330-18"><a href="#cb330-18" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb330-19"><a href="#cb330-19" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Estimados os modelos GMM em diferenças e em sistema.</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Estimados os modelos GMM em diferenças e em sistema.</code></pre>
+</div>
+</div>
+<p><strong>Resultados completos dos estimadores GMM</strong></p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb332"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb332-1"><a href="#cb332-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Em dois passos, robust = TRUE utiliza a correção de</span></span>
+<span id="cb332-2"><a href="#cb332-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Windmeijer na matriz de covariância dos coeficientes.</span></span>
+<span id="cb332-3"><a href="#cb332-3" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;</span><span class="sc">\n</span><span class="st">GMM em diferenças: estimativas e diagnósticos</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+GMM em diferenças: estimativas e diagnósticos</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb334"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb334-1"><a href="#cb334-1" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">summary</span>(gmm.diff, <span class="at">robust =</span> <span class="cn">TRUE</span>))</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Twoways effects Two-steps model Difference GMM 
+
+Call:
+pgmm(formula = form.gmm, data = pEmplUK, effect = &quot;twoways&quot;, 
+    model = &quot;twosteps&quot;, collapse = TRUE, transformation = &quot;d&quot;)
+
+Unbalanced Panel: n = 140, T = 7-9, N = 1031
+
+Number of Observations Used: 751
+Residuals:
+      Min.    1st Qu.     Median       Mean    3rd Qu.       Max. 
+-2.7650488 -0.0470194  0.0000000 -0.0002552  0.0520795  1.3553307 
+
+Coefficients:
+                 Estimate Std. Error z-value  Pr(&gt;|z|)    
+lag(log(emp), 1)  1.30038    0.26480  4.9108 9.072e-07 ***
+log(wage)         0.80886    0.66357  1.2190    0.2229    
+log(capital)     -0.58080    0.39422 -1.4733    0.1407    
+---
+Signif. codes:  0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1
+
+Sargan test: chisq(3) = 1.097086 (p-value = 0.77778)
+Autocorrelation test (1): normal = -1.850414 (p-value = 0.064254)
+Autocorrelation test (2): normal = -1.839646 (p-value = 0.06582)
+Wald test for coefficients: chisq(3) = 54.62352 (p-value = 8.2609e-12)
+Wald test for time dummies: chisq(7) = 39.38791 (p-value = 1.6481e-06)</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb336"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb336-1"><a href="#cb336-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;</span><span class="sc">\n</span><span class="st">GMM em sistema: estimativas e diagnósticos</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+GMM em sistema: estimativas e diagnósticos</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb338"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb338-1"><a href="#cb338-1" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">summary</span>(gmm.sys, <span class="at">robust =</span> <span class="cn">TRUE</span>))</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Twoways effects Two-steps model System GMM 
+
+Call:
+pgmm(formula = form.gmm, data = pEmplUK, effect = &quot;twoways&quot;, 
+    model = &quot;twosteps&quot;, collapse = TRUE, transformation = &quot;ld&quot;)
+
+Unbalanced Panel: n = 140, T = 7-9, N = 1031
+
+Number of Observations Used: 1642
+Residuals:
+      Min.    1st Qu.     Median       Mean    3rd Qu.       Max. 
+-1.4251998 -0.0468875  0.0000000 -0.0005214  0.0558941  0.9786413 
+
+Coefficients:
+                  Estimate Std. Error z-value  Pr(&gt;|z|)    
+lag(log(emp), 1)  0.934264   0.076732 12.1757 &lt; 2.2e-16 ***
+log(wage)        -0.248803   0.153179 -1.6243  0.104319    
+log(capital)      0.154032   0.050185  3.0693  0.002146 ** 
+---
+Signif. codes:  0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1
+
+Sargan test: chisq(6) = 10.54021 (p-value = 0.10367)
+Autocorrelation test (1): normal = -2.747618 (p-value = 0.006003)
+Autocorrelation test (2): normal = -1.053856 (p-value = 0.29195)
+Wald test for coefficients: chisq(3) = 1142.582 (p-value = &lt; 2.22e-16)
+Wald test for time dummies: chisq(7) = 54.40006 (p-value = 1.96e-09)</code></pre>
+</div>
+</div>
+<p><strong>Instrumentos e testes de diagnóstico dos modelos GMM</strong></p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb340"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb340-1"><a href="#cb340-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Dimensões das matrizes de instrumentos por unidade.</span></span>
+<span id="cb340-2"><a href="#cb340-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Colunas de W não são o número de observações.</span></span>
+<span id="cb340-3"><a href="#cb340-3" aria-hidden="true" tabindex="-1"></a>modelos_gmm <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb340-4"><a href="#cb340-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;GMM em diferenças&quot;</span> <span class="ot">=</span> gmm.diff,</span>
+<span id="cb340-5"><a href="#cb340-5" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;GMM em sistema&quot;</span> <span class="ot">=</span> gmm.sys</span>
+<span id="cb340-6"><a href="#cb340-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb340-7"><a href="#cb340-7" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (nome <span class="cf">in</span> <span class="fu">names</span>(modelos_gmm)) {</span>
+<span id="cb340-8"><a href="#cb340-8" aria-hidden="true" tabindex="-1"></a>  modelo <span class="ot">&lt;-</span> modelos_gmm[[nome]]</span>
+<span id="cb340-9"><a href="#cb340-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>, <span class="fu">strrep</span>(<span class="st">&quot;=&quot;</span>, <span class="dv">42</span>), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>, nome,</span>
+<span id="cb340-10"><a href="#cb340-10" aria-hidden="true" tabindex="-1"></a>      <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>, <span class="fu">strrep</span>(<span class="st">&quot;=&quot;</span>, <span class="dv">42</span>), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>, <span class="at">sep =</span> <span class="st">&quot;&quot;</span>)</span>
+<span id="cb340-11"><a href="#cb340-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">&quot;Unidades presentes em W: &quot;</span>, <span class="fu">length</span>(modelo<span class="sc">$</span>W),</span>
+<span id="cb340-12"><a href="#cb340-12" aria-hidden="true" tabindex="-1"></a>      <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>, <span class="at">sep =</span> <span class="st">&quot;&quot;</span>)</span>
+<span id="cb340-13"><a href="#cb340-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">&quot;Dimensões das matrizes W_i:</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb340-14"><a href="#cb340-14" aria-hidden="true" tabindex="-1"></a>  dimensoes <span class="ot">&lt;-</span> <span class="fu">vapply</span>(</span>
+<span id="cb340-15"><a href="#cb340-15" aria-hidden="true" tabindex="-1"></a>    modelo<span class="sc">$</span>W,</span>
+<span id="cb340-16"><a href="#cb340-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">function</span>(z) <span class="fu">paste</span>(<span class="fu">dim</span>(z), <span class="at">collapse =</span> <span class="st">&quot; x &quot;</span>),</span>
+<span id="cb340-17"><a href="#cb340-17" aria-hidden="true" tabindex="-1"></a>    <span class="fu">character</span>(<span class="dv">1</span>)</span>
+<span id="cb340-18"><a href="#cb340-18" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb340-19"><a href="#cb340-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">print</span>(<span class="fu">table</span>(dimensoes))</span>
+<span id="cb340-20"><a href="#cb340-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb340-21"><a href="#cb340-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">&quot;</span><span class="sc">\n</span><span class="st">Teste de sobreidentificação (sargan):</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb340-22"><a href="#cb340-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">print</span>(<span class="fu">sargan</span>(modelo))</span>
+<span id="cb340-23"><a href="#cb340-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">&quot;</span><span class="sc">\n</span><span class="st">Teste de Arellano-Bond AR(1):</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb340-24"><a href="#cb340-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">print</span>(<span class="fu">mtest</span>(modelo, <span class="at">order =</span> <span class="dv">1</span>))</span>
+<span id="cb340-25"><a href="#cb340-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">&quot;</span><span class="sc">\n</span><span class="st">Teste de Arellano-Bond AR(2):</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb340-26"><a href="#cb340-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">print</span>(<span class="fu">mtest</span>(modelo, <span class="at">order =</span> <span class="dv">2</span>))</span>
+<span id="cb340-27"><a href="#cb340-27" aria-hidden="true" tabindex="-1"></a>}</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+==========================================
+GMM em diferenças
+==========================================
+Unidades presentes em W: 140
+Dimensões das matrizes W_i:
+dimensoes
+7 x 13 
+   140 
+
+Teste de sobreidentificação (sargan):
+
+    Sargan test
+
+data:  form.gmm
+chisq = 1.0971, df = 3, p-value = 0.7778
+alternative hypothesis: overidentifying restrictions not valid
+
+
+Teste de Arellano-Bond AR(1):
+
+    Arellano-Bond autocorrelation test of degree 1
+
+data:  form.gmm
+normal = -1.8379, p-value = 0.06608
+alternative hypothesis: autocorrelation present
+
+
+Teste de Arellano-Bond AR(2):
+
+    Arellano-Bond autocorrelation test of degree 2
+
+data:  form.gmm
+normal = -1.8305, p-value = 0.06717
+alternative hypothesis: autocorrelation present
+
+
+==========================================
+GMM em sistema
+==========================================
+Unidades presentes em W: 140
+Dimensões das matrizes W_i:
+dimensoes
+15 x 17 
+    140 
+
+Teste de sobreidentificação (sargan):
+
+    Sargan test
+
+data:  form.gmm
+chisq = 10.54, df = 6, p-value = 0.1037
+alternative hypothesis: overidentifying restrictions not valid
+
+
+Teste de Arellano-Bond AR(1):
+
+    Arellano-Bond autocorrelation test of degree 1
+
+data:  form.gmm
+normal = -2.7693, p-value = 0.005617
+alternative hypothesis: autocorrelation present
+
+
+Teste de Arellano-Bond AR(2):
+
+    Arellano-Bond autocorrelation test of degree 2
+
+data:  form.gmm
+normal = -1.058, p-value = 0.2901
+alternative hypothesis: autocorrelation present</code></pre>
+</div>
+</div>
+<p>Após a execução dos blocos no RStudio, os resultados incluem as estimativas e os diagnósticos de GMM em diferenças e em sistema. A tabela de dimensões das matrizes <span class="math inline">\(W_i\)</span> permite inspecionar a estrutura dos instrumentos por unidade, mas <strong>não substitui uma contagem cuidadosamente definida dos instrumentos independentes do sistema</strong>. Convém também verificar eventuais advertências de singularidade e a sensibilidade das estimativas à seleção dos instrumentos.</p>
+<p><strong>Para analisar os resultados</strong>, confira quantos instrumentos e observações foram usados em cada estimação, repita o exercício com outras defasagens e justifique a classificação de salários e capital. Examine os testes de autocorrelação e sobreidentificação à luz das hipóteses do modelo. Não atribua interpretação causal aos coeficientes sem uma estratégia de identificação defensável. Os comandos devem ser executados em ambiente R apropriado, e seus resultados devem ser verificados antes de qualquer interpretação empírica.</p>
+</section>
+<section id="síntese-operacional-no-r" class="level3" data-number="14.6.4">
+<h3 data-number="14.6.4" class="anchored" data-anchor-id="síntese-operacional-no-r"><span class="header-section-number">14.6.4</span> Síntese Operacional no R</h3>
+<p>A <a href="#tbl-painel-comandos" class="quarto-xref">Tabela 3</a> condensa os principais comandos do R para estimação e diagnóstico de modelos de dados em painel.</p>
+<div id="tbl-painel-comandos" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-painel-comandos-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Tabela 3: Principais comandos do R para estimação e diagnóstico de modelos de dados em painel.
+</figcaption>
+<div aria-describedby="tbl-painel-comandos-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Tipo de Modelo / Teste</th>
+<th style="text-align: left;">Função no R (<code>plm</code>)</th>
+<th style="text-align: left;">Argumentos-Chave / Sintaxe</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Declarar Painel</strong></td>
+<td style="text-align: left;"><code>pdata.frame()</code></td>
+<td style="text-align: left;"><code>data, index = c(&quot;id&quot;, &quot;tempo&quot;)</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Pooled OLS</strong></td>
+<td style="text-align: left;"><code>plm()</code></td>
+<td style="text-align: left;"><code>model = &quot;pooling&quot;</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Efeitos Fixos (FE)</strong></td>
+<td style="text-align: left;"><code>plm()</code></td>
+<td style="text-align: left;"><code>model = &quot;within&quot;, effect = &quot;individual&quot;</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Efeitos Aleatórios (RE)</strong></td>
+<td style="text-align: left;"><code>plm()</code></td>
+<td style="text-align: left;"><code>model = &quot;random&quot;, random.method = &quot;swar&quot;</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Primeiras Diferenças (FD)</strong></td>
+<td style="text-align: left;"><code>plm()</code></td>
+<td style="text-align: left;"><code>model = &quot;fd&quot;</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Teste de Poolabilidade</strong></td>
+<td style="text-align: left;"><code>pFtest()</code></td>
+<td style="text-align: left;"><code>pFtest(mod.within, mod.pooling)</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Teste Breusch-Pagan</strong></td>
+<td style="text-align: left;"><code>plmtest()</code></td>
+<td style="text-align: left;"><code>plmtest(mod.pooling, type = &quot;bp&quot;)</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Teste de Hausman</strong></td>
+<td style="text-align: left;"><code>phtest()</code></td>
+<td style="text-align: left;"><code>phtest(mod.within, mod.random)</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Hausman robusto</strong></td>
+<td style="text-align: left;"><code>phtest()</code></td>
+<td style="text-align: left;"><code>phtest(formula, method = &quot;aux&quot;, vcov = função_robusta)</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Inferência robusta (cluster)</strong></td>
+<td style="text-align: left;"><code>coeftest()</code></td>
+<td style="text-align: left;"><code>coeftest(mod, vcov = vcovHC(mod, method = &quot;arellano&quot;, cluster = &quot;group&quot;))</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>GMM Diferenças</strong></td>
+<td style="text-align: left;"><code>pgmm()</code></td>
+<td style="text-align: left;"><code>model = &quot;twosteps&quot;, transformation = &quot;d&quot;</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>GMM Sistema</strong></td>
+<td style="text-align: left;"><code>pgmm()</code></td>
+<td style="text-align: left;"><code>model = &quot;twosteps&quot;, transformation = &quot;ld&quot;</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Autocorrelação serial</strong></td>
+<td style="text-align: left;"><code>pwartest()</code> / <code>pwfdtest()</code></td>
+<td style="text-align: left;"><code>pwartest(formula, data = painel)</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Autocorrelação em GMM</strong></td>
+<td style="text-align: left;"><code>mtest()</code></td>
+<td style="text-align: left;"><code>mtest(mod.gmm, order = 2)</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Sobreidentificação</strong></td>
+<td style="text-align: left;"><code>sargan()</code></td>
+<td style="text-align: left;"><code>sargan(mod.gmm)</code> (verificar versão e ponderação)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Instrumentos colapsados</strong></td>
+<td style="text-align: left;"><code>pgmm()</code></td>
+<td style="text-align: left;"><code>collapse = TRUE</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+</section>
+</section>
+<section id="considerações-finais-1" class="level2" data-number="14.7">
+<h2 data-number="14.7" class="anchored" data-anchor-id="considerações-finais-1"><span class="header-section-number">14.7</span> Considerações finais</h2>
+<p>Os estimadores para dados em painel permitem explorar variação transversal e temporal e controlar componentes não observados invariantes no tempo. No entanto, os estimadores FE e FD dos modelos tradicionais dependem de condições de exogeneidade e identificação que não decorrem automaticamente da estrutura longitudinal dos dados. O estimador RE exige restrições adicionais sobre a relação entre os componentes individuais e os regressores.</p>
+<p>Nos modelos dinâmicos, a presença de defasagens da variável dependente exige tratamentos específicos da endogeneidade, como estimadores instrumentais e GMM. As vantagens potenciais do GMM em diferenças e em sistema dependem crucialmente das restrições de momento, da força e do número de instrumentos, da temporalidade dos regressores e da adequação da inferência. Testes de diagnóstico são necessários, mas sua não rejeição <strong>não confirma</strong> identificação causal nem garante consistência. A escolha do modelo deve ser orientada pela pergunta econômica, pelas fontes de variação disponíveis e por hipóteses substantivamente defensáveis.</p>
+</section>
+</section>
 <section id="declaração-de-uso-de-inteligência-artificial-generativa" class="level1 unnumbered">
 <h1 class="unnumbered">Declaração de uso de inteligência artificial generativa</h1>
 <p>Os códigos em R utilizados neste material foram elaborados a partir de exemplos de livros de Estatística e Econometria com R e de adaptações aos objetivos didáticos da disciplina.</p>
 <p>Na preparação deste material, utilizei o ChatGPT, da OpenAI, em versões posteriores à 5.2, como ferramenta de apoio à implementação, organização e aprimoramento dos códigos em R, sobretudo nos exercícios de simulação, e à revisão gramatical e estrutural do texto, buscando maior clareza e objetividade na exposição.</p>
+<p>No capítulo sobre dados em painel (<a href="#sec-dados-painel" class="quarto-xref">Seção 14</a>), a estrutura inicial foi organizada a partir das fontes bibliográficas citadas, com apoio do Gemini Notebook (Google, plano AI Plus). Posteriormente, o ChatGPT (OpenAI, modelo GPT-6) foi utilizado na auditoria das definições, hipóteses, equações e referências bibliográficas, bem como na revisão gramatical e no aprimoramento da clareza, da fluidez e da organização didática do texto. Ambas as ferramentas foram utilizadas exclusivamente como apoio à elaboração e à revisão do material, cujo conteúdo técnico está fundamentado nas fontes citadas. Realizei uma auditoria independente e revisei integralmente esse conteúdo, incluindo as formulações matemáticas, as interpretações econométricas e os códigos em R.</p>
 <p>A elaboração intelectual, a seleção dos conteúdos, a construção dos exercícios, a validação dos códigos e a interpretação dos resultados são de minha inteira responsabilidade. Todos os códigos, resultados e textos produzidos com o auxílio da ferramenta foram criteriosamente revisados.</p>
 <p>Esta declaração segue as diretrizes da Unicamp sobre o uso ético, transparente, responsável e seguro da inteligência artificial generativa em atividades acadêmicas.</p>
 </section>
 <section id="bibliografia" class="level1 unnumbered">
 <h1 class="unnumbered">Bibliografia</h1>
 <div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list">
+<div id="ref-alonso-borrego-arellano-1999" class="csl-entry" role="listitem">
+Alonso-Borrego, C., &amp; Arellano, M. (1999). Symmetrically normalized instrumental-variable estimation using panel data. <em>Journal of Business &amp; Economic Statistics</em>, <em>17</em>(1), 36–49. <a href="https://doi.org/10.1080/07350015.1999.10524795">https://doi.org/10.1080/07350015.1999.10524795</a>
+</div>
+<div id="ref-amemiya-1971" class="csl-entry" role="listitem">
+Amemiya, T. (1971). The estimation of the variances in a variance-components model. <em>International Economic Review</em>, <em>12</em>(1), 1–13. <a href="https://doi.org/10.2307/2525492">https://doi.org/10.2307/2525492</a>
+</div>
+<div id="ref-anderson-hsiao-1981" class="csl-entry" role="listitem">
+Anderson, T. W., &amp; Hsiao, C. (1981). Estimation of dynamic models with error components. <em>Journal of the American Statistical Association</em>, <em>76</em>(375), 598–606. <a href="https://doi.org/10.1080/01621459.1981.10477691">https://doi.org/10.1080/01621459.1981.10477691</a>
+</div>
+<div id="ref-anderson-hsiao-1982" class="csl-entry" role="listitem">
+Anderson, T. W., &amp; Hsiao, C. (1982). Formulation and estimation of dynamic models using panel data. <em>Journal of Econometrics</em>, <em>18</em>(1), 47–82. <a href="https://doi.org/10.1016/0304-4076(82)90095-1">https://doi.org/10.1016/0304-4076(82)90095-1</a>
+</div>
 <div id="ref-angrist2009mostly" class="csl-entry" role="listitem">
 Angrist, J. D., &amp; Pischke, J.-S. (2009). <em>Mostly harmless econometrics: An empiricist’s companion</em>. Princeton University Press.
 </div>
 <div id="ref-angrist2015mastering" class="csl-entry" role="listitem">
 Angrist, J. D., &amp; Pischke, J.-S. (2015). <em>Mastering ’metrics: The path from cause to effect</em>. Princeton University Press.
+</div>
+<div id="ref-arellano-1987" class="csl-entry" role="listitem">
+Arellano, M. (1987). Computing robust standard errors for within-groups estimators. <em>Oxford Bulletin of Economics and Statistics</em>, <em>49</em>(4), 431–434. <a href="https://doi.org/10.1111/j.1468-0084.1987.mp49004006.x">https://doi.org/10.1111/j.1468-0084.1987.mp49004006.x</a>
+</div>
+<div id="ref-arellano-bond-1991" class="csl-entry" role="listitem">
+Arellano, M., &amp; Bond, S. (1991). Some tests of specification for panel data: <span>Monte Carlo</span> evidence and an application to employment equations. <em>The Review of Economic Studies</em>, <em>58</em>(2), 277–297. <a href="https://doi.org/10.2307/2297968">https://doi.org/10.2307/2297968</a>
+</div>
+<div id="ref-arellano-bover-1995" class="csl-entry" role="listitem">
+Arellano, M., &amp; Bover, O. (1995). Another look at the instrumental variable estimation of error-components models. <em>Journal of Econometrics</em>, <em>68</em>(1), 29–51. <a href="https://doi.org/10.1016/0304-4076(94)01642-D">https://doi.org/10.1016/0304-4076(94)01642-D</a>
+</div>
+<div id="ref-blundell-bond-1998" class="csl-entry" role="listitem">
+Blundell, R., &amp; Bond, S. (1998). Initial conditions and moment restrictions in dynamic panel data models. <em>Journal of Econometrics</em>, <em>87</em>(1), 115–143. <a href="https://doi.org/10.1016/S0304-4076(98)00009-8">https://doi.org/10.1016/S0304-4076(98)00009-8</a>
+</div>
+<div id="ref-breusch-pagan-1980" class="csl-entry" role="listitem">
+Breusch, T. S., &amp; Pagan, A. R. (1980). The <span>Lagrange</span> multiplier test and its applications to model specification in econometrics. <em>The Review of Economic Studies</em>, <em>47</em>(1), 239–253. <a href="https://doi.org/10.2307/2297111">https://doi.org/10.2307/2297111</a>
 </div>
 <div id="ref-bussab2017estatistica" class="csl-entry" role="listitem">
 Bussab, W. de O., &amp; Morettin, P. A. (2017). <em>Estatística básica</em> (9.ª ed.). Saraiva Uni.
@@ -18739,11 +19980,23 @@ Bussab, W. de O., &amp; Morettin, P. A. (2017). <em>Estatística básica</em> (9
 <div id="ref-chiang2005matematica" class="csl-entry" role="listitem">
 Chiang, A. C., &amp; Wainwright, K. (2005). <em>Matemática para economistas</em> (A. S. Marques, Trad.; 4.ª ed.). Elsevier.
 </div>
+<div id="ref-croissant-millo-2008" class="csl-entry" role="listitem">
+Croissant, Y., &amp; Millo, G. (2008). Panel data econometrics in <span>R</span>: The plm package. <em>Journal of Statistical Software</em>, <em>27</em>(2), 1–43. <a href="https://doi.org/10.18637/jss.v027.i02">https://doi.org/10.18637/jss.v027.i02</a>
+</div>
+<div id="ref-croissant-millo-2019" class="csl-entry" role="listitem">
+Croissant, Y., &amp; Millo, G. (2019). <em>Panel data econometrics with <span>R</span></em>. John Wiley &amp; Sons. <a href="https://doi.org/10.1002/9781119504641">https://doi.org/10.1002/9781119504641</a>
+</div>
 <div id="ref-gujarati2006econometria" class="csl-entry" role="listitem">
 Gujarati, D. N. (2006). <em>Econometria básica</em> (M. J. C. Monteiro, Trad.; 4.ª ed.). Elsevier.
 </div>
 <div id="ref-hanck2018econometrics" class="csl-entry" role="listitem">
 Hanck, C., Arnold, M., Gerber, A., &amp; Schmelzer, M. (2018). <em>Introduction to econometrics with <span>R</span></em>. <a href="https://www.econometrics-with-r.org/">https://www.econometrics-with-r.org/</a>
+</div>
+<div id="ref-hansen-1982" class="csl-entry" role="listitem">
+Hansen, L. P. (1982). Large sample properties of <span>Generalized Method of Moments</span> estimators. <em>Econometrica</em>, <em>50</em>(4), 1029–1054. <a href="https://doi.org/10.2307/1912775">https://doi.org/10.2307/1912775</a>
+</div>
+<div id="ref-hausman-1978" class="csl-entry" role="listitem">
+Hausman, J. A. (1978). Specification tests in econometrics. <em>Econometrica</em>, <em>46</em>(6), 1251–1271. <a href="https://doi.org/10.2307/1913827">https://doi.org/10.2307/1913827</a>
 </div>
 <div id="ref-hoffmann2006regressao" class="csl-entry" role="listitem">
 Hoffmann, R. (2006a). <em>Análise de regressão: Uma introdução à econometria</em>. Hucitec.
@@ -18751,8 +20004,20 @@ Hoffmann, R. (2006a). <em>Análise de regressão: Uma introdução à econometri
 <div id="ref-hoffmann2006estatistica" class="csl-entry" role="listitem">
 Hoffmann, R. (2006b). <em>Estatística para economistas</em> (4.ª ed.). Cengage Learning.
 </div>
+<div id="ref-holtz-eakin-newey-rosen-1988" class="csl-entry" role="listitem">
+Holtz-Eakin, D., Newey, W., &amp; Rosen, H. S. (1988). Estimating vector autoregressions with panel data. <em>Econometrica</em>, <em>56</em>(6), 1371–1395. <a href="https://doi.org/10.2307/1913103">https://doi.org/10.2307/1913103</a>
+</div>
+<div id="ref-honda-1985" class="csl-entry" role="listitem">
+Honda, Y. (1985). Testing the error components model with non-normal disturbances. <em>The Review of Economic Studies</em>, <em>52</em>(4), 681–690. <a href="https://doi.org/10.2307/2297739">https://doi.org/10.2307/2297739</a>
+</div>
+<div id="ref-justus-2021" class="csl-entry" role="listitem">
+Justus, M. (2021). <em><span>HO-235</span> Econometria de Dados em Painel</em>. Aula apresentada em concurso de livre-docência, Instituto de Economia, Universidade Estadual de Campinas (IE/Unicamp).
+</div>
 <div id="ref-kerns2018probability" class="csl-entry" role="listitem">
 Kerns, G. J. (2018). <em>Introduction to probability and statistics using <span>R</span></em> (3.ª ed.). <a href="https://ipsur.org/">https://ipsur.org/</a>
+</div>
+<div id="ref-king-wu-1997" class="csl-entry" role="listitem">
+King, M. L., &amp; Wu, P. X. (1997). Locally optimal one-sided tests for multiparameter hypotheses. <em>Econometric Reviews</em>, <em>16</em>(2), 131–156. <a href="https://doi.org/10.1080/07474939708800379">https://doi.org/10.1080/07474939708800379</a>
 </div>
 <div id="ref-kleiber2008applied" class="csl-entry" role="listitem">
 Kleiber, C., &amp; Zeileis, A. (2008). <em>Applied econometrics with <span>R</span></em>. Springer.
@@ -18760,14 +20025,41 @@ Kleiber, C., &amp; Zeileis, A. (2008). <em>Applied econometrics with <span>R</sp
 <div id="ref-maia2017econometria" class="csl-entry" role="listitem">
 Maia, A. G. (2017). <em>Econometria: Conceitos e aplicações</em>. Saint Paul Editora.
 </div>
+<div id="ref-mundlak-1978" class="csl-entry" role="listitem">
+Mundlak, Y. (1978). On the pooling of time series and cross section data. <em>Econometrica</em>, <em>46</em>(1), 69–85. <a href="https://doi.org/10.2307/1913646">https://doi.org/10.2307/1913646</a>
+</div>
+<div id="ref-nerlove-1971" class="csl-entry" role="listitem">
+Nerlove, M. (1971). Further evidence on the estimation of dynamic economic relations from a time series of cross sections. <em>Econometrica</em>, <em>39</em>(2), 359–382. <a href="https://doi.org/10.2307/1913350">https://doi.org/10.2307/1913350</a>
+</div>
+<div id="ref-nickell-1981" class="csl-entry" role="listitem">
+Nickell, S. (1981). Biases in dynamic models with fixed effects. <em>Econometrica</em>, <em>49</em>(6), 1417–1426. <a href="https://doi.org/10.2307/1911408">https://doi.org/10.2307/1911408</a>
+</div>
 <div id="ref-livro2020matematica" class="csl-entry" role="listitem">
 <em>O livro da matemática</em> (M. da A. Rodrigues, Trad.). (2020). Globo Livros. (Trabalho original publicado 2019)
+</div>
+<div id="ref-roodman-2009" class="csl-entry" role="listitem">
+Roodman, D. (2009). A note on the theme of too many instruments. <em>Oxford Bulletin of Economics and Statistics</em>, <em>71</em>(1), 135–158. <a href="https://doi.org/10.1111/j.1468-0084.2008.00542.x">https://doi.org/10.1111/j.1468-0084.2008.00542.x</a>
+</div>
+<div id="ref-sargan-1958" class="csl-entry" role="listitem">
+Sargan, J. D. (1958). The estimation of economic relationships using instrumental variables. <em>Econometrica</em>, <em>26</em>(3), 393–415. <a href="https://doi.org/10.2307/1907619">https://doi.org/10.2307/1907619</a>
+</div>
+<div id="ref-swamy-arora-1972" class="csl-entry" role="listitem">
+Swamy, P. A. V. B., &amp; Arora, S. S. (1972). The exact finite sample properties of the estimators of coefficients in the error components regression models. <em>Econometrica</em>, <em>40</em>(2), 261–275. <a href="https://doi.org/10.2307/1909405">https://doi.org/10.2307/1909405</a>
 </div>
 <div id="ref-ucl_quincunx" class="csl-entry" role="listitem">
 University College London. (sem data). <em>Galton’s quincunx</em>. Obtido <a href="https://www.ucl.ac.uk/culture/galton-collection/galtons-quincunx">https://www.ucl.ac.uk/culture/galton-collection/galtons-quincunx</a>
 </div>
 <div id="ref-vasconcellos2000manual" class="csl-entry" role="listitem">
 Vasconcellos, M. A. S. de, &amp; Alves, D. C. de O. (Eds.). (2000). <em>Manual de econometria: Nível intermediário</em>. Atlas.
+</div>
+<div id="ref-wallace-hussain-1969" class="csl-entry" role="listitem">
+Wallace, T. D., &amp; Hussain, A. (1969). The use of error components models in combining cross section with time series data. <em>Econometrica</em>, <em>37</em>(1), 55–72. <a href="https://doi.org/10.2307/1909205">https://doi.org/10.2307/1909205</a>
+</div>
+<div id="ref-windmeijer-2005" class="csl-entry" role="listitem">
+Windmeijer, F. (2005). A finite sample correction for the variance of linear efficient two-step <span>GMM</span> estimators. <em>Journal of Econometrics</em>, <em>126</em>(1), 25–51. <a href="https://doi.org/10.1016/j.jeconom.2004.02.005">https://doi.org/10.1016/j.jeconom.2004.02.005</a>
+</div>
+<div id="ref-wooldridge-2002" class="csl-entry" role="listitem">
+Wooldridge, J. M. (2002). <em>Econometric analysis of cross section and panel data</em>. MIT Press.
 </div>
 <div id="ref-wooldridge2016introductory" class="csl-entry" role="listitem">
 Wooldridge, J. M. (2016). <em>Introductory econometrics: A modern approach</em> (6.ª ed.). Cengage Learning.
