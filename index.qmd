@@ -57,6 +57,9 @@ format:
         <meta name="keywords" content="econometria, econometria aplicada, livro de econometria, econometria com R, estatística para economistas, inferência causal, causalidade, avaliação de impacto, avaliação de políticas públicas, análise de regressão, mínimos quadrados ordinários, dados em painel, efeitos fixos, efeitos aleatórios, GMM, painel dinâmico, máxima verossimilhança, variáveis instrumentais, experimento ideal, resultados potenciais, PNAD Contínua, R, Unicamp, Instituto de Economia, Marcelo Justus, Formação de Econometristas, apostila de econometria, Esalq, Economia Aplicada, pós-graduação">
         <meta name="robots" content="index, follow, max-image-preview:large">
         <link rel="canonical" href="https://marcelojustus.github.io/livro-econometria/" data-external="1">
+        <link rel="alternate" hreflang="pt-BR" href="https://marcelojustus.github.io/livro-econometria/" data-external="1">
+        <link rel="alternate" hreflang="en" href="https://marcelojustus.github.io/livro-econometria/en/" data-external="1">
+        <link rel="alternate" hreflang="x-default" href="https://marcelojustus.github.io/livro-econometria/" data-external="1">
         <meta property="og:type" content="book">
         <meta property="og:locale" content="pt_BR">
         <meta property="og:site_name" content="Princípios de Econometria">
@@ -72,6 +75,7 @@ format:
           /* As fórmulas são compostas por página, quando ela é aberta (ver leitura.js). */
           window.MathJax = { startup: { typeset: false } };
         </script>
+        <script src="scripts/idioma.js"></script>
         <script src="scripts/leitura.js"></script>
         <script src="scripts/anotacoes.js"></script>
 execute:

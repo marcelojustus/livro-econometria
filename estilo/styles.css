@@ -1834,3 +1834,91 @@ body.modo-leitura #anot-barra {
 main [id] {
   scroll-margin-top: 80px;
 }
+
+/* =========================================================
+   SELETOR DE IDIOMA (PT | EN) — criado pelo idioma.js
+   ========================================================= */
+
+.troca-idioma {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.troca-idioma a {
+  color: #777777;
+  text-decoration: none;
+}
+
+.troca-idioma a:hover {
+  color: #111111;
+  text-decoration: underline;
+}
+
+.troca-idioma .idioma-atual {
+  color: #111111;
+}
+
+.troca-idioma .idioma-sep {
+  color: #bbbbbb;
+  font-weight: 400;
+}
+
+/* No cabeçalho, à esquerda do botão Baixar PDF */
+.troca-idioma-cabecalho {
+  margin-left: auto;
+  margin-right: 14px;
+}
+
+.troca-idioma-cabecalho + #botao-pdf {
+  margin-left: 0;
+}
+
+/* No topo do índice escuro: só no celular */
+.troca-idioma-indice {
+  display: none;
+  padding: 10px 16px 0;
+}
+
+.troca-idioma-indice a,
+.troca-idioma-indice .idioma-sep {
+  color: #9a9a9a !important;
+}
+
+.troca-idioma-indice a:hover,
+.troca-idioma-indice .idioma-atual {
+  color: #ffffff !important;
+}
+
+@media (max-width: 768px) {
+  .troca-idioma-cabecalho {
+    display: none;
+  }
+
+  .troca-idioma-indice {
+    display: flex;
+  }
+}
+
+@media print {
+  .troca-idioma {
+    display: none !important;
+  }
+}
+
+/* Tradução do título do episódio (versão em inglês) */
+.episodio-titulo:has(.episodio-traducao) {
+  flex-wrap: wrap;
+}
+
+.episodio-traducao {
+  order: 3;
+  flex-basis: 100%;
+  padding-left: calc(1.6em + 0.5rem);
+  font-size: 0.85em;
+  font-weight: 400;
+  color: #666666;
+}

@@ -33,10 +33,13 @@ Ao final do livro estão a declaração de uso de inteligência artificial gener
 .
 ├── index.qmd                     # documento principal: metadados e ordem dos capítulos
 ├── capitulos/                    # um .qmd por capítulo, parte ou seção do livro
+├── en/                          # versão em inglês: index.qmd próprio e capitulos/ traduzidos;
+│                                 # usa estilo/, scripts/, imagens/ e icones/ da raiz
 ├── estilo/
 │   ├── styles.css                # aparência (cabeçalho, índices, capa, impressão, anotações)
 │   └── fonts/                    # fonte Bodoni Moda da capa (licença SIL OFL em LICENSES.txt)
 ├── scripts/
+│   ├── idioma.js                 # textos da interface em inglês e seletor PT | EN
 │   ├── leitura.js                # paginação, modo de leitura, índices e botão de PDF
 │   └── anotacoes.js              # destaques e desenhos do leitor
 ├── referencias/
@@ -76,3 +79,15 @@ Correções e sugestões são bem-vindas. Abra uma *issue* neste repositório ou
 - **Autor:** [Marcelo Justus](https://www.marcelojustus.com/), Instituto de Economia, Unicamp.
 - **Adaptação dos originais em LaTeX para HTML, diagramação e revisão dos códigos em R:** [Luis Felipe de Souza Rodrigues](https://luisfelipe-rodri.github.io/site.pessoal/).
 - Os agradecimentos completos estão na Apresentação do livro.
+
+## Versão em inglês
+
+A edição em inglês (tradução completa da Versão 3.0) fica em `en/` e é renderizada separadamente. Os arquivos de `en/capitulos/` têm prefixos na ordem de leitura (`p` = parte, `c` = capítulo, `z` = páginas finais):
+
+```bash
+cd en
+quarto render index.qmd
+```
+
+Publique `en/index.html` e `en/index_files/` junto com o restante do site. As anotações dos leitores são guardadas separadamente para cada idioma.
+

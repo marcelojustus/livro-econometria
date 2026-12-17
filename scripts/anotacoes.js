@@ -19,7 +19,12 @@ document.addEventListener("DOMContentLoaded", function () {
 
   "use strict";
 
-  const CHAVE = "principios-econometria:anotacoes:v1";
+  /* Tradução da interface (idioma.js); sem ele, mantém o português. */
+  const T = window.T || function (x) { return x; };
+  const EN = !!window.LIVRO_EN;
+
+  /* Cada idioma guarda as próprias anotações (o texto é diferente). */
+  const CHAVE = "principios-econometria:anotacoes:v1" + (EN ? ":en" : "");
 
   const CORES_DESTAQUE = [
     { nome: "Amarelo", valor: "#fff176" },
@@ -355,7 +360,7 @@ document.addEventListener("DOMContentLoaded", function () {
       b.type = "button";
       b.className = "anot-cor";
       b.style.background = c.valor;
-      b.title = (modo === "editar" ? "Mudar para " : "Destacar em ") + c.nome.toLowerCase();
+      b.title = T(modo === "editar" ? "Mudar para " : "Destacar em ") + T(c.nome).toLowerCase();
       b.setAttribute("aria-label", b.title);
       b.addEventListener("mousedown", function (e) {
         e.preventDefault();
@@ -736,10 +741,13 @@ document.addEventListener("DOMContentLoaded", function () {
     const t = Object.values(dados.desenhos).reduce(function (s, l) {
       return s + l.length;
     }, 0);
-    nota.textContent =
-      "Salvas só neste navegador (" + n + " destaque" + (n === 1 ? "" : "s") +
-      ", " + t + " traço" + (t === 1 ? "" : "s") + "). " +
-      "Para destacar, selecione um trecho do texto. Limpar os dados do navegador apaga as anotações.";
+    nota.textContent = EN
+      ? "Saved only in this browser (" + n + " highlight" + (n === 1 ? "" : "s") +
+        ", " + t + " stroke" + (t === 1 ? "" : "s") + "). " +
+        "To highlight, select a passage of text. Clearing the browser data deletes your notes."
+      : "Salvas só neste navegador (" + n + " destaque" + (n === 1 ? "" : "s") +
+        ", " + t + " traço" + (t === 1 ? "" : "s") + "). " +
+        "Para destacar, selecione um trecho do texto. Limpar os dados do navegador apaga as anotações.";
   }
 
   function desenharCores() {
@@ -840,7 +848,9 @@ document.addEventListener("DOMContentLoaded", function () {
     if (!nDest && !nTrac) {
       return;
     }
-    if (!window.confirm("Apagar " + nDest + " destaque(s) e " + nTrac + " traço(s) desta página?")) {
+    if (!window.confirm(EN
+      ? "Delete " + nDest + " highlight(s) and " + nTrac + " stroke(s) on this page?"
+      : "Apagar " + nDest + " destaque(s) e " + nTrac + " traço(s) desta página?")) {
       return;
     }
     dados.destaques
@@ -864,7 +874,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const blob = new Blob([JSON.stringify(dados, null, 1)], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "anotacoes-principios-de-econometria.json";
+    a.download = EN ? "notes-principles-of-econometrics.json" : "anotacoes-principios-de-econometria.json";
     document.body.appendChild(a);
     a.click();
     setTimeout(function () {
@@ -890,7 +900,7 @@ document.addEventListener("DOMContentLoaded", function () {
       if (!novo || novo.v !== 1 || !Array.isArray(novo.destaques)) {
         throw new Error("formato");
       }
-      if (!window.confirm("Substituir as anotações deste navegador pelas do arquivo?")) {
+      if (!window.confirm(T("Substituir as anotações deste navegador pelas do arquivo?"))) {
         return;
       }
       dados = { v: 1, destaques: novo.destaques, desenhos: novo.desenhos || {} };
