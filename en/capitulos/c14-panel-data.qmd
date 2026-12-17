@@ -1,0 +1,776 @@
+# Panel Data Econometrics: Fixed Effects, Random Effects and Dynamic Models {#sec-dados-painel}
+
+**Packages used in this chapter.** The examples use `plm` (estimation and testing of panel data models, including GMM, and the `Grunfeld` and `EmplUK` datasets), `lmtest` (the `coeftest()` function) and `sandwich` (robust covariance matrices). All are loaded in the block below.
+
+```{r}
+#| code-fold: true
+#| code-summary: "Show packages used in this chapter"
+
+packages <- c("plm", "lmtest", "sandwich")
+
+for (package in packages) {
+  if (!requireNamespace(package, quietly = TRUE)) {
+    install.packages(package, dependencies = TRUE)
+  }
+  library(package, character.only = TRUE)
+}
+```
+
+## Introduction and foundations of panel data
+
+Panel data econometrics studies units of observation, such as individuals, households, firms, municipalities or countries, followed over time. These datasets are also called longitudinal data. Formally, a panel dataset combines the cross-sectional dimension, indexed by $i = 1, 2, \dots, N$, with the time-series dimension, indexed by $t = 1, 2, \dots, T$. The total number of observations is $O = \sum_{i=1}^N T_i$, where $T_i$ is the number of periods observed for unit $i$. When the same $N$ units are observed in all $T$ periods considered, the panel is **balanced**, with a total of $NT$ observations; when some units lack observations in part of these periods, the panel is **unbalanced**. Equal values of $T_i$ are not, on their own, enough to guarantee balance if the units are observed in different periods (Wooldridge, [2002](#ref-wooldridge-2002); Croissant & Millo, [2019](#ref-croissant-millo-2019)).
+
+### Econometric motivation and practical advantages
+
+An important reason for using panel data is the ability to control for **time-invariant unobserved heterogeneity** (Justus, [2021](#ref-justus-2021); Wooldridge, [2002](#ref-wooldridge-2002)). In a cross section, many characteristics that affect the dependent variable are not observed. Individual ability, management practices and geographical characteristics are examples of factors that may be related to the regressors and produce omitted variable bias.
+
+With repeated observations, fixed effects and first-difference estimators make it possible to remove from the model the individual components that do not change over time. This does not, however, guarantee on its own the consistency of the estimator or causal identification. It is still necessary to consider the exogeneity of the regressors, omitted time-varying factors, simultaneity, measurement error, sample selection and the specification adopted. Other potential advantages include:
+
+* **More sample information:** the time dimension can increase the variability available and the precision of estimation, but these gains are not automatic and depend on the dependence between observations and on the structure of the regressors.
+* **Analysis of dynamics:** successive observations make it possible to study persistence and intertemporal adjustment, provided models and assumptions compatible with the processes of interest are adopted.
+* **Fewer aggregation problems:** more disaggregated data can preserve heterogeneity hidden by aggregate series, although this advantage depends on the unit of observation and the quality of the data.
+
+It is important to distinguish conditional association from causal effect: having panel data does not replace an identification strategy (Angrist & Pischke, [2009](#ref-angrist2009mostly), ch. 5; [2015](#ref-angrist2015mastering), ch. 5; Justus, [2021](#ref-justus-2021)).
+
+### Notation
+
+We mainly adopt the notation of Wooldridge ([2002](#ref-wooldridge-2002), chapters 10 and 11), with minor adaptations to keep the presentation uniform. References to this work are to the first edition, of 2002.
+
+Consider the following regression model with an unobserved individual effect:
+
+$$y_{it} = \mathbf{x}_{it}\boldsymbol{\beta} + c_i + u_{it}, \quad i = 1, 2, \dots, N; \quad t = 1, 2, \dots, T$$
+
+In this equation:
+
+* $y_{it}$ is the scalar dependent variable observed for unit $i$ in period $t$.
+* $\mathbf{x}_{it}$ is a $1 \times K$ row vector of observable explanatory variables for unit $i$ in period $t$. This vector may include a constant and variables that vary across individuals and over time (e.g. income, investment), time-invariant variables (e.g. gender, geographical distance) or variables that are constant across individuals and vary only over time (e.g. year dummies, the national inflation rate).
+* $\boldsymbol{\beta}$ is the $K \times 1$ column vector of population coefficients of interest, interpretable as conditional partial effects under the assumptions of the model; a causal interpretation requires additional assumptions.
+* $c_i$ is the **unobserved effect** (also called *unobserved individual heterogeneity* or the *individual component*). It is a component that the researcher does not observe and that is constant over time for each unit $i$. In Wooldridge's approach, it can be treated as a random variable, possibly correlated with the regressors.
+* $u_{it}$ is the **idiosyncratic error** (or *residual shock*), which varies across both the individual dimension $i$ and the time dimension $t$. The condition $\operatorname{E}[u_{it}\mid\mathbf{x}_{i1},\dots,\mathbf{x}_{iT},c_i]=0$ is the **strict exogeneity assumption** presented below for the traditional panel models (POLS, FE, FD and RE), subject to the specific conditions of each estimator. **It is not a general assumption of dynamic models**, in which appropriate moment conditions are used.
+* $v_{it} \equiv c_i + u_{it}$ defines the **composite error** of the model.
+
+For dynamic models, in which lags of the dependent variable enter as regressors, the notation extends, in a stable autoregressive specification, to:
+
+$$y_{it} = \rho y_{i,t-1} + \mathbf{x}_{it}\boldsymbol{\beta} + c_i + u_{it}, \quad |\rho| < 1.$$
+
+The restriction $|\rho|<1$ describes stable dynamics in this example, but it is not a general requirement of asymptotic theory with $N\to\infty$ and fixed $T$. When the series is very persistent, the instruments of difference GMM may become weak (Wooldridge, [2002](#ref-wooldridge-2002), section 11.1; Blundell and Bond, [1998](#ref-blundell-bond-1998)).
+
+Taking first differences ($\Delta y_{it} = y_{it} - y_{i,t-1}$), we obtain:
+
+$$\Delta y_{it} = \rho \Delta y_{i,t-1} + \Delta \mathbf{x}_{it}\boldsymbol{\beta} + \Delta u_{it}$$
+
+Since $\Delta c_i = c_i - c_i = 0$, the individual effect is eliminated from the differenced equation.
+
+
+
+## Traditional panel models: fixed effects and random effects
+
+The study of traditional panel models distinguishes the assumptions about the relationship between the individual component $c_i$ and the regressors $\mathbf{x}_{it}$, as well as the conditions on the idiosyncratic error, the covariance structure and the variation available for identification. The choice of estimator cannot be based solely on the covariance between $\mathbf{x}_{it}$ and $c_i$.
+
+### The pooled data model (Pooled OLS)
+
+Pooled OLS brings together the observations of all units and periods in a common regression, without including specific individual effects. In a balanced panel, it uses up to $NT$ observations:
+
+$$y_{it} = \mathbf{x}_{it}\boldsymbol{\beta} + v_{it}, \quad \text{where } v_{it} = c_i + u_{it}$$
+
+**Purpose**
+Pooled OLS is a simple starting point, since it estimates a common regression without first transforming the variables.
+
+**Econometric properties and limitations**
+
+A usual sufficient condition for the consistency of pooled OLS is orthogonality of the composite error with respect to the regressors, together with rank and regularity conditions:
+
+$$\operatorname{E}[\mathbf{x}_{it}'v_{it}]=\mathbf{0},\qquad v_{it}=c_i+u_{it}.$$
+
+This equality, on its own, does not imply the two separate conditions $\operatorname{E}[\mathbf{x}_{it}'c_i]=\mathbf{0}$ and $\operatorname{E}[\mathbf{x}_{it}'u_{it}]=\mathbf{0}$; imposing both separately is a stronger sufficient condition that is usually convenient. If $c_i$ is correlated with the regressors, the pooled estimator may suffer from omitted variable bias (Wooldridge, [2002](#ref-wooldridge-2002); Croissant & Millo, [2019](#ref-croissant-millo-2019)).
+
+Under the classical error components model, with $c_i$ orthogonal to $u_{it}$ and $u_{it}$ serially uncorrelated, for $t\ne s$ we have:
+
+$$\operatorname{Cov}(v_{it},v_{is})=\operatorname{Var}(c_i)=\sigma_c^2.$$
+
+When there is within-group correlation, the conventional covariance matrix of the OLS coefficients, which assumes observations without this dependence, is not appropriate. Standard errors may be distorted. The direction of the distortion depends on the sample and the regressors. For inference, one alternative is to use standard errors clustered by unit, subject to their conditions of validity. Correcting the standard errors, however, does not remove any inconsistency in the coefficients.
+
+### The fixed effects model and estimator (within estimator)
+
+The fixed effects (FE) estimator allows the individual component $c_i$ to have any correlation with the regressors $\mathbf{x}_{it}$. This correlation may be zero or non-zero.
+
+In the approach presented by Wooldridge ([2002](#ref-wooldridge-2002)), calling an estimator "fixed effects" does not require treating $c_i$ as a non-random constant. The central point is to allow correlation between $c_i$ and the observed regressors.
+
+**Within transformation (time-demeaning)**
+To remove $c_i$ from the equation, the fixed effects estimator uses the *within* (*time-demeaning*) transformation. First, the time averages of each unit are computed:
+
+$$\bar{y}_i = \frac{1}{T} \sum_{t=1}^T y_{it}, \quad \bar{\mathbf{x}}_i = \frac{1}{T} \sum_{t=1}^T \mathbf{x}_{it}, \quad \bar{u}_i = \frac{1}{T} \sum_{t=1}^T u_{it}$$
+
+Since $c_i$ does not vary over time, $\bar{c}_i = c_i$. Subtracting the equation of averages from the original equation, we obtain:
+
+$$(y_{it} - \bar{y}_i) = (\mathbf{x}_{it} - \bar{\mathbf{x}}_i)\boldsymbol{\beta} + (c_i - c_i) + (u_{it} - \bar{u}_i)$$
+
+$$\ddot{y}_{it} = \ddot{\mathbf{x}}_{it}\boldsymbol{\beta} + \ddot{u}_{it}$$
+
+Here, $\ddot{y}_{it} \equiv y_{it} - \bar{y}_i$, $\ddot{\mathbf{x}}_{it} \equiv \mathbf{x}_{it} - \bar{\mathbf{x}}_i$ and $\ddot{u}_{it} \equiv u_{it} - \bar{u}_i$. Since $(c_i - c_i) = 0$, the unobserved individual component is eliminated from the transformed equation.
+
+**OLS on the transformed data**
+The fixed effects estimator $\hat{\boldsymbol{\beta}}_{\text{FE}}$ is obtained by applying OLS to the transformed variables $\ddot{y}_{it}$ and $\ddot{\mathbf{x}}_{it}$, after removing the columns with no within variation and any other linearly dependent columns:
+
+$$\hat{\boldsymbol{\beta}}_{\text{FE}} = \left( \sum_{i=1}^N \sum_{t=1}^T \ddot{\mathbf{x}}_{it}' \ddot{\mathbf{x}}_{it} \right)^{-1} \left( \sum_{i=1}^N \sum_{t=1}^T \ddot{\mathbf{x}}_{it}' \ddot{y}_{it} \right).$$
+
+In the expression above, $\ddot{\mathbf{x}}_{it}$ denotes only the subvector of regressors identifiable after the transformation, and $\boldsymbol{\beta}$ the corresponding subvector of coefficients. To avoid ambiguity, we denote by $K_w$ the number of linearly independent slopes after the within transformation. Identification requires the transformed matrix to have full rank (Wooldridge, [2002](#ref-wooldridge-2002), assumptions FE.1 and FE.2, section 10.5.1).
+
+**Identification and strict exogeneity**
+An important sufficient condition for the consistency of the fixed effects estimator, when $N\to\infty$ and $T$ is fixed, is **strict exogeneity** of the idiosyncratic errors with respect to the full path of the regressors, conditional on the individual effect, together with identification (full rank of the transformed variables) and regularity conditions. Under appropriate sampling assumptions, conditional unbiasedness is also obtained:
+
+$$\text{E}[u_{it} \mid \mathbf{x}_{i1}, \mathbf{x}_{i2}, \dots, \mathbf{x}_{iT}, c_i] = 0, \quad t = 1, \dots, T$$
+
+Strict exogeneity may fail when:
+
+1. There is feedback from $u_{it}$ to future regressors $\mathbf{x}_{i,t+s}$ (predetermined variables).
+2. The model includes the lagged dependent variable $y_{i,t-1}$ as a regressor (dynamic models).
+
+**Contributions and limitations of the FE estimator**
+
+* **Contribution**: It eliminates the time-invariant individual component $c_i$ and, under the other assumptions of the model, avoids the omitted variable bias associated with this component, even when it is correlated with $\mathbf{x}_{it}$.
+* **Main limitation**: Since the within transformation computes $\mathbf{x}_{it} - \bar{\mathbf{x}}_i$, any variable $x_{k,it}$ that is purely time-invariant for individual $i$ (for example, race, sex, geographical distance or initial schooling among adults) results in $\ddot{x}_{k,it} = 0$. Consequently, the fixed effects estimator **cannot estimate the parameters of time-invariant variables** (Wooldridge, [2002](#ref-wooldridge-2002)).
+* **Degrees of freedom:** in a balanced panel, with purely individual effects and $K_w$ identifiable slopes, the residual degrees of freedom of the FE specification are $NT-N-K_w=N(T-1)-K_w$. The result changes with time effects, incomplete samples, collinearity and other restrictions.
+
+### The first-difference estimator (FD)
+
+Another way of eliminating $c_i$ is to subtract observations from consecutive periods.
+
+**First-difference transformation**
+The equation for period $t-1$ is subtracted from the equation for period $t$:
+
+$$(y_{it} - y_{i,t-1}) = (\mathbf{x}_{it} - \mathbf{x}_{i,t-1})\boldsymbol{\beta} + (c_i - c_i) + (u_{it} - u_{i,t-1})$$
+
+$$\Delta y_{it} = \Delta \mathbf{x}_{it}\boldsymbol{\beta} + \Delta u_{it}, \quad t = 2, 3, \dots, T$$
+
+The first-difference estimator $\hat{\boldsymbol{\beta}}_{\text{FD}}$ is obtained by applying OLS to the differenced variables, after removing columns with zero or linearly dependent differences. The formula below therefore applies to the subvector of regressors with full rank in differences. The constant individual intercept is eliminated; an intercept in the differenced equation may arise, for example, from a common time trend in the equation in levels:
+
+$$\hat{\boldsymbol{\beta}}_{\text{FD}} = \left( \sum_{i=1}^N \sum_{t=2}^T \Delta \mathbf{x}_{it}' \Delta \mathbf{x}_{it} \right)^{-1} \left( \sum_{i=1}^N \sum_{t=2}^T \Delta \mathbf{x}_{it}' \Delta y_{it} \right)$$
+
+**Comparing fixed effects (FE) and first differences (FD)**
+
+* **Case $T = 2$**: In a balanced panel with the same observations and variables, FE and FD produce **identical slope coefficients** and equivalent inference when the variance estimators and their degrees-of-freedom corrections are made compatible. Differences in standard errors across software or commands may stem from different normalisations. Wooldridge ([2002](#ref-wooldridge-2002), section 10.7.1) demonstrates the theoretical equivalence.
+* **Case $T > 2$**: The two estimators generally differ. Under exogeneity and the usual conditions for comparison, their relative efficiency depends on the autocorrelation structure of the idiosyncratic errors $u_{it}$:
+  - If $u_{it}$ is serially uncorrelated (white noise), the fixed effects (FE) estimator is asymptotically more efficient than first differences (FD).
+  - If $u_{it}$ follows a random walk ($u_{it} = u_{i,t-1} + e_{it}$), the first differences $\Delta u_{it} = e_{it}$ become serially uncorrelated. In that case, the first-difference (FD) estimator is more efficient than fixed effects (Wooldridge, [2002](#ref-wooldridge-2002)).
+
+### The random effects model and estimator (random effects / FGLS)
+
+The conventional random effects (RE) model requires, besides conditions on the idiosyncratic errors, exogeneity of the individual component with respect to the path of the observable regressors. A usual, stronger assumption is $\operatorname{E}[c_i\mid\mathbf{x}_{i1},\ldots,\mathbf{x}_{iT}]=\operatorname{E}[c_i]$; it implies the following covariance condition:
+
+$$\text{Cov}(\mathbf{x}_{it}, c_i) = \mathbf{0}, \quad t = 1, 2, \dots, T$$
+
+Under these assumptions, $c_i$ does not generate omitted variable bias and becomes part of the error structure of the model. The composite error is given by $v_{it} = c_i + u_{it}$ and has structural within-group autocorrelation.
+
+**The feasible generalised least squares (FGLS) estimator and the quasi-within transformation**
+In the classical specification, the random effects estimator uses feasible generalised least squares (FGLS) and can achieve gains in asymptotic efficiency **under the appropriate exogeneity and covariance structure assumptions**. The transformation performs partial time-demeaning (*quasi-time-demeaning*) (Wooldridge, [2002](#ref-wooldridge-2002), sections 10.4 and 10.7.2):
+
+$$(y_{it}-\theta\bar y_i)=(\mathbf{x}_{it}-\theta\bar{\mathbf{x}}_i)\boldsymbol\beta+(1-\theta)c_i+(u_{it}-\theta\bar u_i).$$
+
+The constant, when included in $\mathbf{x}_{it}$, is transformed into $1-\theta$; therefore, a term $(1-\theta)\beta_0$ is **not added separately** to the equation above.
+
+The weighting parameter $\theta$, with $0 \le \theta \le 1$, is given by:
+
+$$\theta = 1 - \sqrt{\frac{\sigma_u^2}{\sigma_u^2 + T \sigma_c^2}}$$
+
+Here, $\sigma_u^2 = \text{Var}(u_{it})$ is the variance of the idiosyncratic error and $\sigma_c^2 = \text{Var}(c_i)$ is the variance of the individual effect.
+
+**Limiting behaviour of the parameter $\theta$**
+
+1. **If $\sigma_c^2 = 0$**: The individual effect has no variability ($\theta = 0$). The quasi-within transformation reduces to $y_{it} - 0 = y_{it}$, and the random effects estimator coincides exactly with **Pooled OLS**.
+2. **If $\sigma_c^2/\sigma_u^2 \to \infty$ or $T\to\infty$, holding $\sigma_c^2>0$ and the relevant components fixed**: $\theta\to1$. The RE transformation approaches full time-demeaning. Without additional conditions, this does not imply convergence of the estimators along every asymptotic sequence.
+
+**Feasible estimation of the variance components**
+Since $\sigma_u^2$ and $\sigma_c^2$ are unknown in the population, the parameter $\theta$ must be estimated from the sample ($\hat{\theta}$). Several methods for estimating the variance components are available in the econometric literature (Croissant & Millo, [2019](#ref-croissant-millo-2019)):
+
+* **Swamy and Arora ([1972](#ref-swamy-arora-1972))**: The default method (`random.method = "swar"`). It uses the residuals of the within model to estimate $\sigma_u^2$ and the residuals of the between model to estimate $\sigma_c^2$.
+* **Wallace and Hussain ([1969](#ref-wallace-hussain-1969))**: Uses the residuals of the pooled OLS regression.
+* **Amemiya ([1971](#ref-amemiya-1971))**: Uses the residuals of the within model applied to the original variables.
+* **Nerlove ([1971](#ref-nerlove-1971))**: Based on the estimates of the individual fixed effects from the within model.
+
+**Advantages of the RE estimator**
+
+1. It allows the coefficients of time-invariant explanatory variables to be estimated.
+2. It can be more efficient than FE under exogeneity of the components, a correctly specified covariance structure and the other conditions of the RE model.
+
+### Comparison of the traditional estimators
+
+@tbl-painel-estimadores summarises the four linear estimators. The comparison does not replace an analysis of the exogeneity of the idiosyncratic error and of the covariance matrix.
+
+| Estimator | Relationship allowed between $\mathbf{x}_{it}$ and $c_i$ | Transformation | Time-invariant variables | Note on consistency and efficiency |
+| :--- | :--- | :--- | :--- | :--- |
+| **Pooled OLS** | Requires orthogonality of the composite error, under the usual conditions | None | Estimable | May be consistent, but inefficient under within-group correlation |
+| **Fixed effects (FE)** | Allows arbitrary correlation with $c_i$ | Deviations from individual means | Not directly identified | Requires appropriate exogeneity of $u_{it}$ and within variation |
+| **First differences (FD)** | Allows arbitrary correlation with $c_i$ | Differences between periods | Not directly identified | Relative efficiency depends on the autocorrelation of $u_{it}$ |
+| **Random effects (RE)** | Requires exogeneity of the individual component | Quasi-demeaning | Estimable | Potential efficiency gains depend on the RE assumptions and the variance structure |
+
+: Comparison of the traditional panel estimators. {#tbl-painel-estimadores}
+
+**Time effects and two-way effects.** When there are shocks common to all units, one extension is $y_{it}=\mathbf{x}_{it}\boldsymbol\beta+c_i+\lambda_t+u_{it}$, where $\lambda_t$ represents time effects. The model with individual and time effects is called *two-way fixed effects* in the traditional specification. Including time effects controls for common additive shocks, but does not automatically solve differential trends or residual cross-sectional dependence. In `plm`, `effect = "twoways"` allows this extension when compatible with the estimator (Croissant & Millo, [2019](#ref-croissant-millo-2019), sections 2.5 and 4.1).
+
+## Specification tests and diagnostics for traditional panel models
+
+The following tests make it possible to compare pooled OLS, fixed effects (FE) and random effects (RE) specifications. None of them, on its own, checks all the identification conditions or determines which estimator should be used. The results must be interpreted in the light of the assumptions of each test.
+
+### F test for individual effects
+
+The test compares the pooled specification, with a common intercept, against the alternative with **distinct individual intercepts**, keeping the same variables with common slopes. The classical formula below assumes a balanced panel and $K_w$ regressors with identifiable within variation, present in both regressions estimated on exactly the same sample. The hypotheses are:
+
+* $H_0:\alpha_1=\alpha_2=\cdots=\alpha_N$ (a single intercept is sufficient).
+* $H_1$: at least two individual intercepts differ.
+
+The statistic uses the residual sums of squares (RSS) of the two models estimated on the same sample:
+
+$$F=\frac{(\mathrm{RSS}_{\mathrm{POLS}}-\mathrm{RSS}_{\mathrm{FE}})/(N-1)}{\mathrm{RSS}_{\mathrm{FE}}/(NT-N-K_w)}\ \sim\ F_{N-1,\,NT-N-K_w}\quad\text{under }H_0.$$
+
+The expression based on the difference between the within and pooled $R^2$ **is not generally valid**, since these $R^2$ may use different variance decompositions. The F distribution indicated depends on the classical assumptions, including sphericity conditions. In `plm`, we use `pFtest(mod.within, mod.pooling)` (Croissant & Millo, [2019](#ref-croissant-millo-2019), ch. 4). Rejection indicates that the hypothesis of equal intercepts is not compatible with the data, under the conditions of the test. It does not show, on its own, that FE identifies causal effects.
+
+### Breusch-Pagan test for unobserved effects (Lagrange multiplier)
+
+The Breusch and Pagan ([1980](#ref-breusch-pagan-1980)) test assesses, from the pooled OLS residuals, whether the variance of $c_i$ is zero. Its application depends on the assumptions of the error components model.
+
+**Hypotheses of the test**
+
+* $H_0: \sigma_c^2 = \operatorname{Var}(c_i) = 0$ (absence of this variance component; this alone does not guarantee exogeneity or the general adequacy of pooled OLS).
+* $H_1: \sigma_c^2 = \operatorname{Var}(c_i)>0$ (there is unobserved individual heterogeneity in the error components model).
+
+**The $LM$ test statistic**
+
+$$LM = \frac{NT}{2(T - 1)} \left[ \frac{\sum_{i=1}^N \left( \sum_{t=1}^T \hat{v}_{it} \right)^2}{\sum_{i=1}^N \sum_{t=1}^T \hat{v}_{it}^2} - 1 \right]^2 \sim \chi^2_1$$
+
+Here, $\hat{v}_{it}$ are the pooled OLS residuals. Rejecting $H_0$ suggests the presence of an individual component in the error structure, provided the assumptions of the test hold. This does not guarantee that RE is consistent or superior to FE. The reference distribution indicated is the classical approximation adopted for this version of the test and should not be extrapolated to arbitrary error structures. The exogeneity of $c_i$ must be assessed separately. In the `plm` package, the `plmtest()` function is used. Honda ([1985](#ref-honda-1985)) and King and Wu ([1997](#ref-king-wu-1997)) proposed one-sided alternatives for error components tests.
+
+### Hausman specification test
+
+The Hausman ([1978](#ref-hausman-1978)) test compares the **fixed effects (FE)** and **random effects (RE)** estimates under specific assumptions. Its result is a diagnostic element, not an automatic and sufficient criterion for selecting the estimator.
+
+**Logic of the test**
+
+* Under the null hypothesis of exogeneity of the individual component, and with the classical covariance assumptions satisfied, FE and RE are consistent; RE may be more efficient than FE.
+* Under the alternative of relevant correlation between $c_i$ and the regressors, conventional RE may become inconsistent, while FE remains consistent if its own identification conditions and the exogeneity of the idiosyncratic error hold.
+
+**The Hausman test statistic ($H$)**
+
+$$H = (\hat{\boldsymbol{\beta}}_{\text{FE}} - \hat{\boldsymbol{\beta}}_{\text{RE}})' \left[ \text{Var}(\hat{\boldsymbol{\beta}}_{\text{FE}}) - \text{Var}(\hat{\boldsymbol{\beta}}_{\text{RE}}) \right]^{-1} (\hat{\boldsymbol{\beta}}_{\text{FE}} - \hat{\boldsymbol{\beta}}_{\text{RE}}) \sim \chi^2_K$$
+
+where $K$ is the number of coefficients on time-varying variables being compared.
+
+**Decision**
+
+* **Rejecting $H_0$ ($p\text{-value} < 0.05$)**: There is a statistical incompatibility between the two estimators under the maintained assumptions; this is evidence against the exogeneity required by conventional RE **if** FE is consistent and the other assumptions of the test hold. The result cannot necessarily be attributed solely to $\operatorname{Cov}(\mathbf x_{it},c_i)\ne0$.
+* **Not rejecting $H_0$ ($p\text{-value} \ge 0.05$)**: There is no statistical evidence of endogeneity of the individual effect. **The validity of RE is not demonstrated** merely by the absence of rejection. The choice must also consider the substantive exogeneity assumptions and the precision of the test.
+
+**Robust Hausman test by auxiliary regression and the Mundlak approach**
+
+The classical Hausman statistic uses a specific relationship between the FE and RE covariance matrices under the null hypothesis. In the presence of heteroskedasticity or serial correlation, one alternative is Wooldridge's **auxiliary regression test**, which tests the redundancy of the additional transformed regressors and allows a robust covariance matrix. In `plm`, the implementation and output of the robust test are presented in @sec-estimacao-tradicional, after the data are loaded.
+
+
+The auxiliary regression in `phtest(method = "aux")` uses quasi-demeaned regressors from the RE model plus the fully demeaned FE regressors. Wooldridge ([2002](#ref-wooldridge-2002), section 10.7.3, equations 10.79–10.80) shows that **the corresponding test is equivalent to the test based on individual means proposed by Mundlak ([1978](#ref-mundlak-1978))**, under the appropriate assumptions and transformations. This does not mean the two regressions have identical parameterisations. One representation of the correlated random effects approach is:
+
+$$y_{it}=\mathbf{x}_{it}\boldsymbol\beta+\bar{\mathbf{x}}_i\boldsymbol\gamma+a_i+u_{it},$$
+
+with $a_i$ uncorrelated with the path of the regressors under the specification adopted. The joint test of $H_0:\boldsymbol\gamma=\mathbf0$ assesses the restriction that there is no such systematic dependence on the means, within the specified functional form and under assumptions that allow the test to be interpreted. The joint Mundlak test and the auxiliary Hausman test examine, under the conditions described, equivalent restrictions, although they are implemented through regressions parameterised differently (Wooldridge, [2002](#ref-wooldridge-2002), section 10.7.3; Croissant and Millo, [2019](#ref-croissant-millo-2019), section 5.1.3). The robust form requires a covariance matrix suited to heteroskedasticity and within-group dependence.
+
+### Robust inference and autocorrelation tests
+
+For inference, the structure of the idiosyncratic errors and the possibility of dependence between units must be taken into account.
+
+* **Autocorrelation in FE panels:** `pwartest()` implements Wooldridge's test based on the within residuals. `pwfdtest(..., h0 = "fe")` tests, from first differences, the hypothesis corresponding to no autocorrelation in the original errors. The default of `pwfdtest()` is `h0 = "fd"`, a **different** hypothesis, of no autocorrelation in the differenced errors. The `pbgtest()` function implements an adaptation of the Breusch-Godfrey test and is not a synonym for Wooldridge's test.
+* **Clustered standard errors:** `vcovHC(model, method = "arellano", cluster = "group")` accommodates heteroskedasticity and general forms of correlation within the unit, under appropriate asymptotic conditions. This clustering **does not automatically solve** contemporaneous dependence between different units (Arellano, [1987](#ref-arellano-1987); Croissant & Millo, [2019](#ref-croissant-millo-2019)).
+* **Cross-sectional dependence and time effects:** where plausible, time effects, tests of cross-sectional dependence and covariance matrices compatible with the dependence structure should be considered (Croissant & Millo, [2019](#ref-croissant-millo-2019), chs. 4 and 5; Angrist & Pischke, [2009](#ref-angrist2009mostly), ch. 8).
+
+## Dynamic panel models and the endogeneity problem
+
+In many applications, current behaviour depends on earlier decisions. This happens, for example, when there is inertia, adjustment costs, consumption habits or technological persistence. We can represent these dynamics by including the lagged dependent variable, $y_{i,t-1}$, among the regressors.
+
+### Structure of the dynamic autoregressive model
+
+The dynamic AR(1) panel model with unobserved effects is defined by:
+
+$$y_{it} = \rho y_{i,t-1} + \mathbf{x}_{it}\boldsymbol{\beta} + c_i + u_{it}, \quad i = 1, \dots, N; \quad t = 2, \dots, T$$
+
+The condition $|\rho|<1$ characterises the stability of the AR(1) component when the rest of the process satisfies appropriate conditions; it does not, on its own, ensure stationarity of $y_{it}$ in the presence of other regressors. For the presentation of the internal instruments, we assume no serial correlation in $u_{it}$ and specific conditions on the initial values and the timing of the regressors.
+
+### Inconsistency of Pooled OLS: upward bias in the simple AR(1)
+
+Estimating the dynamic model by pooled OLS, ignoring $c_i$, gives:
+
+$$y_{it}=\rho y_{i,t-1}+\mathbf{x}_{it}\boldsymbol\beta+v_{it},\qquad v_{it}=c_i+u_{it}.$$
+
+The lagged dependent variable normally incorporates part of the heterogeneity $c_i$. In the simple, stationary AR(1) model with classical error components, $\operatorname{Cov}(y_{i,t-1},c_i)>0$, which leads to the well-known upward bias of the autoregressive coefficient in pooled OLS. **The sign is not universal in models with additional regressors, other sources of endogeneity or different covariance structures.** In applications, the pooled estimate can be used as a diagnostic reference, not as a mandatory mathematical bound (Croissant & Millo, [2019](#ref-croissant-millo-2019), ch. 7; Blundell & Bond, [1998](#ref-blundell-bond-1998)).
+
+### Inconsistency of the within / fixed effects estimator: Nickell bias
+
+The within transformation eliminates $c_i$ but does not solve the endogeneity of $y_{i,t-1}$. Since the dynamic equation starts at $t=2$, the means must be computed over the periods actually used, from $2$ to $T$:
+
+$$\bar y_i^{(+)}=\frac{1}{T-1}\sum_{t=2}^{T}y_{it},\qquad
+\bar y_i^{(-)}=\frac{1}{T-1}\sum_{t=2}^{T}y_{i,t-1},\qquad
+\bar u_i^{(+)}=\frac{1}{T-1}\sum_{t=2}^{T}u_{it}.$$
+
+Thus,
+
+$$y_{it}-\bar y_i^{(+)}=\rho\left(y_{i,t-1}-\bar y_i^{(-)}\right)
++(\mathbf{x}_{it}-\bar{\mathbf{x}}_i^{(+)})\boldsymbol\beta
++(u_{it}-\bar u_i^{(+)}).$$
+
+The transformed regressor remains correlated with the transformed error. This is because the lagged dependent variable contains past shocks and the time averages also incorporate these shocks. For fixed $T$ and $N\to\infty$, this correlation does not disappear. In the simple AR(1), **Nickell bias** (Nickell, [1981](#ref-nickell-1981)) is negative under the usual assumptions and of order $1/T$; in general models, its magnitude and direction depend on the specification and the assumptions (Croissant & Millo, [2019](#ref-croissant-millo-2019), section 7.1; Angrist & Pischke, [2009](#ref-angrist2009mostly), section 5.3).
+
+**Diagnostic reference: comparing autoregressive estimates**
+
+In the simple AR(1), under classical conditions, the FE estimator usually has a downward bias, while pooled OLS tends to have an upward bias. These signs are not a rule for every sample or specification. Comparing the FE, pooled OLS and GMM estimates helps to identify results that deserve investigation, but does not replace diagnostic tests of the instruments.
+
+### The Anderson-Hsiao instrumental variables (IV) estimator
+
+To deal with the individual component $c_i$ and the endogeneity of the lagged dependent variable, Anderson and Hsiao ([1981](#ref-anderson-hsiao-1981), [1982](#ref-anderson-hsiao-1982)) proposed applying instrumental variables (IV) to the equation in first differences:
+
+$$\Delta y_{it} = \rho \Delta y_{i,t-1} + \Delta \mathbf{x}_{it}\boldsymbol{\beta} + \Delta u_{it}, \quad t = 3, \dots, T$$
+
+In the differenced equation, the regressor $\Delta y_{i,t-1} = y_{i,t-1} - y_{i,t-2}$ is endogenous because $y_{i,t-1}$ is correlated with $u_{i,t-1}$, which is present in the differenced error $\Delta u_{it} = u_{it} - u_{i,t-1}$.
+
+Anderson and Hsiao ([1981](#ref-anderson-hsiao-1981), [1982](#ref-anderson-hsiao-1982)) suggested instrumenting $\Delta y_{i,t-1}$ with:
+
+1. The level variable lagged two periods: $y_{i,t-2}$ (the **AH-level** estimator).
+2. The lagged difference $\Delta y_{i,t-2}=y_{i,t-2}-y_{i,t-3}$ (the **AH-diff** estimator), available only for $t\ge4$ when the history starts at $t=1$.
+
+The validity of $y_{i,t-2}$ as an instrument **does not follow merely from its being lagged**. It requires the absence of relevant serial correlation in the shocks, orthogonality of the initial states to subsequent shocks (or an equivalent sequential exogeneity condition) and other restrictions compatible with the data-generating process (Wooldridge, [2002](#ref-wooldridge-2002), section 11.1; Arellano and Bond, [1991](#ref-arellano-bond-1991), section 2). Under these conditions:
+
+$$\text{E}[y_{i,t-2} \Delta u_{it}] = \text{E}[y_{i,t-2} (u_{it} - u_{i,t-1})] = 0$$
+
+Under the assumptions of instrument validity and relevance and regularity conditions, the Anderson-Hsiao estimator is consistent for $N\to\infty$ with fixed $T$. It generally does not exploit all the available linear moment restrictions and may be less efficient than a suitable GMM specification (Arellano & Bond, [1991](#ref-arellano-bond-1991)).
+
+
+
+## Generalised method of moments (GMM) for dynamic panels
+
+In dynamic panels, the generalised method of moments (GMM) combines orthogonality restrictions justified by the assumptions of the model. Efficiency, always relative to the restrictions actually used and the weighting assumptions, is not guaranteed for every instrument matrix.
+
+### The Arellano and Bond (1991) difference GMM estimator
+
+Arellano and Bond ([1991](#ref-arellano-bond-1991)), building on earlier work including Holtz-Eakin, Newey and Rosen ([1988](#ref-holtz-eakin-newey-rosen-1988)), use moment restrictions that allow the set of available instruments to grow as the observed periods advance.
+
+Consider the equation in first differences for the AR(1) model. The instrumental restrictions below require, besides the absence of relevant serial correlation in $u_{it}$, conditions on the relationship between the initial levels and subsequent shocks. More generally, they can be grounded in sequential exogeneity restrictions for the dynamic model (Wooldridge, [2002](#ref-wooldridge-2002), section 11.1):
+
+$$\Delta y_{it} = \rho \Delta y_{i,t-1} + \Delta \mathbf{x}_{it}\boldsymbol{\beta} + \Delta u_{it}, \quad t = 3, 4, \dots, T$$
+
+For each period $t$, the following orthogonality moment conditions are identified:
+
+* For $t = 3$: $\Delta u_{i3} = u_{i3} - u_{i2}$. The only lagged level available and valid as an instrument is $y_{i1}$. Moment condition: $\text{E}[y_{i1} \Delta u_{i3}] = 0$.
+* For $t = 4$: $\Delta u_{i4} = u_{i4} - u_{i3}$. The valid lagged levels are $y_{i1}$ and $y_{i2}$. Moment conditions: $\text{E}[y_{i1} \Delta u_{i4}] = 0$ and $\text{E}[y_{i2} \Delta u_{i4}] = 0$.
+* For a generic period $t$: all past levels $y_{i1}, y_{i2}, \dots, y_{i,t-2}$ are valid instruments for $\Delta u_{it}$:
+
+$$\text{E}[y_{i,t-s} \Delta u_{it}] = 0 \quad \text{for } s \ge 2; \quad t = 3, 4, \dots, T$$
+
+### Structure of the instrument matrix $Z_i$ and one- and two-step GMM estimators
+
+For a balanced panel and an AR(1) **without additional regressors**, the matrix of level instruments for unit $i$ has $T-2$ rows. Each row contains the lagged levels eligible for its differenced equation, with distinct blocks of columns for each period:
+
+For $T=5$, the matrix is explicitly
+
+$$Z_i^{(y)}=\begin{bmatrix}
+y_{i1}&0&0&0&0&0\\
+0&y_{i1}&y_{i2}&0&0&0\\
+0&0&0&y_{i1}&y_{i2}&y_{i3}
+\end{bmatrix}.$$
+
+In general, its structure is block diagonal with row vectors $[y_{i1}]$, $[y_{i1},y_{i2}]$, up to $[y_{i1},\ldots,y_{i,T-2}]$. The number of instrument columns for $y$ is
+
+$$M_y=\sum_{t=3}^{T}(t-2)=\frac{(T-2)(T-1)}{2}.$$
+
+With additional explanatory variables, the full matrix is $Z_i=[Z_i^{(y)},Z_i^{(x)}]$, **which does not necessarily have $M_y$ columns**. The construction of $Z_i^{(x)}$ depends on the justified classification of each regressor as strictly exogenous, predetermined or endogenous (Arellano & Bond, [1991](#ref-arellano-bond-1991), section 2). The moment conditions require
+
+$$\operatorname{E}[Z_i'\Delta\mathbf{u}_i]=\mathbf 0,\qquad
+\Delta\mathbf{u}_i=(\Delta u_{i3},\ldots,\Delta u_{iT})'.$$
+
+Defining $\boldsymbol\delta=(\rho,\boldsymbol\beta')'$ and $\Delta\mathbf W=[\Delta\mathbf y_{-1},\Delta\mathbf X]$, the linear GMM estimator can be written as
+
+$$\hat{\boldsymbol{\delta}}_{\mathrm{GMM}}=
+\left(\Delta\mathbf W'ZA_NZ'\Delta\mathbf W\right)^{-1}
+\Delta\mathbf W'ZA_NZ'\Delta\mathbf y,$$
+
+when the matrices have adequate rank, with $Z$ formed by stacking the individual matrices and $A_N$ a suitable weighting matrix. Two variants are:
+
+* **One-step:** under homoskedasticity and no serial correlation of the errors in levels, one can use $A_N=[N^{-1}\sum_i Z_i'HZ_i]^{-1}$, where $H$ is tridiagonal, with $2$ on the diagonal and $-1$ on the adjacent diagonals.
+* **Two-step:** the weighting matrix is estimated from the initial residuals:
+
+$$\hat A_N=\left[\frac1N\sum_{i=1}^N
+Z_i'\Delta\hat{\mathbf u}^{(1)}_i
+\Delta\hat{\mathbf u}^{(1)'}_iZ_i\right]^{-1}.$$
+
+Two-step estimation can improve asymptotic efficiency under heteroskedasticity, **but the usual use of the instruments is not robust to arbitrary autocorrelation of $u_{it}$**: the set of level instruments relies on serial correlation restrictions. Conventional two-step standard errors may be too small in finite samples. The Windmeijer ([2005](#ref-windmeijer-2005)) correction, available for two-step `pgmm` models through `summary(model, robust = TRUE)`, is recommended for inference, although it does not correct invalid instruments (Arellano & Bond, [1991](#ref-arellano-bond-1991); Croissant & Millo, [2019](#ref-croissant-millo-2019), sections 7.2 and 7.4).
+
+### The weak instruments problem in difference GMM
+
+Blundell and Bond ([1998](#ref-blundell-bond-1998)) and Alonso-Borrego and Arellano ([1999](#ref-alonso-borrego-arellano-1999)) discuss an important limitation of difference GMM: when the autoregressive parameter $\rho$ approaches 1 ($\rho \to 1$, indicating a highly persistent series, close to a random walk) or when the ratio between the variance of the individual effect and that of the idiosyncratic error ($\sigma_c^2 / \sigma_u^2$) grows, the lagged levels $y_{i,t-2}$ become **weak instruments** for the first differences $\Delta y_{i,t-1}$.
+
+Intuitively, if $y_{it}$ follows a process close to a random walk, the level in the previous period provides little or no information about the future change $\Delta y_{it} = y_{it} - y_{i,t-1}$. In these scenarios, the first-stage correlation approaches zero, causing the difference GMM estimator to show **finite-sample bias** (often towards the within estimator, in the scenarios analysed) and low precision (Blundell & Bond, [1998](#ref-blundell-bond-1998)).
+
+### The Arellano and Bover (1995) and Blundell and Bond (1998) system GMM estimator
+
+Arellano and Bover ([1995](#ref-arellano-bover-1995)) formulated additional restrictions to combine equations in levels and in differences; Blundell and Bond ([1998](#ref-blundell-bond-1998)) examined their identification, the importance of initial conditions and their finite-sample performance. This extension is known as **system GMM**.
+
+**Additional restrictions on the initial conditions**
+
+In the simple AR(1), a relevant sufficient condition for using lagged differences as instruments in the level equations is orthogonality between the differences and the individual component:
+
+$$\operatorname{E}[\Delta y_{i,t-1}c_i]=0.$$
+
+With the additional assumption that $\Delta y_{i,t-1}$ is orthogonal to the current shock $u_{it}$, we obtain
+
+$$\operatorname{E}[\Delta y_{i,t-1}(c_i+u_{it})]=0.$$
+
+This restriction is commonly related to **mean stationarity or stability of the initial conditions**. It does not necessarily require strict stationarity of the whole distribution, but neither does it follow automatically from $|\rho|<1$. For additional regressors, moment restrictions compatible with their exogeneity classification are needed (Blundell & Bond, [1998](#ref-blundell-bond-1998), sections 2 to 4).
+
+**Stacking the system of differences and levels**
+
+The estimator combines:
+
+1. Equations **in first differences**, using sufficiently lagged level instruments.
+2. Equations **in levels**, using lagged differences that satisfy the additional orthogonality restrictions.
+
+The number of equations actually used depends on the initial period, the lags, the variables and the pattern of available observations. The statement that the system always contains exactly $2(T-2)$ equations is therefore too restrictive.
+
+The Monte Carlo experiments of Blundell and Bond ([1998](#ref-blundell-bond-1998)) show substantial gains in precision and reductions in bias **in the scenarios studied**, particularly when the variable is persistent and the level instruments are weak for the differenced equation. These gains do not guarantee that system GMM is preferable in every application.
+
+### Instrument proliferation and mitigation strategies
+
+In difference GMM without restrictions on the lags, the number of instrument columns for an AR(1) grows quadratically with $T$ (Roodman, [2009](#ref-roodman-2009); Croissant & Millo, [2019](#ref-croissant-millo-2019)). Including more instrumented regressors and the system with level equations can increase this dimension further.
+
+**Possible problems:**
+
+* Overfitting of the endogenous regressors and finite-sample bias, whose direction depends on the specification.
+* Loss of power and uninformative behaviour of the overidentification tests. A high p-value may be a consequence of instrument proliferation, not strong evidence of their validity.
+* Numerical instability in estimating the weighting matrices.
+
+**Practical measures in `pgmm()`:** restrict the depth of the instrument lags, such as `lag(log(emp), 2:3)` instead of `lag(log(emp), 2:99)`; use `collapse = TRUE` to reduce the number of columns; and report, whenever available, the number of instruments, the number of units and the sensitivity of the estimates to choices of lags and instruments (Croissant & Millo, [2019](#ref-croissant-millo-2019), sections 7.2.4 and 7.3).
+
+### Diagnostic tests for dynamic GMM
+
+The tests should be interpreted together with the substantive plausibility of the moment conditions and with the composition of the instrument matrix.
+
+**1. Arellano-Bond autocorrelation tests ($m_1$ and $m_2$)**
+
+The tests use residuals from the equations in first differences:
+
+* **$m_1$:** tests the null hypothesis of no first-order autocorrelation in $\Delta u_{it}$. When the shocks $u_{it}$ are not autocorrelated and have constant variance over time, differencing produces first-order correlation equal to $-1/2$. Rejection of $m_1$ is therefore common and compatible with the model, **but it is not a logically required condition** for its validity.
+* **$m_2$:** tests the null hypothesis of no second-order autocorrelation in $\Delta u_{it}$. Its rejection is a relevant warning against the usual use of $y_{i,t-2}$ and nearby instruments, since it may indicate violations of the serial correlation restrictions. Non-rejection **does not prove** the validity of the model or of all the instruments.
+
+In R, `mtest(model, order = 1)` and `mtest(model, order = 2)` implement these tests (Arellano & Bond, [1991](#ref-arellano-bond-1991), section 3; Croissant & Millo, [2019](#ref-croissant-millo-2019), section 7.4.3).
+
+**2. Sargan and Hansen overidentification tests**
+
+These tests examine the joint compatibility of the moment conditions **under their respective asymptotic assumptions and forms of weighting**. The classical Sargan ([1958](#ref-sargan-1958)) test is not robust to arbitrary heteroskedasticity. Hansen's ([1982](#ref-hansen-1982)) $J$ statistic can use a robust estimate of the covariance of the moments, under the corresponding assumptions. The `sargan()` function in the `plm` package computes overidentification tests, but its name **does not justify automatically calling any output a robust Hansen test** without checking the form of weighting used.
+
+Rejection calls the moment conditions or the specification into question. Non-rejection indicates only the absence of sufficient evidence against the restrictions tested and may reflect low statistical power. In system GMM, it is also advisable to assess the additional restrictions of the level equations separately, when the available implementation allows this analysis (Croissant & Millo, [2019](#ref-croissant-millo-2019), section 7.4.2).
+
+## Application in R with the `plm` package
+
+This section presents a self-contained computational workflow for estimating and testing traditional and dynamic panel models in R using the specialised `plm` package (Croissant & Millo, [2008](#ref-croissant-millo-2008), [2019](#ref-croissant-millo-2019)). The blocks below show the code and print the results explicitly; the results of each estimation appear immediately after the corresponding code. The estimated values are obtained by running the code, not replaced by presumed numbers.
+
+**Running the examples.** The outputs shown here are produced when the book is rendered with Quarto with R execution enabled and the required packages installed. Converting the source directly with Pandoc, without running R first, shows the code but **does not produce the results**. Rendering with Quarto stops if an estimation fails, which avoids publishing incomplete results without warning.
+
+### Setting up the environment and structuring the panel
+
+The first step is to load the `plm` package and turn the conventional dataset into an object of class `pdata.frame`, formally declaring the individual and time indices.
+
+```{r}
+#| label: carregamento-painel-grunfeld
+#| echo: true
+#| eval: true
+#| output: true
+library(plm)
+library(lmtest)
+library(sandwich)
+
+# Maximum width of text output
+options(width = 70)
+
+# Grunfeld's classic investment data:
+# 10 firms followed for 20 years
+data("Grunfeld", package = "plm")
+
+# Organising as a panel: firm and year
+pGrunfeld <- pdata.frame(
+  Grunfeld, index = c("firm", "year")
+)
+
+# Checking the panel dimensions
+print(pdim(pGrunfeld))
+```
+
+### Traditional models: estimation and F and BP tests {#sec-estimacao-tradicional}
+
+Below are the commands to estimate the four traditional panel models for Grunfeld's investment equation ($inv_{it}=\beta_0+\beta_1 value_{it}+\beta_2 capital_{it}+c_i+u_{it}$) and to apply specification tests. The choice between estimators also requires economic judgement and error diagnostics.
+
+```{r}
+#| label: modelos-tradicionais-ajuste
+#| echo: true
+#| eval: true
+#| output: true
+# Traditional panel models for the Grunfeld data
+mod.pooling <- plm(
+  inv ~ value + capital, data = pGrunfeld,
+  model = "pooling"
+)
+mod.within <- plm(
+  inv ~ value + capital, data = pGrunfeld,
+  model = "within"
+)
+mod.fd <- plm(
+  inv ~ value + capital, data = pGrunfeld,
+  model = "fd"
+)
+mod.random <- plm(
+  inv ~ value + capital, data = pGrunfeld,
+  model = "random", random.method = "swar"
+)
+cat("Traditional models estimated: OLS, FE, FD and RE.\n")
+```
+
+**Results of the four traditional estimators**
+
+```{r}
+#| label: modelos-tradicionais-resultados
+#| echo: true
+#| eval: true
+#| output: true
+traditional_models <- list(
+  "Pooled OLS" = mod.pooling,
+  "Fixed effects (FE)" = mod.within,
+  "First differences (FD)" = mod.fd,
+  "Random effects (RE)" = mod.random
+)
+for (name in names(traditional_models)) {
+  cat("\n", strrep("=", 42), "\n", name,
+      "\n", strrep("=", 42), "\n", sep = "")
+  object <- traditional_models[[name]]
+  cat("Observations used: ", nobs(object),
+      "\n", sep = "")
+  print(summary(object))
+}
+```
+
+**Specification tests and inference for the traditional models**
+
+```{r}
+#| label: modelos-tradicionais-testes
+#| echo: true
+#| eval: true
+#| output: true
+result.f <- pFtest(mod.within, mod.pooling)
+result.bp <- plmtest(
+  mod.pooling, type = "bp", effect = "individual"
+)
+result.hausman <- phtest(mod.within, mod.random)
+result.hausman.robust <- phtest(
+  inv ~ value + capital,
+  data = pGrunfeld,
+  method = "aux",
+  vcov = function(x) {
+    vcovHC(x, method = "arellano", cluster = "group")
+  }
+)
+result.fe.robust <- coeftest(
+  mod.within,
+  vcov = vcovHC(
+    mod.within, method = "arellano", cluster = "group"
+  )
+)
+
+cat("\nF test for individual effects:\n")
+print(result.f)
+cat("\nBreusch-Pagan LM test:\n")
+print(result.bp)
+cat("\nConventional Hausman test:\n")
+print(result.hausman)
+cat("\nRobust Hausman test by auxiliary regression:\n")
+print(result.hausman.robust)
+cat("\nFE coefficients with robust standard errors:\n")
+print(result.fe.robust)
+```
+
+**Autocorrelation diagnostics for the traditional models**
+
+```{r}
+#| label: modelos-tradicionais-autocorrelacao
+#| echo: true
+#| eval: true
+#| output: true
+cat("\nWooldridge test (FE):\n")
+print(pwartest(inv ~ value + capital, data = pGrunfeld))
+
+cat("\nTest in first differences (H0: FE):\n")
+print(pwfdtest(
+  inv ~ value + capital, data = pGrunfeld, h0 = "fe"
+))
+
+cat("\nBreusch-Godfrey test for panel data:\n")
+print(pbgtest(mod.within))
+```
+
+
+When these blocks are run in R, the output of each model includes coefficients, measures of uncertainty and the fit statistics available in `plm`. The test results appear in their own blocks and are explicitly labelled. The *p*-values should be interpreted in the light of the assumptions of each test, not as an automatic decision between estimators.
+
+### Estimation and diagnostics of dynamic models (GMM) {#sec-estimacao-dinamica}
+
+The `EmplUK` dataset, used in the Arellano and Bond ([1991](#ref-arellano-bond-1991)) literature, is an unbalanced panel of 140 firms, with 7 to 9 observed periods and 1,031 records in the version documented by Croissant and Millo ([2008](#ref-croissant-millo-2008)). These numbers describe the original dataset, **not the number of observations actually used in the regressions with lags**, which should be reported from the respective outputs. The example below is **a teaching exercise in specification**, not a reproduction of the full equations of the original papers.
+
+To show how instruments are chosen, we treat, **only in this exercise and under assumptions that would need to be justified empirically**, the log variables for employment, wages and capital as potentially endogenous, using levels lagged two to three periods as GMM instruments. In the system model, the additional restrictions for instruments in the level equations are also required. We restrict the lags and collapse the instruments to reduce the risk of proliferation. The code does not show that these assumptions are valid.
+
+```{r}
+#| label: painel-dinamico-dados
+#| echo: true
+#| eval: true
+#| output: true
+# UK employment panel (EmplUK)
+data("EmplUK", package = "plm")
+pEmplUK <- pdata.frame(
+  EmplUK, index = c("firm", "year")
+)
+print(pdim(pEmplUK))
+```
+
+**Descriptive regressions: pooled OLS and fixed effects**
+
+```{r}
+#| label: painel-dinamico-mqo-fe
+#| echo: true
+#| eval: true
+#| output: true
+# The GMM below includes time effects (twoways).
+# Comparisons require care with the specifications.
+form.dyn <- log(emp) ~ lag(log(emp), 1) +
+  log(wage) + log(capital)
+
+pols.dyn <- plm(
+  form.dyn, data = pEmplUK, model = "pooling"
+)
+fe.dyn <- plm(
+  form.dyn, data = pEmplUK, model = "within"
+)
+
+cat("\nDynamic pooled OLS: ", nobs(pols.dyn),
+    " observations.\n", sep = "")
+print(summary(pols.dyn))
+
+cat("\nDynamic fixed effects: ", nobs(fe.dyn),
+    " observations.\n", sep = "")
+print(summary(fe.dyn))
+```
+
+**Difference and system GMM estimation**
+
+```{r}
+#| label: painel-dinamico-gmm-ajuste
+#| echo: true
+#| eval: true
+#| output: true
+# Instrumental treatment adopted only in this exercise.
+# Moments and initial conditions must be justified.
+form.gmm <- log(emp) ~ lag(log(emp), 1) +
+  log(wage) + log(capital) |
+  lag(log(emp), 2:3) + lag(log(wage), 2:3) +
+  lag(log(capital), 2:3)
+
+gmm.diff <- pgmm(
+  form.gmm, data = pEmplUK,
+  effect = "twoways", model = "twosteps",
+  transformation = "d", collapse = TRUE
+)
+
+gmm.sys <- pgmm(
+  form.gmm, data = pEmplUK,
+  effect = "twoways", model = "twosteps",
+  transformation = "ld", collapse = TRUE
+)
+cat("Difference and system GMM models estimated.\n")
+```
+
+**Full results of the GMM estimators**
+
+```{r}
+#| label: painel-dinamico-gmm-resultados
+#| echo: true
+#| eval: true
+#| output: true
+# In two-step estimation, robust = TRUE applies the
+# Windmeijer correction to the coefficient covariance matrix.
+cat("\nDifference GMM: estimates and diagnostics\n")
+print(summary(gmm.diff, robust = TRUE))
+
+cat("\nSystem GMM: estimates and diagnostics\n")
+print(summary(gmm.sys, robust = TRUE))
+```
+
+**Instruments and diagnostic tests for the GMM models**
+
+```{r}
+#| label: painel-dinamico-gmm-diagnosticos
+#| echo: true
+#| eval: true
+#| output: true
+# Dimensions of the instrument matrices per unit.
+# Columns of W are not the number of observations.
+gmm_models <- list(
+  "Difference GMM" = gmm.diff,
+  "System GMM" = gmm.sys
+)
+for (name in names(gmm_models)) {
+  model <- gmm_models[[name]]
+  cat("\n", strrep("=", 42), "\n", name,
+      "\n", strrep("=", 42), "\n", sep = "")
+  cat("Units present in W: ", length(model$W),
+      "\n", sep = "")
+  cat("Dimensions of the W_i matrices:\n")
+  dimensions <- vapply(
+    model$W,
+    function(z) paste(dim(z), collapse = " x "),
+    character(1)
+  )
+  print(table(dimensions))
+
+  cat("\nOveridentification test (sargan):\n")
+  print(sargan(model))
+  cat("\nArellano-Bond AR(1) test:\n")
+  print(mtest(model, order = 1))
+  cat("\nArellano-Bond AR(2) test:\n")
+  print(mtest(model, order = 2))
+}
+```
+
+
+Once the blocks have been run, the results include the estimates and diagnostics of difference and system GMM. The table of dimensions of the $W_i$ matrices allows the structure of the instruments per unit to be inspected, but **does not replace a carefully defined count of the independent instruments of the system**. It is also advisable to check for any singularity warnings and the sensitivity of the estimates to the choice of instruments.
+
+**To analyse the results**, check how many instruments and observations were used in each estimation, repeat the exercise with other lags and justify the classification of wages and capital. Examine the autocorrelation and overidentification tests in the light of the model's assumptions. Do not give the coefficients a causal interpretation without a defensible identification strategy. The commands should be run in an appropriate R environment, and their results checked before any empirical interpretation.
+
+### Operational summary in R
+
+@tbl-painel-comandos condenses the main R commands for estimating and diagnosing panel data models.
+
+| Model / test | R function (`plm`) | Key arguments / syntax |
+| :--- | :--- | :--- |
+| **Declare panel** | `pdata.frame()` | `data, index = c("id", "time")` |
+| **Pooled OLS** | `plm()` | `model = "pooling"` |
+| **Fixed effects (FE)** | `plm()` | `model = "within", effect = "individual"` |
+| **Random effects (RE)** | `plm()` | `model = "random", random.method = "swar"` |
+| **First differences (FD)** | `plm()` | `model = "fd"` |
+| **Poolability test** | `pFtest()` | `pFtest(mod.within, mod.pooling)` |
+| **Breusch-Pagan test** | `plmtest()` | `plmtest(mod.pooling, type = "bp")` |
+| **Hausman test** | `phtest()` | `phtest(mod.within, mod.random)` |
+| **Robust Hausman** | `phtest()` | `phtest(formula, method = "aux", vcov = robust_function)` |
+| **Robust (clustered) inference** | `coeftest()` | `coeftest(mod, vcov = vcovHC(mod, method = "arellano", cluster = "group"))` |
+| **Difference GMM** | `pgmm()` | `model = "twosteps", transformation = "d"` |
+| **System GMM** | `pgmm()` | `model = "twosteps", transformation = "ld"` |
+| **Serial autocorrelation** | `pwartest()` / `pwfdtest()` | `pwartest(formula, data = panel)` |
+| **Autocorrelation in GMM** | `mtest()` | `mtest(mod.gmm, order = 2)` |
+| **Overidentification** | `sargan()` | `sargan(mod.gmm)` (check version and weighting) |
+| **Collapsed instruments** | `pgmm()` | `collapse = TRUE` |
+
+: Main R commands for estimating and diagnosing panel data models. {#tbl-painel-comandos}
+
+
+
+## Concluding remarks
+
+Panel data estimators make it possible to exploit cross-sectional and time variation and to control for time-invariant unobserved components. However, the FE and FD estimators of the traditional models depend on exogeneity and identification conditions that do not follow automatically from the longitudinal structure of the data. The RE estimator requires additional restrictions on the relationship between the individual components and the regressors.
+
+In dynamic models, the presence of lags of the dependent variable requires specific treatments of endogeneity, such as instrumental and GMM estimators. The potential advantages of difference and system GMM depend crucially on the moment restrictions, the strength and number of the instruments, the timing of the regressors and the adequacy of inference. Diagnostic tests are necessary, but failing to reject **does not confirm** causal identification or guarantee consistency. The choice of model should be guided by the economic question, the available sources of variation and substantively defensible assumptions.

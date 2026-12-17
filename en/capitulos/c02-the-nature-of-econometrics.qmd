@@ -1,0 +1,98 @@
+# The Nature of Econometrics
+
+We start with a definition of econometrics. One of the most classical definitions, which appears in different forms in the literature, states that econometrics is the use of statistical methods to give empirical content to economic theories. This definition highlights the main mission of econometrics and of the applied economist: to turn theories about human behaviour and behavioural relationships into empirically testable hypotheses, using statistics and data.
+
+Econometrics, therefore, is not just "running regressions". Early in their economics studies, students very often say things like "I am estimating a regression model", "I fitted a regression model", "I am running a regression" or "what data do I need to estimate my regression?".
+
+Regression is a technique, that is, one of the tools of econometrics. More precisely, what we estimate are the parameters of models built from a theory, a research question and an empirical strategy. These models, estimated with specific data and methods, make it possible to investigate relationships between variables, including causal relationships when the identifying assumptions are defensible.
+
+Econometrics can also be used for descriptive and predictive purposes. However, one of its central concerns, especially in modern applied econometrics, is to assess cause-and-effect relationships. It is a scientific discipline devoted to the empirical modelling of real-world phenomena, developed at the intersection of economics, mathematics, statistics, data and computing. Its tools are used in many fields of knowledge whenever there is an interest in understanding empirical relationships, testing hypotheses, making forecasts, evaluating policies or guiding decisions under uncertainty.
+
+Many professions use tools developed by econometrics and evidence produced by empirical economists to shed light on behavioural relationships in their own fields. For this reason, econometrics is much more than simply applying statistics to economic data. It is also much more than "running regressions". Econometrics is a scientific field in its own right, with theoretical foundations, statistical methods, identification strategies and criteria for empirical validation.
+
+The discussion then moves on to the core components of econometrics, with the aim of understanding the role of economists and the importance of this training for rigorous empirical analysis.
+
+
+## Core components of econometrics
+
+What are the components on which econometrics is built? Which fields come together so that econometric studies are well formulated and produce robust evidence?
+
+The first component is economic theory. Theory provides the substantive hypotheses about the relationships between variables. In many cases, these hypotheses are causal and need to be confronted with data. Theory therefore guides the formulation of the research question, the choice of relevant variables and the interpretation of results.
+
+The second component is mathematics. A mathematical structure makes it possible to express behavioural relationships through functions, equations and formal systems. In this way, mathematics formalises the relationships between variables, makes the model's assumptions explicit and helps us understand its logical structure.
+
+However, econometrics cannot be reduced to mathematics. Econometrics is not just mathematical economics. The nature of mathematical economics, for example, is discussed by @chiang2005matematica in *Fundamental Methods of Mathematical Economics*, especially in the introductory chapter. The difference is essential: while a mathematical model may represent deterministic relationships, economic and social phenomena are generally influenced by many factors. Some are known; others are unknown. Some are observable; others are unobservable, in the sense that they cannot be directly measured or quantified for inclusion in the model.
+
+This is where statistics comes in. Statistics makes it possible to incorporate the uncertainty inherent in empirical models. This uncertainty stems from the variability of the data, imperfect measurement, omitted factors, random shocks and incomplete knowledge of all the determinants of the phenomenon under study. Statistical inference is the tool that allows us to assess whether the results obtained are compatible with the hypotheses formulated and how much uncertainty is attached to the estimates.
+
+Besides theory, mathematics and statistics, econometrics requires data. Data are the observations used to estimate, test and empirically assess the relationships under investigation. Without data, there is no real step from the theoretical model to empirical evidence.
+
+The word "observations" deserves emphasis. In most applications in economics, we work with observational data. It is rarely possible to run fully controlled experiments, as happens in some laboratory sciences. In general, economists observe data produced by social, economic and institutional processes that have already taken place or are under way. These data result from a data-generating process, often a complex one, in which several forces act simultaneously.
+
+This point is fundamental for distinguishing econometrics from other applied sciences that are able to run controlled experiments more often. In economics and in other social sciences, identifying causal relationships requires empirical strategies that can approximate, under defensible conditions, the comparison that an ideal experiment would provide.
+
+
+## From the theoretical model to empirical evidence
+
+The next step is to understand what an econometric model is. A classic example among economists is the so-called "law of demand". Economic theory states that, *ceteris paribus*, when the price of a good rises, the quantity demanded tends to fall. Econometrics asks: by how much does the quantity demanded fall? How large is this relationship? Is the effect statistically significant? Is the evidence reliable enough to guide decisions on pricing, regulation or public policy?
+
+Note the step from economic theory to applied economics. Theory states: when the price rises, the quantity demanded falls, holding the other relevant conditions constant. Applied economics asks: how large is this fall? Can it be estimated with data? Is the estimate statistically precise? Is a causal interpretation defensible?
+
+At this point, the empirical nature of econometrics becomes clearer. Econometrics seeks to test economic hypotheses, and hypotheses from other fields of knowledge, provided they are theoretically well structured. To do so, it uses data, models with a mathematical structure, statistical methods and identification strategies. The aim is to assess whether the relationships presumed by theory find empirical support in the real world.
+
+In short, econometrics arises from the intersection of economic theory, mathematics and statistics. Data are its raw material, that is, the main input of econometric models. It is from data that we can learn about behavioural relationships and, under suitable conditions, about cause-and-effect relationships in human affairs.
+
+An important clarification is in order: econometrics is not a synonym for data science, and data science should not be confused with econometrics. There are relevant overlaps between the two fields, especially in the use of data, computational methods and statistical techniques. However, econometrics is characterised by the combination of substantive theory, mathematical structure, statistical inference and an explicit concern with identification, especially when the goal is to support causal interpretations.
+
+Before studying sophisticated methods and the state of the art of modern applied econometrics, we need to understand what econometrics seeks, what its essence is and why it is used. Economic theory, or another substantive theory, formulates hypotheses about relationships between variables. Mathematics formalises these relationships through functions and equations. Data allow us to observe empirical manifestations of these relationships. Statistics provides the tools to estimate, test and assess the uncertainty attached to the results. Empirical identification, in turn, allows us to discuss whether the estimated relationships can be interpreted as causal.
+
+In this sense, sound training in inferential statistics is indispensable for an econometrician, because it gives scientific rigour to the assessment of empirical models. Without a consistent theoretical framework, preferably structured mathematically whenever possible, econometric work risks becoming naive or merely speculative. In some cases, exploratory exercises on associations between variables can help to formulate hypotheses, especially when there is not yet a well-developed theory about the relationship under study. However, whenever there is an underlying theory, economic or otherwise, the econometric model should be built on it, because empirically testable hypotheses are derived from theory.
+
+Once again, without a consistent theoretical framework, econometrics risks being reduced to a study of associations between variables. Without statistics, there is no rigorous assessment of uncertainty. Without data, there is no empirical evidence. And without an adequate identification strategy, there is not enough basis to support causal interpretations. Econometrics should therefore be understood as a scientific discipline, and not merely as a collection of statistical techniques.
+
+## Types of models: economic, mathematical and statistical
+
+It is important to distinguish the main types of models used in econometric analysis, because econometrics is often confused with applied statistics or with mathematical economics. Although it draws on both, econometrics cannot be reduced to either of them.
+
+
+### Theoretical model
+
+A theoretical economic model is built on assumptions about human behaviour and expresses presumed relationships between variables. All theoretical models depend on assumptions. A classic example is consumer theory.
+
+The law of demand is derived from consumer theory. This law states that, *ceteris paribus*, if the price of a good rises, its quantity demanded tends to fall, even though microeconomics itself recognises specific situations in which this regularity may not hold in a simple way. Theory supports this relationship on the basis of fundamental assumptions, such as the principle of consumer rationality and the axioms underlying the neoclassical theory of choice. In mathematical terms, this relationship can be represented as:
+
+$$
+Q^d = f(P), \qquad f'(P) < 0
+$$
+
+This expression indicates that the quantity demanded depends on the price and that the expected relationship between price and quantity demanded is negative.
+
+
+### Mathematical model with an explicit functional form
+
+The mathematical model formalises these relationships through equations. For example, the quantity demanded of a given product, $Q^d$, can be represented as a linear function of the price, $P$:
+
+$$
+Q^d = a - bP
+$$
+
+This expression is a linear mathematical equation. In it, $(a)$ and $(b)$ are parameters and $(P)$ is the explanatory variable. The equation states that price is associated with the quantity demanded and that this relationship is negative when $(b > 0)$. If the parameters were known, we could obtain the quantity demanded at a given price deterministically. However, since this is a theoretical representation, its parameters must be estimated with data and its empirical fit must be assessed.
+
+Besides the price of the good itself, many other variables influence consumer behaviour and consumption decisions. They include the prices of substitute goods, the prices of complementary goods and the consumer's income, which is one of the main determinants of purchasing power. Income, together with the prices of goods, defines the consumer's budget constraint. Microeconomics also teaches that expectations, seasonality, reference consumption patterns, preferences, institutions and other variables may be relevant to explaining the quantity demanded.
+
+
+### Statistical model
+
+The statistical model incorporates the uncertainty inherent in empirical phenomena. It takes into account the variability of observations, imperfections in data collection, measurement errors and incomplete knowledge of all the determinants of a given variable. What are the determinants of the quantity demanded of a good? In some cases, economic theory allows us to list the main relevant variables. Even so, there are less relevant factors, factors that are hard to observe and important factors that cannot be measured directly. Cultural, religious, institutional, psychological or trust-related issues, for example, may affect the demand for certain goods but are not always observable or adequately measurable. All this introduces uncertainty into the determination of the quantity demanded. Therefore, the relationship between quantity demanded and price should not be treated as purely deterministic. In empirical terms, it should be represented as a stochastic relationship. Statistics and econometrics, under specific assumptions, allow us to control for other relevant factors. Even so, if variables such as income, the prices of substitutes and the prices of complements were included, some degree of uncertainty would remain. The phrase "controlling for other factors" will be fundamental throughout the study of econometrics. To deal with this uncertainty, we can write a general statistical model. Let $(Y)$ be the quantity demanded and $(X)$ the price of a given good:
+
+$$
+Y = \beta_0 + \beta_1 X + u
+$$
+
+In this model, $\beta_0$ and $\beta_1$ are unknown parameters that must be estimated with data. The term $(u)$ is the error or stochastic term of the model. It represents the part of $(Y)$ that is not explained by $(X)$ and may include omitted factors, random shocks, measurement errors and other elements not explicitly captured by the specification. This structure, on its own, does not yet guarantee a causal econometric interpretation. The presence of an error term does not automatically turn an equation into a causal econometric model. For the model to have substantive econometric content, it must be linked to a theory, an empirical question, adequate data, statistical assumptions and, when the goal is causal, a defensible identification strategy. The variable $(Y)$ is usually called the dependent variable, response variable or regressand. In some specific contexts, especially in structural models or systems of simultaneous equations, it may also be called the endogenous variable. The variable $(X)$, in turn, may be called the explanatory variable, regressor or covariate. The terminology should always be used according to the context of the model.
+
+**What turns a statistical model into an econometric model**
+
+What turns a statistical model into an econometric model? First of all, theory. The mathematical structure is already there, since there is an equation relating variables. There are also unknown parameters, such as $\beta_0$ and $\beta_1$, that can be estimated with data. However, estimating an equation is not enough to characterise a rigorous econometric analysis. With data on $(Y)$ and $(X)$, for example quantity demanded and price, the model can be estimated by different methods. But for this model to support a causal interpretation of the relationship between price and quantity demanded, more is needed than fitting a regression. The relationship must be theoretically grounded, the relevant variables must be taken into account, the statistical assumptions must be made explicit and the identification strategy must plausibly approximate the *ceteris paribus* condition. An important part of this process consists of taking relevant observable variables out of the error term and including them explicitly in the model as control variables. In the demand example, this means controlling, whenever possible, for income, the prices of substitutes and complements, seasonality, consumer characteristics and other observable factors that affect the quantity demanded.
+
+However, controlling for observable variables does not solve every problem. There may always be relevant unobservable factors. For this reason, econometrics has developed techniques to deal with endogeneity, omitted variables, selection, reverse causality and confounding. These techniques include strategies based on natural experiments, instrumental variables, differences-in-differences, regression discontinuity, fixed effects and other methods used to approximate the *ceteris paribus* condition. The econometric model therefore makes it possible to test hypotheses, estimate magnitudes, make predictions, produce forecasts and, when the identifying assumptions are defensible, support causal interpretations. To do so, it uses theory, data, statistics, estimation methods, computing resources and a coherent empirical strategy. In short, we move from economic theory to the mathematical model, and from the mathematical model to a statistical structure. This structure only becomes a substantive econometric model when it is linked to a theory, a clear empirical question, adequate data, explicit statistical assumptions and a methodology capable of supporting the intended interpretation. It is therefore essential to distinguish a merely statistical model from an econometric model. The econometric model requires theoretical grounding and an empirical strategy. It also requires care in the choice of variables, in the interpretation of the parameters and in the validity of the inferences. Above all, when the goal is to produce causal evidence, the results must be supported simultaneously by theory, data, statistics and plausible identifying assumptions.

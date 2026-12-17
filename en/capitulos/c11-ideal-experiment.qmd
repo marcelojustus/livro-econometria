@@ -1,0 +1,1331 @@
+# The Ideal Experiment^[This chapter was organised for teaching purposes on the basis of *Chapter 2, "The Experimental Ideal", in Angrist, J. D., & Pischke, J. S. (2009), *Mostly Harmless Econometrics: An Empiricist's Companion*. Princeton University Press. The formulations, empirical examples and results presented in this section follow the content of that chapter. Whenever an empirical case is used as an illustration, it is explicitly identified as an example presented by Angrist and Pischke (2009, Ch. 2). The organisation, didactic adaptation and editing were assisted by *ChatGPT, version GPT-5.6 Sol, from OpenAI*, under the supervision and review of the author.]
+
+**Packages used in this chapter.** The R examples in this chapter use only base R functions; no additional package needs to be loaded.
+
+
+One of the main difficulties in applied econometrics is distinguishing **statistical association** from **causation**. Two variables may show a strong statistical relationship without a change in one of them being responsible for a change in the other. In empirical applications, the central problem is that the groups being compared often differ in many dimensions besides the treatment or the variable of interest.
+
+Angrist and Pischke (2009, Ch. 2) take randomised experiments as a benchmark for causal research. The reason is simple: when assignment to treatment is truly random, the treatment and control groups become comparable, on average, with respect to the factors that determine the potential outcomes.
+
+Even when a real experiment is not feasible, thinking about an **ideal experiment** disciplines empirical research. The question is no longer just "which model should I estimate?" but becomes:
+
+> **Which comparison would I like to observe in order to identify the causal effect of interest?**
+
+This change of perspective is fundamental. The ideal experiment helps to clarify the treatment, the comparison group and, above all, the relevant **counterfactual**.
+
+The logic is that of the *ceteris paribus* principle. To isolate the causal effect of an intervention, we would like to compare two situations that are identical in every other respect except for the presence or absence of the treatment.
+
+The problem is that, for any given unit, only one of these situations is observed. It is precisely from this impossibility that the fundamental problem of causal inference arises.
+
+**Source:** Angrist and Pischke (2009, Ch. 2, especially Sections 2.1 and 2.2).
+
+### Potential outcomes: the grammar of causality
+
+Consider a binary treatment:
+
+$$
+D_i \in \{0,1\},
+$$
+
+where $D_i=1$ indicates that unit $i$ received the treatment and $D_i=0$ indicates that it did not.
+
+For each unit there are two potential outcomes:
+
+$$
+Y_{1i},
+$$
+
+the outcome that would be observed if the unit received the treatment, and
+
+$$
+Y_{0i},
+$$
+
+the outcome that would be observed if the same unit did not receive the treatment.
+
+The outcome actually observed is
+
+$$
+Y_i =
+Y_{0i} + (Y_{1i}-Y_{0i})D_i.
+$$
+
+If $D_i=0$,
+
+$$
+Y_i=Y_{0i}.
+$$
+
+If $D_i=1$,
+
+$$
+Y_i=Y_{1i}.
+$$
+
+The individual causal effect is therefore
+
+$$
+Y_{1i}-Y_{0i}.
+$$
+
+This definition makes the fundamental problem clear. For the same person, firm, municipality or any other unit of analysis, we never observe $Y_{1i}$ and $Y_{0i}$ at the same time. If the unit received the treatment, we observe $Y_{1i}$, but we do not observe the outcome that would have occurred in the absence of treatment. This unobserved outcome is the **counterfactual**.
+
+For this reason, causal inference must rely on comparisons between groups. The challenge is to find a control group that reproduces, as well as possible, the counterfactual of the treated.
+
+**Source:** Angrist and Pischke (2009, Ch. 2, Section 2.1).
+
+### Example from Angrist and Pischke (2009): do hospitals make people healthier?
+
+Angrist and Pischke (2009, Ch. 2) introduce the selection problem through a particularly instructive allegory:
+
+> **Do hospitals make people healthier?**
+
+The authors use data from the 2005 *National Health Interview Survey* (NHIS) and compare the self-reported health of hospitalised and non-hospitalised individuals. The health variable ranges from 1, corresponding to "poor", to 5, corresponding to "excellent".
+
+| Group | Number of individuals | Mean health | Standard error |
+|:--|--:|--:|--:|
+| Hospitalised ($D_i=1$) | 7,774 | 3.21 | 0.014 |
+| Not hospitalised ($D_i=0$) | 90,049 | 3.93 | 0.003 |
+
+The observed difference is
+
+$$
+3.21-3.93=-0.72.
+$$
+
+Taken literally, this comparison would suggest that people who were hospitalised are, on average, in worse health than those who were not.
+
+The naive causal interpretation would be:
+
+> **Going to hospital worsens health.**
+
+The problem is obvious. People are not hospitalised at random. In general, those who end up in hospital are already in worse health. Hospitalised and non-hospitalised individuals therefore do not form directly comparable groups.
+
+The essential point of the example is that a statistically large and very precisely estimated difference may still be an inadequate measure of the causal effect. The problem is not necessarily a lack of statistical precision. The problem is the **comparability of what is being compared**.
+
+**Example and values:** Angrist and Pischke (2009, Ch. 2, Section 2.1).
+
+## What would we really like to compare?
+
+The difference we observe in the data is
+
+$$
+E[Y_i\mid D_i=1] - E[Y_i\mid D_i=0].
+$$
+
+In the hospital example, this expression compares:
+
+1. the mean health of people who were hospitalised;
+2. the mean health of people who were not hospitalised.
+
+But this is not exactly the causal comparison we want.
+
+To find the effect of hospitalisation **on those who were hospitalised**, we would like to compare
+
+$$
+E[Y_{1i}\mid D_i=1]
+$$
+
+with
+
+$$
+E[Y_{0i}\mid D_i=1].
+$$
+
+The first term is observable. It represents the mean health of the hospitalised individuals under hospitalisation.
+
+The second term is not observable. It represents the mean health that **these same people** would have had if they had not been hospitalised.
+
+Put simply, we would like to observe the same people in two alternative worlds:
+
+* in the first world, they are hospitalised;
+* in the second world, they are not hospitalised.
+
+The difference between these two worlds would give the causal effect of hospitalisation for the treated.
+
+**Source:** Angrist and Pischke (2009, Ch. 2, Section 2.1).
+
+### ATT: average treatment effect on the treated
+
+The **Average Treatment Effect on the Treated (ATT)** is defined as
+
+$$
+ATT
+=
+E[Y_{1i}-Y_{0i}\mid D_i=1].
+$$
+
+Equivalently,
+
+$$
+ATT
+=
+E[Y_{1i}\mid D_i=1]
+-
+E[Y_{0i}\mid D_i=1].
+$$
+
+The ATT answers the following question:
+
+> **What is, on average, the causal effect of the treatment for the individuals who actually received it?**
+
+In Angrist and Pischke's (2009) hospital example, the ATT represents how much hospitalisation changes, on average, the health of the people who were actually hospitalised, relative to the counterfactual health these same people would have had if they had not been hospitalised.
+
+The problem is that the term
+
+$$
+E[Y_{0i}\mid D_i=1]
+$$
+
+is not observed. For the treated individuals, we observe $Y_{1i}$, but not $Y_{0i}$.
+
+This is where the selection problem arises.
+
+**Source:** Angrist and Pischke (2009, Ch. 2, Section 2.1).
+
+### Decomposing the observed difference
+
+Angrist and Pischke (2009, Ch. 2) show that the observed difference between treated and untreated can be decomposed into two parts:
+
+$$
+E[Y_i\mid D_i=1]-E[Y_i\mid D_i=0]
+$$
+
+$$
+=
+\underbrace{
+E[Y_{1i}\mid D_i=1]
+-
+E[Y_{0i}\mid D_i=1]
+}_{\text{ATT}}
++
+\underbrace{
+E[Y_{0i}\mid D_i=1]
+-
+E[Y_{0i}\mid D_i=0]
+}_{\text{Selection bias}}.
+$$
+
+The expression can be summarised as
+
+$$
+\boxed{
+\text{Observed difference}
+=
+\text{causal effect}
++
+\text{selection bias}
+}
+$$
+
+This decomposition must be read carefully.
+
+#### First component: the causal effect
+
+The first term is
+
+$$
+E[Y_{1i}\mid D_i=1]
+-
+E[Y_{0i}\mid D_i=1].
+$$
+
+It compares the treated with themselves in two possible states. This is the ATT.
+
+#### Second component: selection bias
+
+The second term is
+
+$$
+E[Y_{0i}\mid D_i=1]
+-
+E[Y_{0i}\mid D_i=0].
+$$
+
+It asks:
+
+> **Even if nobody received the treatment, would the individuals who ended up being treated be, on average, different from those who were not treated?**
+
+If the answer is yes, there is selection.
+
+In the hospital example, it is plausible that
+
+$$
+E[Y_{0i}\mid D_i=1]
+<
+E[Y_{0i}\mid D_i=0].
+$$
+
+That is, even in a hypothetical world in which nobody was hospitalised, the people who actually ended up in hospital would probably be in worse health than those who did not.
+
+Hence,
+
+$$
+E[Y_{0i}\mid D_i=1]
+-
+E[Y_{0i}\mid D_i=0]
+<0.
+$$
+
+The selection bias is negative.
+
+This bias may be so large that a genuinely beneficial hospitalisation appears, in the observational comparison, to be associated with worse health.
+
+> **Summary:** in the hospital example, we are not simply comparing "hospital versus no hospital". We are comparing people who ended up in hospital with people who did not. The difference between these groups already existed before treatment and contaminates the causal comparison.
+
+**Decomposition and example:** Angrist and Pischke (2009, Ch. 2, Section 2.1).
+
+## Random assignment: why does a lottery solve the selection problem?
+
+The conceptual solution presented by Angrist and Pischke (2009) is random assignment of the treatment.
+
+When $D_i$ is determined by lottery, we have
+
+$$
+D_i \perp (Y_{1i},Y_{0i}),
+$$
+
+where the symbol $\perp$ denotes **statistical independence**.
+
+The expression reads:
+
+> **"The treatment $D_i$ is independent of the potential outcomes $Y_{1i}$ and $Y_{0i}$."**
+
+This means that the probability of receiving the treatment does not depend on what the unit's outcomes would be with or without treatment.
+
+Randomisation implies
+
+$$
+E[Y_{0i}\mid D_i=1]
+=
+E[Y_{0i}\mid D_i=0]
+=
+E[Y_{0i}],
+$$
+
+and
+
+$$
+E[Y_{1i}\mid D_i=1]
+=
+E[Y_{1i}\mid D_i=0]
+=
+E[Y_{1i}].
+$$
+
+Consequently,
+
+$$
+E[Y_{0i}\mid D_i=1]
+-
+E[Y_{0i}\mid D_i=0]
+=
+0.
+$$
+
+The selection bias therefore disappears.
+
+The observed difference becomes
+
+$$
+E[Y_i\mid D_i=1]-E[Y_i\mid D_i=0]
+=
+E[Y_{1i}-Y_{0i}].
+$$
+
+That is, under random assignment, the mean difference between treated and controls identifies the **Average Treatment Effect (ATE)**.
+
+We can summarise:
+
+$$
+\boxed{
+\text{Lottery}
+\Rightarrow
+D_i \perp (Y_{1i},Y_{0i})
+\Rightarrow
+\text{groups comparable on average}
+\Rightarrow
+\text{selection bias}=0
+}
+$$
+
+It is important to stress that randomisation **does not make individuals identical**. Individuals remain different in countless dimensions. What the lottery does is prevent these differences from being systematically associated with assignment to treatment. On average, the groups become comparable.
+
+**Source:** Angrist and Pischke (2009, Ch. 2, Section 2.2).
+
+### Examples from Angrist and Pischke (2009): when observational evidence misleads
+
+Angrist and Pischke (2009, Ch. 2) use examples from different fields to show that the selection problem is not just a theoretical possibility. It can substantially change the conclusion of an analysis.
+
+#### Example presented by Angrist and Pischke: hormone replacement therapy
+
+The authors contrast observational and experimental evidence on hormone replacement therapy.
+
+In non-experimental data from the *Nurses' Health Study*, users of the therapy had better health indicators. However, results from a randomised trial associated with the *Women's Health Initiative* found few benefits and revealed important adverse effects that were not apparent in the observational comparisons.
+
+The interpretation highlighted by Angrist and Pischke is selection: women who chose the therapy may have differed, in health-relevant dimensions, from those who did not use it.
+
+The example shows that an observational comparison favourable to the treatment does not guarantee that the treatment is the cause of the better outcome.
+
+**Example:** Angrist and Pischke (2009, Ch. 2, Section 2.2).
+
+#### Example presented by Angrist and Pischke: government training programmes
+
+Another example used by the authors involves subsidised job training programmes.
+
+Non-experimental comparisons between participants and non-participants often showed lower earnings among participants. A hasty interpretation would suggest that training reduces earnings.
+
+However, these programmes are targeted precisely at people with low earnings potential, such as the long-term unemployed and other disadvantaged groups. Participants and non-participants are therefore not naturally comparable.
+
+Angrist and Pischke report that randomised evaluations of these programmes generally produced positive effects, highlighting the role of selection bias in observational comparisons.
+
+**Example:** Angrist and Pischke (2009, Ch. 2, Section 2.2).
+
+### Example from Angrist and Pischke (2009): the Tennessee STAR experiment
+
+One of the main studies discussed in Chapter 2 is **Tennessee STAR**, a randomised experiment designed to estimate the effect of class size on school performance.
+
+The causal question is straightforward:
+
+> **Do smaller classes improve student learning?**
+
+In observational data, the answer is difficult because students with greater difficulties may be deliberately placed in smaller classes. In that case, an association between smaller classes and worse performance may result from the way students are allocated, and not from a harmful effect of small classes.
+
+STAR was designed to break this selection.
+
+According to Angrist and Pischke's (2009) description, the experiment cost about US$ 12 million, followed around 11,600 children and started with a kindergarten cohort in 1985–1986, following it up to third grade.
+
+Students were assigned to three settings:
+
+1. small classes, with 13 to 17 students;
+2. regular classes, with 22 to 25 students and a part-time aide;
+3. regular classes with a full-time aide.
+
+The logic of the design is the same as the formal structure presented earlier: random assignment seeks to make the groups comparable, so that later differences in performance can be attributed to the treatment.
+
+**Example and experimental design:** Angrist and Pischke (2009, Ch. 2, Section 2.2).
+
+## Balance tests: does the randomisation seem to have worked?
+
+A natural step in analysing an experiment is to compare characteristics determined before treatment.
+
+Angrist and Pischke (2009, Table 2.2.1) present characteristics of the groups in the STAR experiment.
+
+| Variable | Small class | Regular class | Regular/Aide | $p$-value |
+|:--|--:|--:|--:|--:|
+| Free lunch | 0.47 | 0.48 | 0.50 | 0.09 |
+| White/Asian | 0.68 | 0.67 | 0.66 | 0.26 |
+| Age in 1985 | 5.44 | 5.43 | 5.42 | 0.32 |
+| Attrition rate | 0.49 | 0.52 | 0.53 | 0.02 |
+
+For characteristics such as race and age, the differences are not statistically significant at the usual levels, which is consistent with the balance produced by randomisation.
+
+It is important to state this interpretation correctly. A high $p$-value does not prove that the groups are literally identical. It indicates that, for that covariate and in that sample, no statistical evidence of a difference between the groups is detected.
+
+Attrition deserves special attention. Table 2.2.1 records a statistically significant difference in this dimension. Moreover, Angrist and Pischke note that STAR had practical implementation problems, including the departure of students who repeated or skipped grades, the later entry of new students and some degree of class switching after kindergarten.
+
+These limitations show that randomised experiments are an extremely powerful benchmark, but they are not free of implementation problems.
+
+**Example and table:** Angrist and Pischke (2009, Ch. 2, Table 2.2.1 and subsequent discussion).
+
+### The central result of STAR
+
+The evidence presented by Angrist and Pischke (2009) indicates that students assigned to small classes scored about five points higher in the percentile distribution of the tests, equivalent to about $0.2$ standard deviations.
+
+The substantive point is that the experimental result differs from the interpretation that might emerge from simple observational comparisons.
+
+If students with difficulties are systematically placed in smaller classes, a non-experimental comparison may make small classes look less effective. Randomisation breaks this selection mechanism and provides a comparison closer to the *ceteris paribus* ideal.
+
+**Example and result:** Angrist and Pischke (2009, Ch. 2, Table 2.2.2 and discussion of the STAR experiment).
+
+### Example from Angrist and Pischke (2009): from real randomisation to quasi-experiments
+
+Real experiments are often expensive, infeasible or non-existent. Angrist and Pischke (2009) argue that, in these cases, the randomised experiment still works as a **conceptual benchmark**.
+
+The aim becomes finding a source of variation that mimics random assignment as closely as possible.
+
+#### Maimonides' rule and class size in Israel
+
+As an example, the authors discuss the study by Angrist and Lavy (1999).
+
+In Israel, an administrative rule set a limit of 40 students per class. Thus, a cohort of 40 students could form a single class of 40, whereas a cohort of 41 students had to be split, producing two much smaller classes.
+
+The idea is that students in cohorts of size 40 and 41 are plausibly similar in other dimensions. The abrupt change in class size induced by the rule can be treated as a source of "as good as random" variation.
+
+Angrist and Pischke present this case as an example of how non-experimental data can be analysed in an **experimental spirit**.
+
+The naive comparison between large and small classes suggested worse performance in smaller classes. The quasi-experimental design, by contrast, pointed to a favourable relationship between smaller classes and performance.
+
+Once again, the message is the same:
+
+$$
+\text{observed association}
+\neq
+\text{causal effect}
+$$
+
+when there is selection.
+
+**Example:** Angrist and Pischke (2009, Ch. 2, end of Section 2.2).
+
+### Short regression: the experiment in one equation
+
+Angrist and Pischke (2009, Section 2.3) show how the experimental logic can be expressed as a regression.
+
+Suppose, for simplicity, that the treatment effect is constant:
+
+$$
+Y_{1i}-Y_{0i}=\rho.
+$$
+
+In this case,
+
+$$
+Y_i=\alpha+\rho D_i+\eta_i,
+$$
+
+where
+
+$$
+\alpha=E[Y_{0i}]
+$$
+
+and
+
+$$
+\eta_i=Y_{0i}-E[Y_{0i}].
+$$
+
+The parameter $\rho$ represents the treatment effect under the constant-effect assumption.
+
+Taking conditional means,
+
+$$
+E[Y_i\mid D_i=1]
+=
+\alpha+\rho+E[\eta_i\mid D_i=1],
+$$
+
+and
+
+$$
+E[Y_i\mid D_i=0]
+=
+\alpha+E[\eta_i\mid D_i=0].
+$$
+
+Subtracting,
+
+$$
+E[Y_i\mid D_i=1]-E[Y_i\mid D_i=0]
+$$
+
+$$
+=
+\rho
++
+\left\{
+E[\eta_i\mid D_i=1]
+-
+E[\eta_i\mid D_i=0]
+\right\}.
+$$
+
+The term
+
+$$
+E[\eta_i\mid D_i=1]
+-
+E[\eta_i\mid D_i=0]
+$$
+
+is, once again, the selection bias.
+
+The selection problem can therefore be translated into the language of regression: it arises when the unobserved component of the outcome is systematically associated with the treatment.
+
+In the case of a binary regressor $D_i$, the difference between the conditional means of $\eta_i$ is directly related to the covariance between $D_i$ and $\eta_i$. Under randomisation,
+
+$$
+D_i \perp \eta_i,
+$$
+
+so that
+
+$$
+E[\eta_i\mid D_i=1]
+=
+E[\eta_i\mid D_i=0].
+$$
+
+The short regression thus recovers the causal effect without the selection component.
+
+**Source:** Angrist and Pischke (2009, Ch. 2, Section 2.3, equation 2.3.1).
+
+## Long regression: why include covariates in experimental data?
+
+The regression can be extended to
+
+$$
+Y_i
+=
+\alpha
++
+\rho D_i
++
+X_i'\gamma
++
+\eta_i,
+$$
+
+where $X_i$ is a vector of covariates.
+
+Angrist and Pischke (2009, Section 2.3) highlight two main roles for controls in experimental data.
+
+#### Respecting the randomisation design
+
+In STAR, assignment to classes of different sizes was random **within schools**, and not across all schools without restriction.
+
+This means that students in different schools could face slightly different probabilities of being assigned to a small class. In addition, schools could differ systematically in performance.
+
+For this reason, some specifications include **school fixed effects**, that is, a specific intercept for each school. The aim is to align the statistical analysis with the actual randomisation design and to make the relevant comparisons within the blocks in which the lottery took place.
+
+In the case of STAR, Angrist and Pischke note that this adjustment makes little difference to the results, but this is an empirical fact that must be checked.
+
+#### Increasing precision
+
+Other STAR covariates include student characteristics such as race, age and participation in the free lunch programme.
+
+Since these characteristics are approximately balanced across the groups, including them should not systematically change the estimate of $\rho$.
+
+Thus, we expect the estimates obtained from the short regression,
+
+$$
+Y_i=\alpha+\rho D_i+\eta_i,
+$$
+
+and from the long regression,
+
+$$
+Y_i=\alpha+\rho D_i+X_i'\gamma+\eta_i,
+$$
+
+to be close.
+
+However, if $X_i$ explains part of the variation in $Y_i$, including it can reduce the residual variance and produce a more precise estimate of $\rho$, that is, one with a smaller standard error.
+
+> **Summary:** in a randomised experiment, controls are not normally needed to "fix" selection between treatment and control. They may be important to respect conditional randomisation and to improve the precision of the estimates.
+
+**Source:** Angrist and Pischke (2009, Ch. 2, Section 2.3, equations 2.3.1 and 2.3.2 and the discussion of STAR).
+
+### The ideal experiment as a benchmark for applied econometrics
+
+The most general point of Chapter 2 of Angrist and Pischke (2009) is that a randomised trial provides a **benchmark** for causal interpretation.
+
+In most economic applications, we do not have a true experiment. Data are produced by individuals' choices, firms' decisions, public policies, institutions and other economic forces.
+
+Even so, the experimental question remains useful:
+
+1. **What would the treatment be?**
+2. **What would the ideal control group be?**
+3. **What counterfactual would we like to observe?**
+4. **Why might treated and untreated differ even without treatment?**
+5. **What is the likely source of selection bias?**
+6. **Is there any variation in the data that approximates random assignment?**
+
+This sequence guides the choice of empirical strategies.
+
+The focus shifts away from the automatic application of a technique towards the construction of a comparison capable of supporting a causal interpretation.
+
+**Source:** Angrist and Pischke (2009, Ch. 2, especially the end of Section 2.2).
+
+## Summary
+
+The central problem of causal inference can be expressed compactly:
+
+$$
+\boxed{
+\text{Observed difference}
+=
+\text{causal effect}
++
+\text{selection bias}
+}
+$$
+
+The average treatment effect on the treated is
+
+$$
+ATT
+=
+E[Y_{1i}-Y_{0i}\mid D_i=1].
+$$
+
+The counterfactual term
+
+$$
+E[Y_{0i}\mid D_i=1]
+$$
+
+is not directly observed. When we use the untreated as a substitute for this counterfactual, the comparison has a causal interpretation only if the two groups are adequately comparable.
+
+Random assignment produces this comparability because
+
+$$
+D_i\perp(Y_{1i},Y_{0i}).
+$$
+
+Consequently,
+
+$$
+E[Y_{0i}\mid D_i=1]
+=
+E[Y_{0i}\mid D_i=0],
+$$
+
+and the selection bias disappears.
+
+Put simply:
+
+$$
+\boxed{
+\text{Randomisation}
+\Rightarrow
+\text{treatment independent of potential outcomes}
+\Rightarrow
+\text{groups comparable on average}
+\Rightarrow
+\text{selection bias}=0
+}
+$$
+
+This is why Angrist and Pischke (2009) treat the randomised experiment as the benchmark for empirical research.
+
+The guiding principle can be summed up in one question:
+
+$$
+\boxed{
+\text{Which comparison allows us to interpret the observed difference as a causal effect?}
+}
+$$
+
+It is from this question that the identification strategies used when true randomisation is not available are developed.
+
+## Practice with simulated data
+
+The three exercises presented here are **hypothetical and were designed specifically for teaching purposes**. They do not reproduce empirical examples from Angrist and Pischke's book.
+
+The aim is to show, in a single sequence, three situations:
+
+1.  the potential outcomes model with non-random selection;
+2.  the elimination of selection bias through random assignment;
+3.  the analysis of a randomised experiment with regression and a vector of relevant covariates.
+
+### Exercise 1. Potential outcomes and selection bias
+
+**Context**
+A university wants to evaluate the effect of an **intensive tutoring programme** on students' final grades.
+
+Define:
+
+$$
+D_i=
+\begin{cases}
+1, & \text{if the student takes part in tutoring},\\
+0, & \text{otherwise}.
+\end{cases}
+$$
+
+For each student there are two potential outcomes:
+
+$$
+Y_{1i}=\text{final grade if tutored}
+$$
+
+and
+
+$$
+Y_{0i}=\text{final grade if not tutored}.
+$$
+
+Suppose, for simplicity, that tutoring raises every student's grade by exactly 5 points:
+
+$$
+Y_{1i}-Y_{0i}=5.
+$$
+
+Therefore,
+
+$$
+ATE=ATT=5.
+$$
+
+In the simulation, since we build the population artificially, we can observe $Y_{0i}$ and $Y_{1i}$. In real data, this is impossible.
+
+**Simulation in R**
+```{r}
+# ==========================================================
+# EXERCISE 1
+# Potential outcomes and selection bias
+# ==========================================================
+
+set.seed(237)
+
+N <- 800
+
+# Observed student characteristics
+prior_grade <- rnorm(N, mean = 60, sd = 10)
+income <- pmax(rnorm(N, mean = 3, sd = 1), 0.5)
+female <- rbinom(N, size = 1, prob = 0.5)
+
+# Unobserved component
+u <- rnorm(N, mean = 0, sd = 5)
+
+# Potential outcome WITHOUT treatment
+Y0 <- 20 +
+      0.60 * prior_grade +
+      1.50 * income +
+      2.00 * female +
+      u
+
+# Causal effect of tutoring
+tau <- 5
+
+# Potential outcome WITH treatment
+Y1 <- Y0 + tau
+
+# True average treatment effect
+ATE <- mean(Y1 - Y0)
+
+ATE
+```
+
+By construction,
+
+$$
+ATE=5.
+$$
+
+We now introduce **non-random selection**. Suppose the university offers tutoring mainly to students with lower initial grades.
+
+```{r}
+# NON-random participation in the programme
+D <- as.integer(
+  prior_grade + rnorm(N, 0, 4) < 58
+)
+
+table(D)
+```
+
+The observed outcome is defined by
+
+$$
+Y_i=D_iY_{1i}+(1-D_i)Y_{0i}.
+$$
+
+In R:
+
+```{r}
+Y <- D * Y1 + (1 - D) * Y0
+```
+
+We can now compare treated and untreated:
+
+```{r}
+mean_treated <- mean(Y[D == 1])
+mean_controls <- mean(Y[D == 0])
+
+observed_difference <- mean_treated - mean_controls
+
+observed_difference
+```
+
+**What we should notice:**
+This difference **is not necessarily equal to 5**, even though we know the true causal effect is exactly 5.
+
+The reason is that the students who received tutoring were selected precisely because they had worse initial performance.
+
+We can check the decomposition directly:
+
+```{r}
+# True ATT
+ATT <- mean(Y1[D == 1] - Y0[D == 1])
+
+# Selection bias
+selection_bias <- mean(Y0[D == 1]) -
+                  mean(Y0[D == 0])
+
+# Observed difference
+observed_difference <- mean(Y[D == 1]) -
+                       mean(Y[D == 0])
+
+c(
+  ATT = ATT,
+  selection_bias = selection_bias,
+  observed_difference = observed_difference,
+  ATT_plus_bias = ATT + selection_bias
+)
+```
+
+The exercise shows empirically that:
+
+$$
+\boxed{
+E[Y_i\mid D_i=1]-E[Y_i\mid D_i=0]
+=
+ATT+
+\text{Selection bias}
+}
+$$
+
+Since the treated students already had less favourable conditions,
+
+$$
+E[Y_{0i}\mid D_i=1]
+<
+E[Y_{0i}\mid D_i=0],
+$$
+
+and therefore
+
+$$
+\text{Selection bias}<0.
+$$
+
+The observed difference can thus **severely underestimate the true benefit of tutoring**.
+
+**Question for students**
+If we know that the programme raises the grade by 5 points for every student, why does the simple comparison between participants and non-participants not recover this effect?
+
+The answer should stress that
+
+$$
+\text{treated}\neq\text{controls}
+$$
+
+even before treatment.
+
+### Exercise 2. The same problem with random assignment
+
+Now suppose the university has limited places and decides to allocate tutoring by **lottery**.
+
+The intervention remains exactly the same. The potential outcomes also remain the same:
+
+$$
+Y_{1i}=Y_{0i}+5.
+$$
+
+The only change is how $D_i$ is determined.
+
+**Randomisation in R**
+```{r}
+# ==========================================================
+# EXERCISE 2
+# Randomised experiment
+# ==========================================================
+
+set.seed(237)
+
+# Half receive treatment and half are controls
+D_random <- sample(
+  c(rep(1, N / 2),
+    rep(0, N / 2))
+)
+
+table(D_random)
+```
+
+The observed outcome becomes:
+
+```{r}
+Y_random <- D_random * Y1 +
+            (1 - D_random) * Y0
+```
+
+We compute the difference in means:
+
+```{r}
+mean_treatment <- mean(Y_random[D_random == 1])
+mean_control <- mean(Y_random[D_random == 0])
+
+estimated_effect <- mean_treatment -
+                    mean_control
+
+estimated_effect
+```
+
+Compare with:
+
+```{r}
+ATE
+```
+
+The estimated result need not be exactly 5 in a given sample.
+
+This is important.
+
+Randomisation does not imply
+
+$$
+\widehat{ATE}=ATE
+$$
+
+in every realisation of the experiment.
+
+It implies that, in expectation,
+
+$$
+E[\widehat{ATE}]=ATE.
+$$
+
+**Checking balance**
+Randomisation should also produce groups that are similar, on average, in their pre-treatment characteristics.
+
+```{r}
+aggregate(
+  prior_grade,
+  by = list(treatment = D_random),
+  FUN = mean
+)
+
+aggregate(
+  income,
+  by = list(treatment = D_random),
+  FUN = mean
+)
+
+aggregate(
+  female,
+  by = list(treatment = D_random),
+  FUN = mean
+)
+```
+
+Now compare with the selection in Exercise 1:
+
+```{r}
+aggregate(
+  prior_grade,
+  by = list(treatment = D),
+  FUN = mean
+)
+```
+
+The conceptual difference is fundamental.
+
+In Exercise 1,
+
+$$
+D_i
+$$
+
+is determined, in part, by the student's performance.
+
+In Exercise 2,
+
+$$
+D_i
+$$
+
+is determined by lottery.
+
+Hence,
+
+$$
+D_i\perp(Y_{1i},Y_{0i}).
+$$
+
+As a consequence,
+
+$$
+E[Y_{0i}\mid D_i=1]
+=
+E[Y_{0i}\mid D_i=0],
+$$
+
+in expectation.
+
+Therefore,
+
+$$
+\text{Selection bias}=0.
+$$
+
+**The property under repetition of the experiment**
+An even more instructive demonstration consists of repeating the same experiment many times:
+
+```{r}
+set.seed(237)
+
+B <- 2000
+
+estimates <- replicate(B, {
+
+  D_b <- sample(
+    c(rep(1, N / 2),
+      rep(0, N / 2))
+  )
+
+  Y_b <- D_b * Y1 +
+         (1 - D_b) * Y0
+
+  mean(Y_b[D_b == 1]) -
+    mean(Y_b[D_b == 0])
+})
+
+mean(estimates)
+sd(estimates)
+```
+
+We can visualise the sampling distribution:
+
+```{r}
+hist(
+  estimates,
+  breaks = 30,
+  main = "Distribution of the estimates of the causal effect",
+  xlab = "Difference between treatment and control"
+)
+
+abline(
+  v = ATE,
+  lwd = 2,
+  lty = 2
+)
+```
+
+The distribution of the estimates will be centred approximately on
+
+$$
+ATE=5.
+$$
+
+This is a computational demonstration of the idea:
+
+$$
+\boxed{
+\text{Randomisation}
+\Rightarrow
+D_i\perp(Y_{1i},Y_{0i})
+\Rightarrow
+\text{selection bias}=0
+}
+$$
+
+### Exercise 3. Randomised experiment with a vector of covariates
+
+We now analyse the same experiment by regression.
+
+We start with the so-called **short regression**:
+
+$$
+Y_i=\alpha+\rho D_i+\eta_i.
+$$
+
+Since $D_i$ is binary, the coefficient on $D_i$ corresponds to the difference in means between treatment and control.
+
+**Short regression**
+```{r}
+short_model <- lm(
+  Y_random ~ D_random
+)
+
+summary(short_model)
+```
+
+The coefficient on `D_random` estimates
+
+$$
+\rho.
+$$
+
+Compare directly:
+
+```{r}
+coef(short_model)["D_random"]
+
+mean(Y_random[D_random == 1]) -
+  mean(Y_random[D_random == 0])
+```
+
+The two values will be identical, apart from purely numerical rounding differences.
+
+This is because, with a binary explanatory variable, the regression
+
+$$
+Y_i=\alpha+\rho D_i+\eta_i
+$$
+
+yields
+
+$$
+\hat{\rho}
+=
+\bar Y_1-\bar Y_0.
+$$
+
+**Including a vector of covariates**
+Suppose now that the researcher observes:
+
+$$
+X_i=
+\begin{bmatrix}
+\text{prior grade}_i\\
+\text{income}_i\\
+\text{female}_i
+\end{bmatrix}.
+$$
+
+We estimate the long regression:
+
+$$
+Y_i
+=
+\alpha
++
+\rho D_i
++
+X_i'\gamma
++
+\eta_i.
+$$
+
+In R:
+
+```{r}
+long_model <- lm(
+  Y_random ~
+    D_random +
+    prior_grade +
+    income +
+    female
+)
+
+summary(long_model)
+```
+
+Now compare only the treatment coefficient and its standard error:
+
+```{r}
+short_result <- coef(summary(short_model))[
+  "D_random",
+  c("Estimate", "Std. Error")
+]
+
+long_result <- coef(summary(long_model))[
+  "D_random",
+  c("Estimate", "Std. Error")
+]
+
+rbind(
+  Short_regression = short_result,
+  Long_regression = long_result
+)
+```
+
+**What should we expect?**
+Since the treatment was randomised,
+
+$$
+D_i\perp X_i
+$$
+
+in expectation.
+
+We therefore do not need to control for $X_i$ to solve a selection problem caused by these covariates.
+
+Thus, we expect:
+
+$$
+\hat{\rho}_{short}
+\approx
+\hat{\rho}_{long}.
+$$
+
+The values need not be exactly equal in a finite sample.
+
+However, `prior_grade`, `income` and `female` help to explain the outcome $Y_i$. Including them can reduce the unexplained part of the variation in $Y_i$.
+
+We can check:
+
+```{r}
+summary(short_model)$sigma
+
+summary(long_model)$sigma
+```
+
+The expectation is:
+
+$$
+\widehat{\sigma}_{long}
+<
+\widehat{\sigma}_{short}.
+$$
+
+Consequently, the standard error of $\hat{\rho}$ may also fall.
+
+The relevant comparison is:
+
+```{r}
+coef(summary(short_model))["D_random", "Std. Error"]
+
+coef(summary(long_model))["D_random", "Std. Error"]
+```
+
+**The econometric interpretation**
+This exercise allows us to draw an important distinction.
+
+In **Exercise 1**, the covariates are relevant because they help to explain why treated and untreated are different. There is selection.
+
+In **Exercise 2**, randomisation breaks this relationship:
+
+$$
+D_i\perp(Y_{1i},Y_{0i}).
+$$
+
+In **Exercise 3**, we add $X_i$ to the regression not because randomisation failed, but because variables that predict the outcome can increase the **precision** of the estimate.
+
+Thus:
+
+$$
+\boxed{
+\begin{array}{c}
+\text{Randomisation}\\
+\Downarrow\\
+\text{causal identification}
+\end{array}
+}
+$$
+
+whereas
+
+$$
+\boxed{
+\begin{array}{c}
+\text{Predictive covariates}\\
+\Downarrow\\
+\text{potential gain in precision}
+\end{array}
+}
+$$
+
+This distinction is central.
+
+### Exercise 4. Review
+
+After running all the code, complete and discuss the following table:
+
+| Situation                 | Random treatment? | Selection bias expected? | Does $\hat{\rho}$ identify a causal effect? | Role of $X$ |
+|:--------------------------|:-----------------:|:------------------------:|:-------------------------------------------:|:------------|
+| Selection into tutoring   |                   |                          |                                             |             |
+| Randomised experiment     |                   |                          |                                             |             |
+| Experiment + controls     |                   |                          |                                             |             |
+
+Summary:
+
+$$
+\boxed{
+\text{Regression does not create causality. The identification design is what permits a causal interpretation.}
+}
+$$
+
+In the randomised experiment, regression is essentially a convenient way of estimating and presenting the comparison produced by the experimental design.

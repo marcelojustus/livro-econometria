@@ -1,0 +1,9 @@
+# Introduction
+
+Our discussion begins with a well-known passage from Angrist and Pischke [-@angrist2015mastering], in their classic 2015 book, recommended to anyone who wishes to become an empirical economist or to learn more about empirical and applied econometrics. In it, the authors describe economics as being as exciting as any science: the world is the economist's laboratory, the people who live in it are the subjects of analysis, and the thrill of the work comes from the chance to learn about cause and effect in human affairs.
+
+This idea is the starting point for understanding the main foundations on which econometrics rests.
+
+This chapter presents and discusses the nature of economics, of econometrics and of data. The aim is to understand what econometrics is and what role it plays in economics and in other fields of knowledge. It also distinguishes theoretical economic models, mathematical models, statistical models and econometric models. Finally, the chapter presents the logic of building econometric models.
+
+The chapter focuses mainly on the distinction between correlation and causation. Understanding this difference is a fundamental step towards understanding the nature of econometrics. It also discusses the role of the *ceteris paribus* condition, that is, the assumption that all other conditions remain constant, both in the construction of theoretical models and in the empirical identification of causal relationships through econometrics.

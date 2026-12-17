@@ -1,0 +1,9 @@
+# Part I — The Nature of Econometrics and Data {.unnumbered}
+
+Part I lays the conceptual foundation of these notes. Before discussing estimation techniques, we need to understand what econometrics seeks to do, what kind of evidence data can provide and which conditions are required to support a causal interpretation. The starting point, therefore, is not the choice of a method but the formulation of the empirical question and an understanding of the process that generated the data. This orientation runs through the whole book.
+
+Part I is organised into six chapters. Chapter 1, Introduction, presents the general perspective of the discipline. Chapter 2, The Nature of Econometrics, discusses its goals, the step from theory to the empirical model and the distinction between economic, mathematical, statistical and econometric models. Chapter 3, Correlation versus Causation: The Great Challenge of Econometrics, introduces the *ceteris paribus* principle and shows why statistical association alone does not identify cause-and-effect relationships.
+
+Chapter 4, The Nature of Data, presents the main data structures used in econometrics, including cross sections, time series, longitudinal data, microdata and aggregate data. Chapter 5, The Four Fundamental Questions of Applied Economics, organises empirical research around the relationship of interest, the ideal experiment, the identification strategy and the mode of inference. Finally, Chapter 6, The Role of the Econometrician and the Ethics of Empirical Work, stresses that acknowledging limitations, stating assumptions explicitly and not giving results an interpretation the research design cannot support are integral parts of econometric work.
+
+Part I thus provides the conceptual framework that will guide all the following steps: question, data, identification, estimation, inference and interpretation.

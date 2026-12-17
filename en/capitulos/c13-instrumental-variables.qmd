@@ -1,0 +1,331 @@
+# Instrumental Variables Estimation
+
+**Packages used in this chapter.** The examples use `AER` (the `ivreg()` function for instrumental variables estimation), `lmtest` (the `coeftest()` function), `stargazer` (comparison tables) and `wooldridge`, which provides the `mroz` and `card` datasets. All are loaded in the block below.
+
+```{r}
+#| code-fold: true
+#| code-summary: "Show packages used in this chapter"
+
+packages <- c(
+  "AER",
+  "lmtest",
+  "stargazer",
+  "wooldridge"
+)
+
+for (package in packages) {
+  if (!requireNamespace(package, quietly = TRUE)) {
+    install.packages(package, dependencies = TRUE)
+  }
+  library(package, character.only = TRUE)
+}
+```
+
+## The omitted variables problem in a simple regression model
+
+When there may be omitted variable bias (or unobserved heterogeneity), there are at least four options: 1) we can ignore the problem and suffer the consequences of biased and inconsistent estimators; 2) we can try to find and use a suitable *proxy* for the unobserved variable; 3) we can assume that the omitted variable does not change over time and use a fixed effects or first-difference model; or 4) we can leave the unobserved variable in the error term but, instead of estimating by OLS, use a method that recognises the presence of the omitted variable. This is what the IV method does.
+
+Consider the problem of unobserved ability in an hourly wage (*wage*) equation for adult workers. The full (long) regression is
+
+$$
+\log(wage)=\beta_0 + \beta_1 educ + \beta_2 abil + e,
+$$ {#eq-iv1}
+
+where $e$ is the error term.
+
+Under certain assumptions, a *proxy* variable such as *IQ* can replace ability, and a consistent estimator of $\beta_1$ is then obtained from the regression
+
+$$
+\log(wage)=\beta_0 + \beta_1 educ + \beta_2 IQ + e.
+$$ {#eq-iv2}
+
+Without a good *proxy*, we put *abil* in the error term and are left with the simple regression model:
+
+$$
+\log(wage)=\beta_0 + \beta_1 educ + u,
+$$ {#eq-iv3}
+
+where $u$ contains *abil*. Naturally, if equation [-@eq-iv3] is estimated by OLS, the result will be a biased and inconsistent estimator of $\beta_1$ if *educ* and *abil* are correlated.
+
+One way out, in this case, is to estimate equation [-@eq-iv3] using an instrumental variable for *educ*.
+
+## The IV estimator in a simple regression model
+
+Consider a simple regression model
+
+$$
+Y=\beta_0 + \beta_1 X + u,
+$$ {#eq-iv4}
+
+in which we believe that $X$ and $u$ are correlated, that is:
+
+$$
+\text{Cov}(X,u) \neq 0.
+$$ {#eq-iv5}
+
+In this situation, to obtain consistent estimators of $\beta_0$ and $\beta_1$, we need some additional information. Suppose we have an observable variable $z$ that satisfies two properties (or assumptions):
+
+$$
+\text{Cov}(z,u) = 0
+$$ {#eq-iv6}
+
+and
+
+$$
+\text{Cov}(z,X) \neq 0.
+$$ {#eq-iv7}
+
+We then say that $z$ is an **instrumental variable** for $X$ (or simply an **instrument** for $X$).
+
+When the instrument $z$ satisfies the condition $\text{Cov}(z,u) = 0$, we say that "$z$ is exogenous in equation [-@eq-iv4]"; we therefore refer to [-@eq-iv6] as **instrument exogeneity**. Condition [-@eq-iv7] is referred to as **instrument relevance** (that is, "$z$ is relevant for explaining the variation in $X$").
+
+Since [-@eq-iv6] involves an unobservable variable, $u$, we generally have to support $\text{Cov}(z,u) = 0$ by appealing to economic behaviour or introspection. The condition $\text{Cov}(z,X) \neq 0$, on the other hand, can be tested. The simplest way to do this is to estimate a simple regression of $X$ on $z$. In the population, we have:
+
+$$
+X=\pi_0+\pi_1z+\nu
+$$ {#eq-iv8}
+
+Then, since $\pi_1=\text{Cov}(z,X)/\text{Var}(z)$, assumption [-@eq-iv7] holds if and only if $\pi_1 \neq 0$. We should therefore reject the null hypothesis
+
+$$
+\text{H}_0:\pi_1=0
+$$ {#eq-iv9}
+
+against the alternative $\text{H}_1:\pi_1 \neq 0$ at a sufficiently small significance level (5% or 1%).
+
+For the wage equation in [-@eq-iv3], an instrumental variable $z$ for $educ$ must be: (1) uncorrelated with ability and (2) correlated with education. Would something like the last digit of an individual's social security number be a **relevant instrument**?
+
+Bear in mind that what we call a *proxy* for the omitted variable does not work as an IV, because it does not satisfy assumption [-@eq-iv6]; that is, it violates the requirement of instrument exogeneity: $\text{Cov}(z,u) = 0$.
+
+The availability of a relevant IV can be used to estimate **consistently** the parameters of equation [-@eq-iv4]:
+
+$$
+Y=\beta_0 + \beta_1 X + u.
+$$
+
+The assumptions expressed in [-@eq-iv6] and [-@eq-iv7] serve to **identify** the parameter $\beta_1$ as:
+
+$$
+\beta_1=\frac{\text{Cov}(z,Y)}{\text{Cov}(z,X)}
+$$ {#eq-iv10}
+
+Note that if condition [-@eq-iv7], $\text{Cov}(z,X) \neq 0$ (instrument relevance), is violated, then $\beta_1$ cannot be identified. Given a sample of data on $Y$, $X$ and $z$, **the instrumental variables estimator** of $\beta_1$ is
+
+$$
+\hat{\beta}_1=\frac{\sum_{i=1}^{n}(z_i-\bar{z})(Y_i-\bar{Y})}{\sum_{i=1}^{n}(z_i-\bar{z})(X_i-\bar{X})}
+$$ {#eq-iv11}
+
+and that of $\beta_0$ is $\hat{\beta_0}=\bar{Y} - \hat{\beta_1} \bar{X}$.
+
+Note that when $z=X$ we obtain the OLS estimator of $\beta_1$, and consequently of $\beta_0$. In other words, when $X$ is exogenous, it can be used as its own instrument, and the IV estimator is identical to the OLS estimator.
+
+### Example 1
+
+We use the **data on working married women** in the `mroz` file to estimate the return to education in the simple regression model (Wooldridge 2003; Example 15.1)
+
+$$
+\log(wage)=\beta_0 + \beta_1 educ + u.
+$$ {#eq-iv12}
+
+We use father's education (*fatheduc*) as an instrumental variable for *educ*. We have to argue that *fatheduc* is uncorrelated with *u*. The second requirement is that *educ* and *fatheduc* are correlated. We can check this easily with a simple regression of *educ* on *fatheduc* (using only the working women in the sample).
+
+```{r}
+# Wooldridge 2003: Example 15.1
+# data on working married women
+data(mroz, package = 'wooldridge')
+```
+
+```{r}
+# Restricting to non-missing wage observations
+oursample <- subset(mroz, !is.na(wage))
+```
+
+```{r}
+# Computing the OLS slope parameter manually
+with(oursample,
+     cov(log(wage), educ) / var(educ))
+```
+
+```{r}
+# Computing the IV slope parameter manually
+with(oursample,
+     cov(log(wage), fatheduc) / cov(educ, fatheduc))
+```
+
+```{r}
+# Automatic OLS estimation
+reg.ols <- lm(log(wage) ~ educ,
+              data = oursample)
+
+reg_aux <- lm(educ ~ fatheduc,
+              data = oursample)
+summary(reg_aux)
+```
+
+```{r}
+# Automatic IV estimation
+reg.iv <- ivreg(log(wage) ~ educ | fatheduc, data = oursample)
+```
+
+```{r}
+# Table comparing the models
+stargazer(reg.ols, reg.iv, type = "text")
+```
+
+Note that, although the OLS and IV estimates of the return to education differ, we cannot say whether the difference is *statistically* significant without a formal test.
+
+## IV estimation of the multiple regression model
+
+Consider extending model [-@eq-iv12] to include the worker's experience ($exper$). Let
+
+$$
+\log(wage)=\beta_0 + \beta_1 educ + \beta_2 exper + u,
+$$ {#eq-iv13}
+
+where we assume that $exper$ is exogenous but allow $educ$ to be correlated with $u$.
+
+### Example 2
+
+Card (1995)[^1] used data on wages and education for a sample of men in 1976 to estimate the return to education. He used a dummy variable for whether someone grew up near a four-year college ($nearc4$) as an instrumental variable for education. In a $\log({wage})$ equation, he included other standard controls. For $nearc4$ to be a valid instrumental variable, it must be uncorrelated with the error term in the hourly wage equation (which we assume) and partially correlated with $educ$.
+
+[^1]: Card, D. Using Geographic Variation in College Proximity to Estimate the Return to Schooling, in Aspects of Labour Market Behavior: Essays in Honour of John Vanderkamp. Ed. L.N. Christophides, E.K. Grant, and R. Swidinsky, 201-222. Toronto: University of Toronto Press.
+
+To check the latter requirement, we regress $educ$ on $nearc4$ and all the other exogenous variables that appear in the equation, that is, we estimate the **reduced form** for *educ*.
+
+```{r}
+# Wooldridge: Example 15.4
+data(card, package = 'wooldridge')
+```
+
+```{r}
+# Checking relevance: reduced form
+redf <- lm(educ ~ nearc4 + exper + I(exper^2) + black + smsa + south
+         + smsa66 + reg662 + reg663 + reg664 + reg665 + reg666
+         + reg667 + reg668 + reg669, data = card); summary(redf)
+```
+
+Note that the coefficient on $nearc4$ is highly significant ($p<0.001$). Therefore, if $nearc4$ is uncorrelated with unobserved factors in the error term, we can use $nearc4$ as an IV for $educ$.
+
+```{r}
+# OLS estimation
+ols <- lm(log(wage) ~ educ + exper + I(exper^2) + black + smsa + south
+          + smsa66 + reg662 + reg663 + reg664 + reg665 + reg666
+          + reg667 + reg668 + reg669, data = card); summary(ols)
+```
+
+```{r}
+# IV estimation
+iv <- ivreg(log(wage) ~ educ + exper + I(exper^2) + black + smsa + south + smsa66 +
+            reg662 + reg663 + reg664 + reg665 + reg666 + reg667 + reg668 + reg669
+            | nearc4 + exper + I(exper^2) + black + smsa + south + smsa66 +
+            reg662 + reg663 + reg664 + reg665 + reg666 + reg667 + reg668 + reg669
+          , data = card); summary(iv)
+```
+
+```{r}
+# Table comparing selected coefficients
+stargazer(redf, ols, iv, type = "text",
+          keep = c("ed", "near", "exp", "bl"),
+          keep.stat = c("n", "rsq"))
+```
+
+Interestingly, the IV estimate of the return to education is twice as large as the OLS estimate, but the standard error of the IV estimate is 18 times larger than that of OLS. The 95% CI for the coefficient on $educ$ runs from 0.024 to 0.239, which is a very wide range. Wider confidence intervals are a price we have to pay to obtain a consistent estimator of the return to education when we believe it is an endogenous variable in the hourly wage equation.
+
+## 2SLS: two-stage least squares
+
+So far we have assumed that we had a single endogenous explanatory variable, together with one instrumental variable for it. It often happens that we have more than one exogenous variable that may be correlated with the endogenous variable and is excluded from the structural model, which means they are valid IVs for the presumed endogenous variable. The **two-stage least squares** estimator allows us to use multiple instrumental variables.
+
+Adding more exogenous variables changes the procedure very little. Suppose the wage equation is
+
+$$
+\log(wage)=\beta_0 + \beta_1 educ + \beta_2 exper + \beta_3 exper^2 + u,
+$$ {#eq-iv14}
+
+where we assume that $u$ is uncorrelated with both $exper$ and $exper^2$. Suppose we also believe that both mother's ($motheduc$) and father's ($fatheduc$) schooling are uncorrelated with $u$. We can then use both variables as IVs for education. The reduced form for $educ$ is
+
+$$
+educ = \pi_0 + \pi_1 exper + \pi_2 exper^2 + \pi_3 motheduc + \pi_4 fatheduc + \nu,
+$$ {#eq-iv15}
+
+and identification requires $\pi_3 \neq 0$ and/or $\pi_4 \neq 0$.
+
+We estimate equation [-@eq-iv14] with the filtered data from the `mroz` file. First, however, we estimate the reduced form [-@eq-iv15] to test whether $\pi_3 \neq 0$ and/or $\pi_4 \neq 0$. As expected, $educ$ is (partially) correlated with parents' education. The variables $motheduc$ and $fatheduc$ are highly significant in the education equation.
+
+```{r}
+# Wooldridge: Example 15.5
+# 1st stage: reduced form
+stage1 <- lm(educ ~ exper + I(exper^2) + motheduc + fatheduc,
+             data = oursample); summary(stage1)
+```
+
+When we estimate equation [-@eq-iv14], the structural equation, by 2SLS, we obtain an estimated return to education of about 6.1% ($p=0.0514$), compared with the OLS estimate of about 10.8%.
+
+```{r}
+# 2nd stage
+manual.2SLS <- lm(log(wage) ~ fitted(stage1) + exper + I(exper^2),
+                  data = oursample); summary(manual.2SLS)
+```
+
+```{r}
+# Automatic 2SLS estimation
+aut.2SLS <- ivreg(log(wage) ~ educ + exper + I(exper^2) | exper +
+                  I(exper^2) + motheduc + fatheduc,
+                  data = oursample); summary(aut.2SLS)
+```
+
+```{r}
+# Table comparing the models
+stargazer(stage1, manual.2SLS, aut.2SLS, type = "text",
+          keep.stat = c("n", "rsq"))
+```
+
+## Testing for endogeneity
+
+The 2SLS estimator is less efficient than OLS when the explanatory variables are exogenous; 2SLS estimates can have large standard errors. It is therefore useful to test for endogeneity of an explanatory variable to show that 2SLS is actually needed.
+
+We can test for endogeneity of $educ$ in [-@eq-iv14] by obtaining the residuals $\hat \nu$ from estimating the reduced form [-@eq-iv15] (using only the working women) and including them in [-@eq-iv14]. When we do this, the coefficient on $\hat \nu$ is $\hat \delta=0.058$ ($p=0.095$). This is **moderate** evidence ($p<0.10$) of positive correlation between $u$ and $\nu$ in equations [-@eq-iv14] and [-@eq-iv15].
+
+```{r}
+# 1st stage: reduced form
+stage1 <- lm(educ ~ exper + I(exper^2) + motheduc + fatheduc,
+             data = oursample); summary(stage1)
+```
+
+```{r}
+objects(stage1)
+```
+
+```{r}
+# 2nd stage
+stage2 <- lm(log(wage) ~ educ + exper + I(exper^2)
+             + residuals(stage1), data = oursample)
+```
+
+```{r}
+# Results including t tests
+coeftest(stage2)
+```
+
+## Testing overidentifying restrictions
+
+```{r}
+# IV regression
+res.2sls <- ivreg(log(wage) ~ educ + exper + I(exper^2)
+                         | exper + I(exper^2) + motheduc + fatheduc,
+                         data = oursample); summary(res.2sls)
+```
+
+```{r}
+# Auxiliary regression
+res.aux <- lm(resid(res.2sls) ~ exper + I(exper^2) +
+              motheduc + fatheduc,
+              data = oursample)
+```
+
+```{r}
+# Computations for the test
+r2 <- summary(res.aux)$r.squared; r2
+n <- nobs(res.aux); n
+teststat <- n * r2; teststat
+pval <- 1 - pchisq(teststat, 1); pval
+```

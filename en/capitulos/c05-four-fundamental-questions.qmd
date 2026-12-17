@@ -1,0 +1,59 @@
+# The Four Fundamental Questions of Applied Economics
+
+The next step is to understand and apply the four fundamental questions of applied econometrics. We first present the questions that every empirical economist should ask when structuring a rigorous study. Each of them is then discussed in more detail.
+
+In this part, we seek to understand the role of ideal experiments and, above all, what is meant by an ideal experiment. This concept is fundamental for defining the identification strategy, because it helps us recognise the limitations inherent in the methodology applied in econometric modelling.
+
+We also seek to understand better the types of data, their advantages, their disadvantages and their limitations. It is worth recalling the saying attributed to Deming: *"In God we trust; all others must bring data."* As already stressed, however, not just any data will do. We need good data, with properties suited to the research question, to build knowledge on robust statistical evidence.
+
+@angrist2015mastering summarised four fundamental questions, or frequently asked questions, of applied economics. These questions help to structure a rigorous econometric study.
+
+The first question is: what is the causal relationship of interest? Knowing how to ask a good question is often more important than knowing how to apply a sophisticated technique. The empirical economist's role is to formulate relevant causal questions that can guide the construction of good models, the choice of data, the definition of the identification strategy and the interpretation of results.
+
+The second question is: what would the ideal experiment be? This question is thought-provoking because, in most real applications, the researcher will not be able to reproduce the ideal design. The world is the laboratory and people are the subjects of analysis. In general, there is neither a controlled laboratory nor perfect experimental conditions. The econometrician's role is therefore to get as close as possible to the logic of an ideal experiment.
+
+It is important for the empirical economist to be able to imagine, conceptually, what the ideal experiment would be in the absence of financial, technical, institutional or ethical constraints. This exercise creates a benchmark for assessing what is, and what is not, possible with the data available.
+
+The third question is: what is the identification strategy? There are different ways of defining this expression, which frequently appears in scientific papers. In simple terms, the identification strategy is the set of arguments, assumptions and procedures that allows us to use data, often observational, to approximate the logic of an ideal experiment and support a causal interpretation.
+
+So, first we need to know which causal question we want to answer. Next, we need to imagine the ideal experiment. From there, we must define the best possible empirical implementation strategy, given the constraints of the available data. The search for a robust and feasible identification strategy is one of the great challenges facing the modern econometrician.
+
+The fourth question is: what is the mode of inference? This means deciding which procedures of inferential statistics will be used to analyse rigorously the results of the estimated models.
+
+At this stage, the researcher must decide how to handle the uncertainty attached to the estimates. This includes the choice of standard errors, which may be conventional, robust, clustered or adjusted in other ways, depending on the structure of the data and the assumptions about the error term. The aim is to assess how reliable the results are and how precise the estimates are.
+
+These four questions should guide econometric analysis and be part of any project aimed at estimating causal relationships that are robust, reliable and useful in practice.
+
+John Tukey's famous remark fits well here: it is far better to have an approximate answer to the right question than an exact answer to the wrong one. An empirical economist must be able to formulate good causal questions. These questions guide the construction of the ideal experiment, the choice of data, the design of the identification strategy and the definition of the mode of inference. On that basis, it becomes possible to produce statistically and theoretically reliable evidence on causal relationships.
+
+## The identification strategy and the role of the ideal experiment
+
+Still on the subject of ideal experiments and identification strategies, we may ask: is descriptive research useless? No. It has its uses. Descriptive and correlational analyses are important and often represent the first step in building empirical knowledge.
+
+A classic example is the Phillips curve in macroeconomics. In the 1950s, Phillips drew a scatter diagram of data and found a negative association between unemployment and inflation. This relationship was studied over the years, formalised theoretically and tested empirically with different models and methods.
+
+Descriptive analysis can therefore open up a field of research. However, when the research question is causal, the core of econometric analysis must be the investigation of cause-and-effect relationships.
+
+In real econometric studies, the ideal experiment is hypothetical, but it helps us understand the limitations of the identification strategy used to isolate the causal effect.
+
+It is also important to reflect on the role of the empirical economist. Besides technical ability, it is necessary to recognise the limitations of the identification strategy and to avoid conclusions stronger than those supported by the data and the method. One should not draw conclusions as if an ideal controlled experiment had been carried out when, in fact, the analysis was conducted with observational data and identification methods that rest on assumptions.
+
+Even when there is statistical evidence compatible with a causal interpretation, there may be weaknesses. Every methodological choice involves trade-offs. Methods have their own advantages, limitations and assumptions. The econometrician's role is to make the best possible choice, given the methodological constraints, the data available and the research question.
+
+When investigating, for example, the effect of the unemployment rate on the crime rate, we need to build an identification strategy that takes into account variables relevant to determining crime, such as income inequality, poverty, income, education, public security spending, the presence of firearms, the age structure, urbanisation and other factors. Even so, the study will have limitations, and acknowledging them is an essential part of the ethics of empirical work.
+
+In short, the identification strategy consists of using data, often observational, to approximate the comparison that an ideal experiment would provide. It must also be borne in mind that observational data may contain measurement errors, selection problems, omissions, methodological changes and coverage limitations. The statistical quality of the data is decisive.
+
+How do we move from theory to practice? The four questions work as a guide. First, we define which causal hypothesis is being investigated. Then we imagine the ideal experiment. Next, we choose the identification strategy compatible with the available data. Finally, we define the appropriate mode of inference to assess the uncertainty of the estimates. This path makes it possible to turn a theoretical question into a structured, estimable and scientifically defensible empirical analysis.
+
+## Common strategies and methods in applied econometrics
+
+Choosing the identification strategy is a fundamental step in any applied econometrics study. One of the most common strategies is to use regression models that control for relevant observable variables. In this case, the idea is to compare units that differ in the explanatory variable of interest but are similar in other factors that may affect the outcome under analysis.
+
+However, controlling for observable variables does not mean including any set of controls in the model. We need to select variables that are theoretically relevant and empirically suited to the research question. The inclusion of controls should be guided by theory, institutional knowledge and an understanding of the data-generating process.
+
+Only unobserved factors, or factors not included in the model, that do not compromise the identification of the effect of interest should remain in the regression error term. In econometric terms, for the causal interpretation to be defensible, these factors cannot be systematically correlated with the explanatory variable of interest once the relevant controls are taken into account. The central problem, therefore, is not simply leaving variables in the error term, since this will always happen. The problem is leaving in the error term relevant variables that are correlated with the explanatory variable of interest and that also affect the dependent variable.
+
+This is the logic of omitted variable bias. When a relevant variable is omitted and is associated with both the regressor of interest and the outcome under analysis, the estimate may capture not only the effect of the explanatory variable but also part of the effect of the omitted variable. In that case, the comparison no longer plausibly satisfies the *ceteris paribus* condition.
+
+For this reason, regression with controls is a useful strategy, but it depends on strong assumptions. It is most defensible when one can argue that, after controlling for the relevant observable factors, the remaining differences between the units compared are not systematically associated with the treatment, the exposure or the explanatory variable of interest. When this assumption is not plausible, more robust identification strategies are needed, such as panel data models, differences-in-differences, instrumental variables, regression discontinuity, matching or synthetic control, depending on the research question, the data available and the empirical design.

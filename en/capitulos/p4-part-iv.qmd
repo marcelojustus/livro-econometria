@@ -1,0 +1,7 @@
+# Part IV — Alternative Estimation Methods {.unnumbered}
+
+This part of the book presents alternative estimation methods for situations in which some of the classical assumptions of the regression model do not hold, above all because of endogenous regressors and unobserved individual heterogeneity.
+
+We first present instrumental variables estimation, which makes it possible to deal with different sources of endogeneity, such as omitted relevant variables, simultaneity and measurement error. We then turn to regression models with panel data, with an emphasis on fixed and random effects models and on the assumptions about unobserved individual heterogeneity that justify the use of each. Finally, we study dynamic panel data models and their estimation by the generalised method of moments (GMM).
+
+As in the previous parts of the book, the focus is on the motivations for using each method, the assumptions on which they rest, the statistical properties of the estimators and their limitations in empirical research.

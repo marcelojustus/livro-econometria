@@ -1,0 +1,142 @@
+---
+project:
+  type: default
+title: "Principles of Econometrics"
+pagetitle: "Principles of Econometrics — Marcelo Justus (Unicamp)"
+subtitle: "Version 3.0"
+author:
+  - name: Marcelo Justus
+    url: https://www.marcelojustus.com/
+    affiliation: Institute of Economics, University of Campinas (Unicamp)
+description: "Free online textbook of applied econometrics with R by Marcelo Justus (Institute of Economics, Unicamp), English edition of Princípios de Econometria: causality, probability, estimation, asymptotic theory, inference, regression, instrumental variables and panel data, with R simulations and PNAD Contínua examples."
+google-scholar: true
+citation:
+  type: book
+  issued: 2026-05-30
+  url: https://marcelojustus.github.io/livro-econometria/en/
+appendix-cite-as: false
+date: "2026-05-30"
+lang: en
+bibliography: ../referencias/referencias.bib
+csl: ../referencias/apa.csl
+link-citations: true
+nocite: |
+  @angrist2009mostly, @gujarati2006econometria, @hanck2018econometrics,
+  @hoffmann2006regressao, @kerns2018probability, @kleiber2008applied,
+  @maia2017econometria, @vasconcellos2000manual,
+  @alonso-borrego-arellano-1999, @amemiya-1971, @anderson-hsiao-1981, @anderson-hsiao-1982,
+  @arellano-1987, @arellano-bond-1991, @arellano-bover-1995, @blundell-bond-1998,
+  @breusch-pagan-1980, @croissant-millo-2008, @croissant-millo-2019, @hansen-1982,
+  @hausman-1978, @holtz-eakin-newey-rosen-1988, @honda-1985, @justus-2021,
+  @king-wu-1997, @mundlak-1978, @nerlove-1971, @nickell-1981,
+  @roodman-2009, @sargan-1958, @swamy-arora-1972, @wallace-hussain-1969,
+  @windmeijer-2005, @wooldridge-2002
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-location: left
+    number-sections: true
+    css: ../estilo/styles.css
+    embed-resources: false
+    include-in-header:
+      text: |
+        <link rel="icon" type="image/svg+xml" href="../icones/favicon.svg" data-external="1">
+        <link rel="icon" type="image/png" sizes="48x48" href="../icones/favicon-48.png" data-external="1">
+        <link rel="icon" href="../icones/favicon.ico" sizes="any" data-external="1">
+        <link rel="apple-touch-icon" href="../icones/apple-touch-icon.png" data-external="1">
+        <meta name="keywords" content="econometrics, applied econometrics, econometrics textbook, econometrics with R, causal inference, impact evaluation, regression analysis, instrumental variables, panel data, fixed effects, random effects, dynamic panel, GMM, maximum likelihood, potential outcomes, asymptotic theory, law of large numbers, central limit theorem, consistency, asymptotic normality, ordinary least squares, OLS, Monte Carlo simulation, R, Unicamp, Marcelo Justus, Principles of Econometrics, Princípios de Econometria">
+        <meta name="robots" content="index, follow, max-image-preview:large">
+        <link rel="canonical" href="https://marcelojustus.github.io/livro-econometria/en/" data-external="1">
+        <link rel="alternate" hreflang="pt-BR" href="https://marcelojustus.github.io/livro-econometria/" data-external="1">
+        <link rel="alternate" hreflang="en" href="https://marcelojustus.github.io/livro-econometria/en/" data-external="1">
+        <link rel="alternate" hreflang="x-default" href="https://marcelojustus.github.io/livro-econometria/" data-external="1">
+        <meta property="og:type" content="book">
+        <meta property="og:locale" content="en_US">
+        <meta property="og:locale:alternate" content="pt_BR">
+        <meta property="og:site_name" content="Principles of Econometrics">
+        <meta property="og:title" content="Principles of Econometrics — applied econometrics with R | Marcelo Justus (Unicamp)">
+        <meta property="og:description" content="Free online textbook of applied econometrics with R by Marcelo Justus (Institute of Economics, Unicamp). English edition of Princípios de Econometria.">
+        <meta property="og:url" content="https://marcelojustus.github.io/livro-econometria/en/">
+        <meta property="og:image" content="https://marcelojustus.github.io/livro-econometria/imagens/capa.png">
+        <meta name="twitter:card" content="summary_large_image">
+        <script type="application/ld+json">
+        {"@context": "https://schema.org", "@graph": [{"@type": "Book", "@id": "https://marcelojustus.github.io/livro-econometria/en/#book", "name": "Principles of Econometrics", "alternateName": "Princípios de Econometria", "bookEdition": "Version 3.0 (English edition)", "bookFormat": "https://schema.org/EBook", "inLanguage": "en", "url": "https://marcelojustus.github.io/livro-econometria/en/", "image": "https://marcelojustus.github.io/livro-econometria/imagens/capa.png", "description": "Free online textbook of applied econometrics with R by Marcelo Justus (Institute of Economics, Unicamp). English edition of Princípios de Econometria.", "isAccessibleForFree": true, "learningResourceType": "Textbook", "about": ["Econometrics", "Statistics", "Causal inference", "Regression analysis", "Panel data", "R programming language"], "translationOfWork": {"@type": "Book", "@id": "https://marcelojustus.github.io/livro-econometria/#livro", "name": "Princípios de Econometria", "inLanguage": "pt-BR", "url": "https://marcelojustus.github.io/livro-econometria/"}, "author": {"@type": "Person", "@id": "https://marcelojustus.github.io/livro-econometria/#marcelo-justus", "name": "Marcelo Justus", "url": "https://www.marcelojustus.com/", "jobTitle": "Associate Professor", "affiliation": {"@type": "Organization", "name": "Institute of Economics, University of Campinas (Unicamp)", "url": "https://www.eco.unicamp.br/"}, "sameAs": ["https://www.marcelojustus.com/", "https://pesquisa.ie.unicamp.br/profissional/marcelo-justus/"]}}]}
+        </script>
+        <script>
+          /* Formulas are typeset page by page, when each page is opened (see leitura.js). */
+          window.MathJax = { startup: { typeset: false } };
+        </script>
+        <script src="../scripts/idioma.js" data-external="1"></script>
+        <script src="../scripts/leitura.js" data-external="1"></script>
+        <script src="../scripts/anotacoes.js" data-external="1"></script>
+execute:
+  warning: false
+  message: false
+---
+
+<nav id="meu-header">
+  <button id="botao-leitura">
+    📖 Reading mode
+  </button>
+
+  <div class="header-titulo">
+  </div>
+
+  <button id="botao-pdf" type="button" title="Create a PDF of the whole book">
+    Download PDF
+  </button>
+
+</nav>
+
+{{< include capitulos/00a-cover.qmd >}}
+
+{{< include capitulos/00b-about-the-author.qmd >}}
+
+{{< include capitulos/00-preface.qmd >}}
+
+{{< include capitulos/00-english-edition.qmd >}}
+
+{{< include capitulos/p1-part-i.qmd >}}
+
+{{< include capitulos/c01-introduction.qmd >}}
+
+{{< include capitulos/c02-the-nature-of-econometrics.qmd >}}
+
+{{< include capitulos/c03-correlation-versus-causation.qmd >}}
+
+{{< include capitulos/c04-the-nature-of-data.qmd >}}
+
+{{< include capitulos/c05-four-fundamental-questions.qmd >}}
+
+{{< include capitulos/c06-role-of-the-econometrician-and-ethics.qmd >}}
+
+{{< include capitulos/p2-part-ii.qmd >}}
+
+{{< include capitulos/c07-probability-distributions.qmd >}}
+
+{{< include capitulos/c08-parameter-estimation.qmd >}}
+
+{{< include capitulos/c09-asymptotic-theory.qmd >}}
+
+{{< include capitulos/c10-statistical-inference.qmd >}}
+
+{{< include capitulos/p3-part-iii.qmd >}}
+
+{{< include capitulos/c11-ideal-experiment.qmd >}}
+
+{{< include capitulos/c12-regression-fundamentals.qmd >}}
+
+{{< include capitulos/c12b-regression-pnadc.qmd >}}
+
+{{< include capitulos/p4-part-iv.qmd >}}
+
+{{< include capitulos/c13-instrumental-variables.qmd >}}
+
+{{< include capitulos/c14-panel-data.qmd >}}
+
+{{< include capitulos/z1-ai-statement.qmd >}}
+
+{{< include capitulos/z2-references.qmd >}}
+
+{{< include capitulos/z3-podcast.qmd >}}

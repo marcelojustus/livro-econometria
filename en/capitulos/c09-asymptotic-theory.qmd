@@ -1,0 +1,723 @@
+# Asymptotic Theory Applied to Econometrics {#sec-asymptotic-theory}
+
+**Packages used in this chapter.** The simulations and figures use the `tidyverse` (which bundles, among others, `ggplot2`, `dplyr` and `tibble`) and `gridExtra` (to place two figures side by side), both loaded in the block below.
+
+```{r}
+#| code-fold: true
+#| code-summary: "Show packages used in this chapter"
+
+packages <- c("tidyverse", "gridExtra")
+
+for (package in packages) {
+  if (!requireNamespace(package, quietly = TRUE)) {
+    install.packages(package, dependencies = TRUE)
+  }
+  library(package, character.only = TRUE)
+}
+```
+
+There are two approaches to characterising sampling distributions: the exact approach (or finite-sample distribution) and the approximate approach (or asymptotic distribution). In the first, which is rarely feasible in practice, the aim is to derive the sampling distribution for any sample size $n$. This approach is only possible when the population distribution of the random variable under analysis is known. For example, if
+
+$$
+X \sim \mathcal{N}(\mu,\sigma^2)
+$$
+
+then
+
+$$
+\bar X \sim \mathcal{N}\left(\mu,\frac{\sigma^2}{n}\right)
+$$
+
+In practice, however, we almost always rely on asymptotic theory for an approximate approach. The two fundamental theorems of the asymptotic approach are the Law of Large Numbers (LLN) and the Central Limit Theorem (CLT).
+
+## Law of Large Numbers (LLN)
+
+Let $X_1, X_2, \ldots, X_n$ be a sequence of iid random variables with $E(X_i) = \mu$ and $\operatorname{Var}(X_i) = \sigma^2 < \infty$. Then the sample mean,
+
+$$
+\bar{X}_{n} = \frac{1}{n}\sum_{i=1}^{n} X_i,
+$$
+
+converges in probability to $\mu$:
+
+$$
+\bar{X}_n \xrightarrow{p} \mu
+\qquad \text{as } n \to \infty.
+$$
+
+Therefore, the sample mean **converges in probability** to the population mean. This means that the larger the sample, the closer the sample mean gets to the population mean.
+
+We generate 10,000 observations of a random variable with an exponential distribution and population mean equal to 1. We then compute sample means for $n = 1, 2, \ldots, 10{,}000$. We want to visualise the convergence to the true value predicted by the LLN.
+
+We expect the sample mean to approach the population mean as the sample size increases.
+
+```{r}
+set.seed(2025)
+
+# Simulating the population
+
+x <- rexp(10000, rate = 1)
+
+# Cumulative sample mean
+
+df <- tibble(
+  n = seq_along(x),
+  sample_mean = cumsum(x) / n,
+  population_mean = 1
+)
+
+# Figure
+
+ggplot(df, aes(x = n)) +
+geom_line(aes(y = sample_mean, color = "Sample mean")) +
+geom_hline(aes(yintercept = 1, color = "Population mean")) +
+scale_color_manual(
+  name = NULL,
+  values = c("Sample mean" = "blue", "Population mean" = "red")
+) +
+labs(
+  title = "Convergence of the sample mean to the population\nmean (exponential with mean = 1)",
+  x = "Sample size (n)",
+  y = expression(bar(X))
+) +
+theme_minimal() +
+theme(legend.position = "top")
+```
+
+The simulation reveals the theoretical asymptotic behaviour predicted by the LLN. The sample mean $\bar{X}_n$ (blue line) clearly converges to the population mean (red line) as the sample size $n$ increases.
+
+It is important to stress that asymptotic convergence is the basis of the consistency property of estimators built on sample means, such as the ordinary least squares estimators and others widely used in econometrics.
+
+Now consider a random variable $X_i \sim \operatorname{Bernoulli}(p)$, with $E(X_i) = p = 0.5$ and $\operatorname{Var}(X_i) = p(1-p) = 0.25$. We will simulate tossing a fair (that is, unbiased) coin $n$ times. We define $X_i = 1$ if the outcome of the $i$-th toss is "heads" and $X_i = 0$ otherwise (that is, heads = 1, tails = 0).
+
+By tossing the coin repeatedly, we generate independent and identically distributed Bernoulli random variables. Note that, for each $n$, the sum $S_n$ is a sequence of random variables with a Binomial $(n,p)$ distribution. The sum of these tosses is given by
+
+$$
+S_n = \sum_{i=1}^{n} X_i \sim \operatorname{Binomial}(n,p)
+$$
+
+that is, it has mean $E(S_n) = np$ and variance $\operatorname{Var}(S_n) = np(1-p)$. At each new trial (toss), the proportion of heads observed (which is a sample mean) is obtained as:
+
+$$
+\bar{X}_n = \frac{S_n}{n} = \frac{1}{n}\sum_{i=1}^{n}X_i.
+$$
+
+Based on the LLN, we expect that
+
+$$
+\bar{X}_n \xrightarrow{p} p
+\qquad \text{as } n \to \infty,
+$$
+
+that is, the sample mean converges in probability to the true value of $p$ as the number of tosses grows.
+
+```{r}
+set.seed(2025) # reproducibility
+
+# Simulating the tosses
+
+N <- 10000
+tosses <- sample(c(0, 1), size = N, replace = TRUE)
+
+# Cumulative proportion of heads
+
+df <- tibble(
+  n = seq_len(N),
+  Rn = cumsum(tosses) / n
+)
+
+# Figure
+
+ggplot(df, aes(x = n)) +
+  geom_line(aes(y = Rn, color = "Cumulative proportion")) +
+  geom_hline(aes(yintercept = 0.5, color = "Expected value (p = 0.5)")) +
+  scale_color_manual(
+    name = NULL,
+    values = c("Cumulative proportion" = "blue", "Expected value (p = 0.5)" = "red")
+  ) +
+  labs(
+    title = "Convergence of the proportion of heads in tosses of a \nfair coin",
+    x = "Number of tosses (n)",
+    y = expression(R[n])
+  ) +
+  theme_minimal() +
+  theme(legend.position = "top")
+```
+
+## Central Limit Theorem (CLT)
+
+As the sample size increases, regardless of the distribution of the population data, the sampling distribution of $\bar{X}$ gets ever closer to a Normal distribution. This result, fundamental to econometric analysis, is known as the Central Limit Theorem (CLT).
+
+For simple random samples $(X_1,\ldots,X_n)$ drawn from the same population, characterised by mean $\mu$ and finite variance $\sigma^2$ (that is, $\sigma^2 < \infty$), the sampling distribution of the mean $\bar{X}$ approaches, for sufficiently large $n$, a Normal distribution with mean $\mu$ and variance $\sigma^2/n$.
+
+In short,
+
+$$
+\bar{X} \sim \mathcal{N}\left(\mu,\frac{\sigma^2}{n}\right)
+\qquad \text{as } n \to \infty.
+$$
+
+We can also state the CLT in terms of a standardised random variable $X$, which converges in distribution to a Standard Normal, given by
+
+$$
+Z = \frac{\bar{X}-\mu}{\sigma/\sqrt{n}}
+\xrightarrow{d}
+\mathcal{N}(0,1)
+$$
+
+Equivalently,
+
+$$
+Z = \frac{\sqrt{n}\left(\bar{X}-\mu\right)}{\sigma}
+\xrightarrow{d}
+\mathcal{N}(0,1)
+$$
+
+This means that the standardised sample mean converges in distribution to a Standard Normal as $n \to \infty$.
+
+Now consider the random variable defined by $e = \bar{X} - \mu$, called the sampling error of the mean. By the CLT, the distribution of $e$ approaches a Normal with mean zero and variance $\sigma^2/n$, such that
+
+$$
+\frac{\sqrt{n}\,e}{\sigma}
+\xrightarrow{d}
+\mathcal{N}(0,1)
+$$
+
+These corollaries, which are essentially consequences of the CLT, are the basis for hypothesis testing and for building confidence intervals for the parameters of econometric models.
+
+In summary, the CLT states that the distribution of $\bar{X}$ approaches the Normal as the sample size grows, so that $\bar{X}$ converges in distribution as $n$ tends to infinity.
+
+Note that if the random variable follows a Normal distribution in the population, then $\bar{X}$ will follow an exact Normal distribution, because a linear combination of independent Normal random variables is also Normally distributed. When the population is Normal, the sample mean converges quickly.
+
+On the other hand, if the population data depart strongly from normality, convergence tends to be slower. In most practical applications, samples with at least 50 observations already yield good approximations by the Normal distribution.
+
+We know that a random variable $X_i \sim \operatorname{Bernoulli}(p)$ has $E(\bar{X}) = p$ and $\operatorname{Var}(\bar{X}) = \frac{p(1-p)}{n}$. Hence, by the CLT,
+
+$$
+\frac{\bar{X}-p}{\sqrt{p(1-p)}}
+\xrightarrow{d}
+\mathcal{N}(0,1).
+$$
+
+We will simulate the standardised sample mean of a Bernoulli variable, with parameter $p = 0.5$, for six increasing sample sizes: $n = 10, 20, 30, 40, 50, 100$.
+
+The aim is to compare the empirical density of the standardised sample means with the density of the Standard Normal, so as to visualise the approximation predicted by the CLT.
+
+```{r}
+set.seed(2025) # reproducibility
+
+# Parameters
+reps <- 10000
+sample_sizes <- c(10, 20, 30, 40, 50, 100)
+p <- 0.5
+sigma <- sqrt(p * (1 - p))
+
+# List to store the results
+results_list <- vector("list", length(sample_sizes))
+
+# Simulating the standardised means
+for (j in seq_along(sample_sizes)) {
+
+  n <- sample_sizes[j]
+
+  # Generating the sample means
+  means <- replicate(
+    reps,
+    mean(rbinom(n, size = 1, prob = p))
+  )
+
+  # Standardisation
+  z <- sqrt(n) * (means - p) / sigma
+
+  # Storage
+  results_list[[j]] <- data.frame(
+    z = z,
+    n = factor(
+      n,
+      levels = sample_sizes,
+      labels = paste0("n = ", sample_sizes)
+    )
+  )
+}
+
+# Combining the results
+results <- do.call(
+  rbind,
+  results_list
+)
+
+# Probability densities
+ggplot(results, aes(x = z)) +
+  geom_histogram(
+    aes(y = after_stat(density)),
+    bins = 40,
+    fill = "lightgoldenrod1",
+    color = "gray40"
+  ) +
+  stat_function(
+    fun = dnorm,
+    args = list(mean = 0, sd = 1),
+    color = "red",
+    linewidth = 0.9,
+    linetype = "dashed"
+  ) +
+  facet_wrap(~n, ncol = 3) +
+  labs(
+    title = "Asymptotic distribution of the standardised sample mean of a Bernoulli r.v.",
+    x = NULL,
+    y = "Density"
+  ) +
+  theme_minimal()
+```
+
+As predicted by the CLT, the distribution of the standardised sample mean $Z_n$ of the Bernoulli variable gets ever closer to the Standard Normal distribution $\mathcal{N}(0,1)$ as the sample size $n$ grows.
+
+Note that the approximation already holds even with small samples and becomes visually almost perfect from a sample size of $n = 50$. This confirms, empirically, the validity of the CLT.
+
+This important theorem of statistics justifies the use of the Normal distribution as the basis for statistical inference, even when the original variable has another probability distribution, provided the sample used to estimate the parameter is large enough.
+
+## Applications in Econometrics
+
+**Consistency of estimators**
+
+Let the population function of the classical linear regression model (CLRM) be given by
+
+$$
+Y = \beta_0 + \beta_1 X_1 + \cdots + \beta_j X_j + u,
+\qquad
+u \sim \mathcal{N}(0,\sigma^2)\ \text{iid}.
+$$
+
+The OLS estimators $\hat{\beta}_j$ ($j = 1,2,\ldots,k$) are functions of sample means. Hence, under some CLRM assumptions, the LLN states that
+
+$$
+\hat{\beta}_j \xrightarrow{p} \beta_j
+$$
+
+That is, the estimator converges in probability to the true value of the parameter as $n$ tends to infinity.
+
+**Asymptotic normality**
+
+Under some CLRM assumptions, the CLT ensures that
+
+$$
+\sqrt{n}\left(\hat{\beta}_j-\beta_j\right)
+\xrightarrow{d}
+\mathcal{N}\left(0,\sigma^2_{\hat{\beta}_j}\right)
+$$
+
+which is the basis for hypothesis tests and confidence intervals for the parameters, assuming that the estimator follows an approximately Normal distribution.
+
+**Practice with R: estimation and inference on the parameters of a linear regression model**
+
+Consider the following population linear regression function:
+
+$$
+Y = \beta_0 + \beta_1 X + u
+$$
+
+where the variable $X$ follows a Uniform distribution with mean 0 and standard deviation 20. Suppose that $u$ is Normally distributed with mean zero and standard deviation equal to 2. Suppose a situation in which we know the true parameters of the model: $\beta_0 = -2$ and $\beta_1 = 3.5$.
+
+Based on our knowledge of the distributions and the parameters, we will simulate 10,000 observations from the population of $X$ and $Y$. We will then use the OLS estimators $\hat{\beta}_0$ and $\hat{\beta}_1$ to estimate the parameters $\beta_0$ and $\beta_1$ of the population regression function.
+
+The aim is to compare the OLS estimates with the true population parameters. Note that, in this simulation, we know the parameters. In econometric practice, they are unknown, and our main goal is to estimate them robustly.
+
+```{r}
+set.seed(2025)
+
+# Parameters
+
+n <- 10000
+beta_0 <- -2
+beta_1 <- 3.5
+
+# Simulating the population data
+
+x <- runif(n, 0, 20)
+y <- beta_0 + beta_1 * x + rnorm(n, 0, 2)
+
+# Linear regression analysis
+
+model <- lm(y ~ x) # OLS estimation
+summary(model) # main regression results
+confint(model, level = 0.99) # 99% CI
+```
+
+Note that the OLS estimator estimated the true parameters of the model with good precision, with intercept and slope equal to $-2$ and $3.5$, respectively. Note that the confidence intervals are narrow, reflecting the precision and accuracy of the estimators, which was expected because we know the population regression function used to specify the sample regression function.
+
+In other words, there is no specification error, either functional or related to the variables, in the population model. Next, we build the empirical density curve of the errors from the regression residuals. As can be seen, the assumption of normally distributed errors is supported, which was also expected, given that we simulated errors with an exact Normal distribution.
+
+```{r}
+# Empirical density of the residuals and theoretical Normal curve
+ggplot(data = tibble(residuals = resid(model)), aes(x = residuals)) +
+  geom_density(aes(color = "Empirical density"), fill = "skyblue", alpha = 0.6) +
+  stat_function(
+    fun = dnorm,
+    args = list(mean = 0, sd = 2),
+    aes(color = "Theoretical Normal curve"),
+    linetype = "dashed",
+    linewidth = 1.2
+  ) +
+  scale_color_manual(
+    name = NULL,
+    values = c("Empirical density" = "blue", "Theoretical Normal curve" = "red")
+  ) +
+  labs(
+    title = "Density of the residuals vs. theoretical Normal curve N(0, 2²)",
+    x = "Model residuals",
+    y = "Density"
+  ) +
+  theme_minimal() +
+  theme(legend.position = "top")
+```
+
+It is important to stress the asymptotic normality of the OLS estimators, that is,
+
+$$
+\hat{\beta}_j \approx \mathcal{N}\left(\beta_j,\operatorname{Var}(\hat{\beta}_j)\right)
+$$
+
+In large samples, this result does not depend on the assumption that the errors are Normally distributed. By the CLT, the distribution of the estimators asymptotically approaches the Normal, that is, it converges in distribution to a Normal when $n$ is sufficiently large.
+
+The assumption that the errors of the linear regression model follow a Normal distribution is needed only to establish the exact distribution of the estimators in small samples; it is not needed for asymptotic inference. In practice, by the CLT, the OLS estimators converge in distribution to a Normal even when the errors are not Normally distributed.
+
+In this simulation, in which the errors were generated from a Normal distribution, we expect that, under some assumptions (discussed later in this course), the OLS estimators follow an approximately Normal distribution.
+
+We can check this result, expected from the CLT, by building the probability density curves of the estimators $\hat{\beta}_0$ and $\hat{\beta}_1$.
+
+```{r}
+set.seed(2025) # reproducibility
+
+# Population parameters
+
+N <- 10000
+
+x <- runif(N, 0, 20)
+u <- rnorm(N, sd = 10) # Normally distributed error
+y <- -2 + 3.5 * x + u
+
+pop <- tibble(
+  x = x,
+  y = y,
+  u = u
+)
+
+# Simulation parameters
+
+n <- 100
+reps <- 1000
+
+# Theoretical variance of the estimators
+
+x_mean <- mean(x)
+x_var <- var(x)
+
+H <- 1 - x_mean / mean(x^2) * x
+
+var_b0 <- var(H * u) / (n * mean(H^2)^2)
+
+var_b1 <- var((x - x_mean) * u) / (n * x_var^2)
+
+# Vectors to store the estimates
+
+beta0 <- numeric(reps)
+beta1 <- numeric(reps)
+
+# Simulating 1,000 samples of size n
+
+for (i in 1:reps) {
+
+  sample_i <- dplyr::slice_sample(pop, n = n)
+
+  model <- lm(y ~ x, data = sample_i)
+
+  coefs <- coef(model)
+
+  beta0[i] <- coefs[1]
+  beta1[i] <- coefs[2]
+}
+
+# Simulation data
+
+results <- tibble(
+  beta0 = beta0,
+  beta1 = beta1
+)
+
+# Empirical density of beta_0
+
+b0 <- ggplot(results, aes(x = beta0)) +
+
+  geom_histogram(
+    aes(y = after_stat(density)),
+    bins = 50,
+    fill = "lightblue",
+    color = "white"
+  ) +
+
+  stat_function(
+    fun = dnorm,
+    args = list(
+      mean = -2,
+      sd = sqrt(var_b0)
+    ),
+    color = "red",
+    linetype = "dashed",
+    linewidth = 0.9
+  ) +
+
+  labs(
+    title = expression(
+      paste("Empirical distribution of ", hat(beta)[0])
+    ),
+    x = expression(hat(beta)[0]),
+    y = "Density"
+  ) +
+
+  theme_minimal()
+
+# Empirical density of beta_1
+
+b1 <- ggplot(results, aes(x = beta1)) +
+
+  geom_histogram(
+    aes(y = after_stat(density)),
+    bins = 50,
+    fill = "lightgreen",
+    color = "white"
+  ) +
+
+  stat_function(
+    fun = dnorm,
+    args = list(
+      mean = 3.5,
+      sd = sqrt(var_b1)
+    ),
+    color = "red",
+    linetype = "dashed",
+    linewidth = 0.9
+  ) +
+
+  labs(
+    title = expression(
+      paste("Empirical distribution of ", hat(beta)[1])
+    ),
+    x = expression(hat(beta)[1]),
+    y = "Density"
+  ) +
+
+  theme_minimal()
+
+# Displaying both figures
+
+grid.arrange(
+  b0,
+  b1,
+  ncol = 2
+)
+```
+
+We can also simulate samples of different sizes drawn from the same population to observe empirically the consistency property of the OLS estimators.
+
+Note that, in this simulation, we ensure that the OLS estimator is unbiased, because the model is correctly specified and corresponds exactly to the population regression function. Thus, the fundamental CLRM assumption is satisfied, that is, $E(u \mid X) = 0$ (the conditional mean of the error is zero).
+
+We expect to observe $E(\hat{\beta}_1) = \beta_1 = 3.5$ for any sufficiently large $n$. Moreover, by the LLN, we expect the variance of $\hat{\beta}_j$ to decrease as $n$ grows, that is, the distribution of $\hat{\beta}_j$ to concentrate ever more closely around $\beta_1$.
+
+```{r}
+set.seed(2025) # reproducibility
+
+# Population
+
+N <- 10000
+
+x <- runif(N, 0, 20)
+u <- rnorm(N, sd = 10)
+y <- -2 + 3.5 * x + u
+
+pop <- tibble(
+  x = x,
+  y = y
+)
+
+# Simulation parameters
+
+reps <- 1000
+sizes <- c(100, 250, 1000, 3000)
+
+# Function to simulate beta_1
+
+beta1 <- function(n) {
+
+  estimates <- numeric(reps)
+
+  for (i in 1:reps) {
+
+    sample_i <- dplyr::slice_sample(pop, n = n)
+
+    model <- lm(y ~ x, data = sample_i)
+
+    estimates[i] <- coef(model)[2]
+  }
+
+  return(estimates)
+}
+
+# List to store the results
+
+results_list <- vector("list", length(sizes))
+
+# Simulations for all sample sizes
+
+for (j in seq_along(sizes)) {
+
+  n <- sizes[j]
+
+  results_list[[j]] <- tibble(
+    beta1 = beta1(n),
+    n = factor(
+      paste0("n = ", n),
+      levels = paste0("n = ", sizes)
+    )
+  )
+}
+
+# Combining the results
+
+results <- do.call(
+  rbind,
+  results_list
+)
+
+# Empirical distributions
+
+ggplot(results, aes(x = beta1)) +
+
+  geom_density(
+    fill = "lightblue",
+    alpha = 0.4,
+    color = "blue"
+  ) +
+
+  geom_vline(
+    xintercept = 3.5,
+    color = "red",
+    linetype = "dashed"
+  ) +
+
+  facet_wrap(
+    ~n,
+    ncol = 2
+  ) +
+
+  labs(
+    title = expression(
+      paste(
+        "Consistency of ",
+        hat(beta)[1],
+        ": convergence in probability to ",
+        beta[1]
+      )
+    ),
+    x = expression(hat(beta)[1]),
+    y = "Density"
+  ) +
+
+  theme_minimal()
+```
+
+Now let us check whether the CLT, when applied to the estimators, holds empirically even when the model errors are not Normally distributed. We want to see whether the distribution of $\hat{\beta}_j$ does in fact converge to the Normal distribution as the sample size increases, even when the errors follow another probability distribution.
+
+We will repeatedly simulate the estimator $\hat{\beta}_1$ of a simple linear regression model in which the errors $u$ follow an exponential, that is, non-Normal, distribution. Specifically, we will estimate the regression model $Y = \beta_0 + \beta_1X + u$ 10,000 times, with errors $u \sim \operatorname{Exponential}(\lambda = 1)$ and samples of size $n = 100$.
+
+As predicted by asymptotic theory, we expect the distribution of the OLS estimator $\hat{\beta}_1$ to approach the Normal as the sample size grows, even with errors that follow another distribution.
+
+```{r}
+set.seed(2025) # reproducibility
+
+# Simulation parameters
+
+reps <- 10000
+n <- 100
+beta_0 <- 2
+beta_1 <- 3.5
+
+# Vector to store the estimates of beta_1
+
+betas <- numeric(reps)
+
+# Simulation
+
+for (i in 1:reps) {
+
+  # Generating the explanatory variable
+  x <- runif(n, 0, 10)
+
+  # Generating exponentially distributed errors
+  u <- rexp(n, rate = 1)
+
+  # Generating the dependent variable
+  y <- beta_0 + beta_1 * x + u
+
+  # OLS estimation of the model
+  model <- lm(y ~ x)
+
+  # Storing the estimate of beta_1
+  betas[i] <- coef(model)[2]
+}
+
+# Data and empirical parameters
+betas_data <- data.frame(beta = betas)
+
+mean_beta <- mean(betas)
+sd_beta <- sd(betas)
+
+# Empirical density and theoretical Normal
+
+ggplot(betas_data, aes(x = beta)) +
+
+  geom_histogram(
+    aes(y = after_stat(density)),
+    bins = 50,
+    fill = "lightgreen",
+    color = "white"
+  ) +
+
+  geom_density(
+    aes(color = "Empirical density"),
+    linewidth = 0.9
+  ) +
+
+  stat_function(
+    fun = dnorm,
+    args = list(mean = mean_beta, sd = sd_beta),
+    aes(color = "Theoretical Normal"),
+    linewidth = 1.2,
+    linetype = "dashed"
+  ) +
+
+  scale_color_manual(
+    name = NULL,
+    values = c(
+      "Empirical density" = "blue",
+      "Theoretical Normal" = "red"
+    )
+  ) +
+
+  labs(
+    title = expression(
+      paste(
+        "Empirical distribution of ",
+        hat(beta)[1],
+        " with exponentially distributed errors"
+      )
+    ),
+    x = expression(hat(beta)[1]),
+    y = "Density"
+  ) +
+
+  theme_minimal() +
+
+  theme(
+    legend.position = "top"
+  )
+```

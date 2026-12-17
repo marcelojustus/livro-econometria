@@ -1,0 +1,7 @@
+# About this English edition {.unnumbered}
+
+This is the English edition of *Princípios de Econometria*, translated from the Portuguese edition (Version 3.0). The chapters, numbering, R code, simulations and figures follow the Portuguese edition, with labels, comments and examples adapted for English-speaking readers. Data from Brazilian sources, such as the PNAD Contínua household survey, keep their original variable codes and category labels, which are explained in the text.
+
+The Portuguese edition is available at [Princípios de Econometria](../){hreflang="pt-BR"}.
+
+The translation was drafted with the help of generative artificial intelligence (Claude, Anthropic) and is under review by the author. Corrections and suggestions are welcome through the [author's website](https://www.marcelojustus.com/){target="_blank"}.

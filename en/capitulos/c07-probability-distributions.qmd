@@ -1,0 +1,1224 @@
+# Probability Distributions in Econometrics
+
+**Packages used in this chapter.** The R examples use the `tidyverse` (which bundles, among others, `ggplot2`, `dplyr`, `tibble` and `tidyr`) for data handling and figures; `AER`, which provides the `CPS1985` dataset; and `lmtest`, for the Breusch-Pagan test. All are loaded in the block below.
+
+```{r}
+#| code-fold: true
+#| code-summary: "Show packages used in this chapter"
+
+packages <- c("tidyverse", "AER", "lmtest")
+
+for (package in packages) {
+  if (!requireNamespace(package, quietly = TRUE)) {
+    install.packages(package, dependencies = TRUE)
+  }
+  library(package, character.only = TRUE)
+}
+```
+
+Trygve Haavelmo's thesis, *The Probability Approach in Econometrics*, is recognised as the founding landmark of econometrics as a science. The work, defended at the University of Chicago in 1941, was published in *Econometrica* in 1944. Haavelmo was awarded the Nobel Prize in Economics in 1989^[Trygve Haavelmo – Facts. NobelPrize.org. Nobel Prize Outreach 2025. Sat. 24 May 2025. https://www.nobelprize.org/prizes/economic-sciences/1989/haavelmo/facts/], above all for this notable contribution.
+
+Prize motivation: *"for his clarification of the probability theory foundations of econometrics and his analyses of simultaneous economic structures"*.
+
+Modern econometrics is based on the development of statistical methods, but it evolved as a discipline separate from mathematical statistics because we deal with non-experimental data. Even so, econometricians frequently draw on mathematical statisticians. Multiple regression analysis is the basis of both fields, but economists have created new methods to deal with the complexities inherent in economic data, which are by nature observational.^[@wooldridge2016introductory]
+
+In most applications, econometrics is used to test economic theories, forecast economic variables, evaluate public policies or programmes and measure the impact of exogenous shocks or interventions. In this context, statistical inference plays a fundamental role in the econometric modelling process. It is therefore part of an econometrician's training.
+
+In this chapter and the next, we study the foundations of some important probability distributions used in practice. We will see how they are connected through the assumption that the random errors ($u$) of the classical linear regression model follow a Normal distribution.
+
+Specifically, we cover the Normal distribution, Student's $t$ distribution, the chi-square distribution and the Fisher-Snedecor $F$ distribution.
+
+We run simulations to illustrate the asymptotic behaviour of Student's $t$ distribution. We will see how a chi-square distribution arises from a random variable that follows a Normal distribution, and where Student's $t$ distribution comes from in the construction of hypothesis tests and confidence intervals.
+
+
+## Normal distribution
+
+The Normal distribution is one of the most important in econometric modelling. Its importance is directly linked to statistical inference on the estimates produced by estimators. The Normal distribution is the theoretical basis of classical econometric inference.
+
+
+The Normal probability density function is
+
+$$
+f(x) = \frac{1}{\sigma\sqrt{2\pi}}
+e^{-\frac{(x-\mu)^2}{2\sigma^2}},
+\qquad -\infty < x < \infty,
+\quad \sigma > 0
+$$
+
+where $\sigma$ is the standard deviation and $\mu$ is the mean.
+
+
+**Main properties**
+
+• Mean: $E[X] = \mu$.
+
+• Variance: $Var(X) = \sigma^2$.
+
+• Shape: symmetric and bell-shaped. Probabilities decrease symmetrically as values move away from the mean.
+
+
+**Probability density plot**
+
+```{r}
+# Sequence of values for the X axis
+x <- seq(-5, 15, length.out = 1000)
+
+# Parameters of the Normal distributions
+parameters <- tribble(
+  ~mean, ~sd, ~Distribution,
+  5,     4,   "N(5, 4²)",
+  5,     2,   "N(5, 2²)",
+  3,     2,   "N(3, 2²)"
+)
+
+# All combinations of x and the distributions
+data_plot <- expand_grid(
+  x = x,
+  parameters
+) |>
+  mutate(
+    density = dnorm(
+      x,
+      mean = mean,
+      sd = sd
+    )
+  )
+
+# Figure
+ggplot(
+  data_plot,
+  aes(
+    x = x,
+    y = density,
+    color = Distribution
+  )
+) +
+  geom_line(linewidth = 1) +
+  labs(
+    title = "Probability densities of Normal distributions",
+    subtitle = "Different means and standard deviations",
+    x = "X",
+    y = "Density",
+    color = "Distribution"
+  ) +
+  scale_color_manual(
+    values = c(
+      "N(5, 4²)" = "black",
+      "N(5, 2²)" = "red",
+      "N(3, 2²)" = "blue"
+    )
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(
+    legend.position = "top"
+  )
+```
+
+### Standard Normal distribution
+
+The Standard Normal distribution is a particular form of the Normal distribution with mean 0 and standard deviation 1, denoted for short by $\mathcal{N}(0,1)$.
+
+**Probability density plot of $\mathcal{N}(0,1)$**
+
+```{r}
+set.seed(2025) # for reproducibility
+
+# Generating data and densities
+
+x <- rnorm(1000)
+dens_emp <- density(x)
+x_theor <- seq(min(x), max(x), length.out = 1000)
+dens_theor <- dnorm(x_theor)
+
+# Density plot
+
+df_plot <- bind_rows(
+  tibble(x = dens_emp$x, y = dens_emp$y, Type = "Simulated"),
+  tibble(x = x_theor, y = dens_theor, Type = "Theoretical")
+)
+
+ggplot(df_plot, aes(x = x, y = y, color = Type, linetype = Type)) +
+  geom_line(linewidth = 1.2) +
+  scale_color_manual(values = c("Simulated" = "blue", "Theoretical" = "red")) +
+  scale_linetype_manual(values = c("Simulated" = "solid", "Theoretical" = "dashed")) +
+  labs(
+    title = "Standard Normal probability densities: theoretical vs. empirical",
+    x = "x", y = "Density",
+    color = NULL,
+    linetype = NULL
+  ) +
+  theme_minimal() +
+  theme(legend.position = "top")
+```
+
+**Practice with R: computing probabilities and percentiles**
+
+Consider a Normally distributed variable with mean $\mu = 50$ and standard deviation $\sigma = 3$, that is, $X \sim \mathcal{N}(50, 9)$. Compute:
+
+1. $P(X < 55)$.
+
+2. $P(45 < X < 55)$.
+
+3. The 90th percentile of the distribution of $X$.
+
+```{r}
+# Parameters
+
+mu <- 50
+sigma <- 3
+
+# (1) P(X < 55)
+
+p_below_55 <- pnorm(55, mean = mu, sd = sigma)
+
+# (2) P(45 < X < 55)
+
+p_between_45_55 <- pnorm(55, mean = mu, sd = sigma) - pnorm(45, mean = mu, sd = sigma)
+
+# (3) 90th percentile
+
+percentile_90 <- qnorm(0.90, mean = mu, sd = sigma)
+sprintf("P(X < 55): %.2f", p_below_55)
+sprintf("P(45 < X < 55): %.2f", p_between_45_55)
+sprintf("90th percentile: %.2f", percentile_90)
+```
+
+**Empirical rule of the Normal distribution**
+
+The "**68–95–99.7**" rule of the Normal distribution gives the proportion of values that fall within one, two or three standard deviations of the mean of a random variable (r.v.) that follows a Normal distribution. If the variable is Normally distributed, we can state that:
+
+$$
+P(\mu - \sigma < X < \mu + \sigma) \approx 68\%
+$$
+$$
+P(\mu - 2\sigma < X < \mu + 2\sigma) \approx 95\%
+$$
+$$
+P(\mu - 3\sigma < X < \mu + 3\sigma) \approx 99.7\%
+$$
+
+```{r}
+# Generating a numeric sequence
+
+x <- seq(-4, 4, length.out = 1000)
+y <- dnorm(x)
+data_plot <- data.frame(x, y)
+
+# Standard Normal density
+
+ggplot(data_plot, aes(x = x, y = y)) +
+  geom_line(color = "black", linewidth = 1) +
+  geom_area(data = filter(data_plot, between(x, -1, 1)),
+  aes(y = y), fill = "skyblue", alpha = 0.5) +
+  geom_area(data = filter(data_plot, between(x, -2, 2)),
+  aes(y = y), fill = "steelblue", alpha = 0.3) +
+  geom_area(data = filter(data_plot, between(x, -3, 3)),
+  aes(y = y), fill = "lightblue", alpha = 0.2) +
+  annotate("text", x = 0, y = 0.1, label = "68%", size = 3.5, color = "blue") +
+  annotate("text", x = 0, y = 0.065, label = "95%", size = 4, color = "blue") +
+  annotate("text", x = 0, y = 0.025, label = "99.7%", size = 4.5, color = "blue") +
+  labs(
+    title = "The 68%-95%-99.7% empirical rule of the Normal distribution",
+    x = "Standard deviations",
+    y = "Density"
+  ) +
+  theme_minimal()
+```
+
+**Common uses of the empirical rule of the Normal**
+
+There are several uses of the empirical rule of the Normal (also known as the 68–95–99.7 rule). The two most frequent are:
+
+1. Quick construction of confidence intervals;
+
+2. Detection of **_outliers_**: values beyond $\pm 3\sigma$ are considered rare under the normality assumption.
+
+**Using the empirical rule to build confidence intervals**
+
+With $\mu = 50$ and $\sigma = 5$, the empirical rule of the Normal gives three approximate confidence intervals:
+
+| Range $\mu \pm k\sigma$ | Interval | Expected proportion |
+|:---:|:---:|:---:|
+| $k = 1$ | $[45, 55]$ | 68% |
+| $k = 2$ | $[40, 60]$ | 95% |
+| $k = 3$ | $[35, 65]$ | 99.7% |
+
+### Applications of the Normal distribution in econometric modelling
+
+**Classical linear regression model (CLRM)**
+
+Econometric modelling starts from the presumption that there is a population **regression function** relating a dependent variable to one (simple regression) or more explanatory variables (multiple regression). This function includes a **random error** term, structured by a set of assumptions that ensure the good properties of the **estimators** (unbiasedness, consistency and efficiency).
+
+Its empirical counterpart, the **sample regression function**, is estimated from **data** by means of **estimators**, which are mathematical rules or formulas. The estimates of the population parameters in turn allow us to compute the **residuals**, which are the sample version of the population error. These residuals are used to estimate the **variance of the random error** of the regression ($\sigma^2$), that is, the part of the data that the model cannot explain. The residual standard error (RSE) is the square root of this estimate and enters directly into statistical inference.
+
+In traditional econometrics, hypothesis tests on the coefficients (and other tests), as well as the construction of confidence intervals, are based on the assumption that the random errors $u$ follow a Normal distribution. This assumption is fundamental to ensure the validity of the $t$ tests applied to individual estimated coefficients and of the $F$ test for the overall significance of the model. For example, in the CLRM:
+
+$$
+Y = \beta_0 + \beta_1 X + u,
+$$
+
+the errors are assumed to follow a Normal distribution with zero mean and constant variance and to be independent, that is, $u \sim \mathcal{N}(0, \sigma^2)$ **iid** (independent and identically distributed).
+
+The normality assumption for the errors is the basis, for example, for applying the **_t_ test** using the estimated coefficients and their standard errors, that is, for testing the estimated coefficients individually; for applying the **_F_ test** to a set of coefficients, that is, for testing joint hypotheses; and for building **confidence intervals** for the parameters.
+
+The argument that justifies a Normal distribution for the errors is that this component is the sum of many different factors or variables that are not observed but that also determine the dependent variable of the model, $Y$. We can therefore appeal to the CLT to conclude that $u$ is approximately Normally distributed. However, in applied econometrics, whether the presumed normality of $u$ holds is an empirical question.
+
+## Chi-square distribution
+
+The chi-square distribution with $\nu$ degrees of freedom is denoted by $\chi^2_{\nu}$. This distribution, also fundamental in econometric inference, is defined as the distribution of the sum of the squares of $\nu$ independent Standard Normal random variables.
+
+If $Z_i \sim \mathcal{N}(0, 1)$ are independent, then the sum of the squares of these variables follows a chi-square distribution with $\nu$ degrees of freedom, that is,
+
+$$
+X = \sum_{i=1}^{\nu} Z_i^2 \sim \chi^2_{\nu}
+$$
+The probability density function of $\chi^2_{\nu}$ is defined by:
+
+$$
+f(x) =
+\frac{1}{2^{\nu/2}\Gamma(\nu/2)}
+x^{\nu/2-1}e^{-x/2},
+\qquad x > 0
+$$
+
+where $\Gamma(\cdot)$ is the gamma function and $\nu$ is the number of degrees of freedom of the distribution.
+
+**Main properties**
+
+• Mean: $E[X] = \nu$.
+
+• Variance: $Var(X) = 2\nu$.
+
+• Shape: positively skewed for low values of $\nu$, but tends towards symmetry as $\nu$ grows.
+
+**Asymptotic behaviour**
+
+By the CLT, as $\nu \to \infty$, the chi-square distribution converges in distribution to the Normal^[Box, G. E. P., Hunter, J. S., & Hunter, W. G. (2005). Statistics for experimenters: Design, innovation, and discovery (2nd ed.). Wiley.], that is:
+
+$$
+\frac{X-\nu}{\sqrt{2\nu}}
+\xrightarrow{d}
+\mathcal{N}(0,1)
+$$
+
+The chi-square distribution is close enough to a Normal distribution for $\nu > 50$. It is also known that the sampling distribution of $\ln(\chi^2_\nu)$ converges to normality faster than the sampling distribution of $\chi^2_\nu$, because the logarithmic transformation substantially reduces the skewness of the distribution^[Bartlett, M. S., & Kendall, D. G. (1946). The statistical analysis of variance-heterogeneity and the logarithmic transformation. Supplement to the Journal of the Royal Statistical Society, 8(1), 128–138. https://doi.org/10.2307/2983618].
+
+```{r}
+# Generating the data
+
+x <- seq(0, 60, length.out = 1000)
+df_values <- c(5, 10, 20, 30)
+
+# Densities
+
+data_plot <- expand.grid(x = x, df = df_values) |>
+  dplyr::mutate(
+    y = dchisq(x, df = df),
+    df = factor(df, levels = df_values, labels = paste0("df = ", df_values))
+)
+
+# Density plot
+
+ggplot(data_plot, aes(x = x, y = y, color = df)) +
+  geom_line(linewidth = 1.2) +
+  scale_color_manual(
+    values = c("df = 5" = "black", "df = 10" = "red",
+    "df = 20" = "blue", "df = 30" = "darkgreen")
+  ) +
+  labs(
+  title = "Probability density of the chi-square distribution with different\ndegrees of freedom (df)",
+  x = "x", y = "Density", color = NULL
+  ) +
+  theme_minimal() +
+  theme(legend.position = "top")
+```
+
+**Practice with R: computing a percentile**
+
+Let $X \sim \chi^2_{10}$. Compute 1) $P(X > 15)$ and 2) the 95th percentile of the distribution.
+
+```{r}
+# Parameter
+
+df_chi <- 10
+
+# 1) Probability P(X > 15)
+
+p_above_15 <- pchisq(15, df = df_chi, lower.tail = FALSE)
+sprintf("P(X > 15): %.4f", p_above_15)
+
+# 2) 95th percentile
+
+q_95 <- qchisq(0.95, df = df_chi)
+sprintf("95th percentile of the chi-square with %d df: %.2f", df_chi, q_95)
+```
+
+**Practice with R: interval estimate of a variance**
+
+We want an interval estimate of the variance of productivity in a given economic sector. From a sample of 25 observations, the sample variance is 25. Assuming that productivity follows a Normal distribution, build a 95% confidence interval for the population variance $\sigma^2$, using the chi-square distribution with $\nu = 24$ degrees of freedom.
+
+```{r}
+# Parameters
+
+s2 <- 25
+n <- 25
+df_chi <- n - 1
+
+# Quantiles of the chi-square distribution
+
+q_low <- qchisq(0.975, df = df_chi)
+q_up <- qchisq(0.025, df = df_chi)
+
+# 95% confidence interval
+
+ci_low <- (df_chi * s2) / q_low
+ci_up <- (df_chi * s2) / q_up
+
+sprintf("95%% CI for the variance: (%.2f , %.2f)", ci_low, ci_up)
+```
+
+### Applications of the chi-square distribution in econometrics
+
+The chi-square distribution is used indirectly in $t$ and $F$ hypothesis tests, as well as in building confidence intervals for the parameters. This is because, under the assumption of normally distributed errors, the sum of squared residuals of the regression ($RSS$) follows a chi-square distribution. This property allows us to estimate the variance of the model errors ($\sigma^2$), from which the standard errors of the estimators are obtained.
+
+In the case of the $t$ test, the statistic is built as the ratio between the OLS estimator (which, under certain conditions, is approximately Normally distributed) and its estimated standard error. This standard error depends on the estimated variance of the errors, which is in turn based on the sum of squared residuals ($RSS$), which follows a chi-square distribution under the normality assumption. Hence, the $t$ statistic follows Student's $t$ distribution with $\nu = n - k$ degrees of freedom.
+
+In linear regression, the estimator of the error variance is given by
+
+$$
+\hat{\sigma}^2 = \frac{RSS}{n-k}
+$$
+
+where $RSS$ is the sum of squared residuals and $k$ is the number of estimated parameters (here, including the intercept).
+
+Under the **assumption of normally distributed errors**, we have
+
+$$
+\frac{(n-k)\hat{\sigma}^2}{\sigma^2}
+\sim
+\chi^2_{n-k}
+$$
+
+This result is essential for building hypothesis tests and confidence intervals based on the estimation of econometric models. Student's $t$ distribution underlies the individual significance tests in regression, while the $F$ distribution is used in tests of joint hypotheses.
+
+The general structure of the $t$ test is:
+
+$$
+t = \frac{\hat{\beta}_j - \beta_j}{SE(\hat{\beta}_j)}
+$$
+
+where $\hat{\beta}_j$ is the estimator of the coefficient on regressor $j$, $\beta_j$ is the hypothesised value under the null hypothesis ($H_0$) and $SE(\hat{\beta}_j)$ is the standard error of the estimator (computed from the estimated error variance).
+
+Note that $SE(\hat{\beta}_j)$ depends on an estimate of $\sigma^2$ obtained from the RSS, which, under the normality assumption, is associated with a chi-square distribution. It is also assumed that $\hat{\beta}_j$ follows a Normal distribution under certain conditions. Thus, the $t$ statistic follows Student's $t$ distribution, since it is defined as the ratio between a Normally distributed random variable and the square root of a chi-square random variable, suitably normalised.
+
+The $F$ statistic, in turn, is defined as the ratio of two independent variance estimators, both associated with sums of squares: one for the part explained by the model (the explained sum of squares, $ESS$) and the other for the unexplained part ($RSS$). Under the null hypothesis and the assumption of normal errors, these two sums of squares, once normalised by their respective degrees of freedom, are associated with independent chi-square distributions, which justifies the distribution of the $F$ test.
+
+**Residual diagnostics: a hypothesis test with a chi-square distribution**
+
+The validity of inference in the regression model
+
+$$
+Y = \beta_0 + \beta_1 X_1 + \cdots + \beta_k X_k + u
+$$
+
+depends on a series of assumptions about the random errors $u$. One of them is that the errors are homoskedastic (constant variance). Its violation means that the errors are heteroskedastic.
+
+Analysing the estimated residuals ($\hat{u}_i$) allows us to check empirically whether this assumption holds. We test the null hypothesis of homoskedasticity against the alternative of heteroskedasticity. Formally, we test:
+
+$$
+H_0:\operatorname{Var}(u_i)=\sigma^2
+\quad\text{(homoskedasticity)}
+\qquad \text{vs.} \qquad
+H_1:\operatorname{Var}(u_i)=\sigma_i^2
+\quad\text{(heteroskedasticity)}
+$$
+
+The **BP test** (Breusch–Pagan)^[Breusch, T. S.; Pagan, A. R. (1979). A Simple Test for Heteroscedasticity and Random Coefficient Variation. *Econometrica*, 47(5), 1287–1294.], implemented in the `bptest()` function of the `lmtest` package, is one of the tests used to check for heteroskedasticity in the model residuals.
+
+Derived from the **Lagrange Multiplier** test principle, the test assesses whether the variance of the regression errors depends on the values of the explanatory variables. Under homoskedasticity, the conditional variance of the errors does not depend systematically on the observations or on the explanatory variables. When this variance changes systematically with the explanatory variables, there is evidence of heteroskedasticity.
+
+A robust variant of the test, which does not require normally distributed errors^[Koenker, R. (1981). A note on studentizing a test for heteroscedasticity. Journal of Econometrics, 17(1), 107–112. https://doi.org/10.1016/0304-4076(81)90062-2], consists of regressing the squared residuals on the explanatory variables:
+
+$$
+\hat{u}_i^2 = \gamma_0 + \gamma_1 X_{1i} + \cdots + \gamma_k X_{ki} + v_i
+$$
+
+and computing the test statistic as:
+
+$$
+BP = n \times R^2_{\mathrm{aux}} \sim \chi^2_k
+\qquad \text{under } H_0
+$$
+
+where $n$ is the number of observations in the sample and $R^2_{aux}$ is the coefficient of determination of the auxiliary regression of the squared residuals on the explanatory variables (or a subset of them).
+
+**Practice with R: applying the Breusch-Pagan test for homoskedasticity**
+
+```{r}
+# Loading the data from the AER package
+utils::data("CPS1985", package = "AER")
+
+# Estimating a multiple linear regression
+
+model <- lm(log(wage) ~ education + experience + age, data = CPS1985)
+summary(model)
+
+# Breusch-Pagan test (null hypothesis: homoskedasticity)
+lmtest::bptest(model)
+```
+
+## Student's *t* distribution
+
+Student's $t$ distribution^[The name Student comes from the pen name used by the Englishman William Sealy Gosset, who derived this distribution at the beginning of the twentieth century, more precisely in 1908. At the time, his employer (the Arthur Guinness & Son brewery) prohibited its employees from publishing work, whatever its content, for fear that trade secrets would be disclosed. Gosset therefore used the pen name Student in his work. Gosset worked with Karl Pearson in 1906 and 1907, but Pearson seems to have paid little attention to his colleague's results because he was not interested in experiments with small samples.] is particularly important for inference about population means.
+
+Let $X$ be a Normally distributed random variable (r.v.) and let $\bar{X}$ be the mean of a sample of $n$ observations drawn at random from this variable. When the standard deviation of $X$, $\sigma = \sqrt{\sigma^2}$, is known, we can use the value of the statistic
+
+$$
+Z = \frac{\bar{X} - \mu_0}{\sigma_{\bar{X}}}
+\sim \mathcal{N}(0,1)
+$$
+
+to test the null hypothesis $H_0 : \mu = \mu_0$ about the value of the mean of $X$ and to build confidence intervals for the population mean $\mu$. In this case, the standard error of the sample mean estimator is
+
+$$
+\sigma_{\bar{X}} = \frac{\sigma}{\sqrt{n}}
+$$
+
+Even when the standard deviation $\sigma$ is unknown, we can use the unbiased estimator $\hat{\sigma}$. In this case, the standard error of the sample mean, the estimator of the population mean, can be estimated by
+
+$$
+\hat{\sigma}_{\bar{X}} = \frac{\hat{\sigma}}{\sqrt{n}}.
+$$
+
+Note that $\widehat{\sigma}_{\bar{X}}$ is an estimate of the dispersion of the sampling distribution of $\bar{X}$. It is therefore a measure of the uncertainty inherent in a single estimate of the population mean computed from a given sample. In this case, the $t$ statistic is computed as
+
+$$
+t = \frac{\bar{X} - \mu_0}{\widehat{\sigma}_{\bar{X}}}
+\sim t_{n-1},
+$$
+
+under the assumption that the population data of the random variable are Normally distributed. Student's $t$ distribution is also preferable to the Normal distribution when the sample is small.
+
+In econometric modelling, Student's $t$ distribution is the basis for the $t$ tests commonly used to test hypotheses about the parameters of regression models and to build their confidence intervals.
+
+### Characteristics of Student's $t$ distribution
+
+Let $Z$ be a Standard Normal r.v., $\mathcal{N}(0,1)$, and let $X$ be a chi-square r.v. with $\nu$ degrees of freedom, $\chi^2_\nu$. If they are independent, then the r.v.
+
+$$
+t = \frac{Z}{\sqrt{X/\nu}}
+\sim t_\nu,
+$$
+
+has density function given by
+
+$$
+f(t;\nu)
+=
+\frac{\Gamma\left(\frac{\nu+1}{2}\right)}
+{\Gamma\left(\frac{\nu}{2}\right)\sqrt{\nu\pi}}
+\left(1+\frac{t^2}{\nu}\right)^{-\frac{\nu+1}{2}},
+\qquad -\infty < t < \infty,
+$$
+
+where $\nu$ denotes the degrees of freedom and $\Gamma$ is the gamma function.
+
+Note that the only parameter of Student's $t$ distribution is the number of degrees of freedom, $\nu$. The fewer the degrees of freedom of the $t$ distribution, the more platykurtic its probability density will be compared with the Normal distribution.
+
+**Main properties**
+
+• Mean: $E(t) = 0$ for $\nu > 1$.
+
+• Variance: $Var(t) = \frac{\nu}{\nu-2}$ for $\nu > 2$.
+
+• Shape: symmetric, but with longer and heavier tails than the Standard Normal, especially in small samples. It converges to the Standard Normal distribution as the number of degrees of freedom increases ($t_{\nu} \to \mathcal{N}(0,1)$ as $\nu \to \infty$).
+
+The $t$ distribution has longer, or heavier, tails than the Standard Normal. For this reason, it is used when the population variance is unknown and/or the sample is small. In the $t$ distribution, the cumulative probability in the tails is greater than in the Normal, which reflects the greater uncertainty about the estimators. The $t$ thus "compensates" for this uncertainty with heavier tails, making hypothesis tests more conservative. The longer tails indicate that the probability of observing extreme values (further from the population mean) is greater under the $t$ distribution than under the Normal. However, the $t$ distribution converges to $\mathcal{N}(0,1)$ as $\nu$ grows. Simulations show that the asymptotic approximation happens very quickly.
+
+**Probability density plot**
+
+The figure below compares the probability density of a Student's $t$ r.v. with $\nu = 2$ with that of a $\mathcal{N}(0,1)$.
+
+```{r}
+# Simulating the data
+
+x <- seq(-5, 5, length.out = 1000)
+
+df <- data.frame(
+  x = rep(x, 2),
+  y = c(dnorm(x), dt(x, df = 2)),
+  Distribution = rep(c("Normal", "t (df=2)"), each = length(x))
+)
+
+# Probability density
+
+ggplot(df, aes(x = x, y = y, color = Distribution, linetype = Distribution)) +
+  geom_line(size = 1) +
+  scale_color_manual(values = c("black", "red")) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(y = "Density", x = "t", title = "Probability densities of Student's t distribution\nwith 2 df and of the N(0,1)") +
+  coord_cartesian(ylim = c(0, 0.4)) +
+  theme(legend.position = "top")
+```
+
+**Practice with R: probabilities and percentiles of Student's $t$ distribution**
+
+Consider a random variable $X$ that follows Student's $t$ distribution with $\nu = 120$ degrees of freedom. Compute the probability of a value greater than 2 and find the 97.5th percentile of the distribution.
+
+```{r}
+# Parameter
+
+df_t <- 120
+
+# Probability that X > 2
+
+p_above_2 <- 1 - pt(2, df = df_t)
+sprintf("P(X > 2) = %.4f", p_above_2)
+
+# 97.5th percentile
+
+percentile_975 <- qt(0.975, df = df_t)
+sprintf("97.5th percentile of t_%d = %.2f", df_t, percentile_975)
+```
+
+**Practice with R: building a 95% confidence interval**
+
+Suppose we collect a sample of twenty-five observations ($n = 25$) to estimate the population mean $\mu$ of an economic variable, for example the hourly wage of a certain group of workers. Suppose the sample mean and standard deviation are, respectively, $\bar{X} = 50$ and $\hat{\sigma} = 8$. Build a 95% confidence interval for the parameter $\mu$.
+
+```{r}
+# Parameters
+
+x_bar <- 50
+s <- 8
+n <- 25
+df_t <- n - 1
+
+# CI step by step
+
+t_crit <- qt(1 - 0.025, df_t)
+margin_error_t <- t_crit * (s / sqrt(n))
+ci_t_low <- x_bar - margin_error_t
+ci_t_up <- x_bar + margin_error_t
+sprintf("95%% CI: [%.2f, %.2f]", ci_t_low, ci_t_up)
+```
+
+### Asymptotic behaviour of Student's $t$ distribution
+
+The figure below shows the asymptotic behaviour of Student's $t$ distribution, which quickly converges to the Standard Normal distribution as the number of degrees of freedom grows.
+
+```{r}
+# Simulating the data
+
+x <- seq(-4, 4, length.out = 1000)
+df <- data.frame(
+  x = rep(x, 5),
+  y = c(dnorm(x),
+  dt(x, df = 2),
+  dt(x, df = 10),
+  dt(x, df = 20),
+  dt(x, df = 30)),
+  Distribution = factor(rep(c("N(0,1)", "t(df=2)", "t(df=10)",
+                              "t(df=20)", "t(df=30)"),
+                            each = length(x)),
+                        levels = c("t(df=2)", "t(df=10)", "t(df=20)",
+                        "t(df=30)", "N(0,1)")) # setting the order
+)
+
+# Probability densities
+
+ggplot(df, aes(x = x, y = y, color = Distribution, linetype = Distribution)) +
+  geom_line(size = 1) +
+  scale_color_manual(values = c("red", "purple", "blue", "green", "black")) +
+  scale_linetype_manual(values = c("solid", "solid", "solid", "solid", "dashed")) +
+  labs(y = "Density", x = "t",
+      title = "Probability densities of Student's t distribution\nwith different degrees of freedom") +
+  coord_cartesian(ylim = c(0, 0.4)) +
+  theme_minimal()
+
+```
+
+### Student's $t$ distribution in econometrics
+
+Let a population simple linear regression function be given by
+
+$$
+Y = \beta_0 + \beta_1 X + u.
+$$
+
+When estimating the classical linear regression model (CLRM), simple or multiple, it is assumed that $u \sim \mathcal{N}(0,\sigma^2)$ iid (independent and identically distributed).
+
+As we saw earlier, the normality assumption for the errors is the basis for building $t$ tests of hypotheses about the true values of the parameters of the population regression function. It is also essential for building **confidence intervals** for the parameters.
+
+Note that hypothesis tests concern the value of the parameters, but the test statistic is computed from the estimate produced by the estimator on the basis of a single sample. The distribution of the test statistic is therefore fundamental for inference.
+
+**Significance tests**
+
+The $t$ test statistic is defined by
+
+$$
+t = \frac{\hat{\beta}_j - \beta_j}{SE(\hat{\beta}_j)},
+$$
+
+where $\hat{\beta}_j$ is the estimator of the parameter on regressor $j$, $\beta_j$ is the value of the parameter if the null hypothesis ($H_0$) is true and $SE(\hat{\beta}_j)$ is the square root of the variance of the estimator, that is, the **standard error of the estimator**. We will see later that this standard error, which is the basis for inference on regression estimates, depends essentially on the variance of the residuals (estimated errors).
+
+Note that the value of the statistic results from dividing a Normally distributed variable (by assumption) by a chi-square variable (a consequence of the normality assumed for the error). As a consequence, the $t$ statistic follows Student's $t$ distribution.
+
+**Confidence intervals (CI) for the parameters**
+
+In regression analysis, it is common to build confidence intervals (CIs), conventionally at 95%, for the parameters. The 95% CI for $\beta_j$ is defined by
+
+$$
+CI(\beta_j; 0.95)
+\equiv
+\hat{\beta}_j
+\pm
+t_{\alpha/2,\,n-k-1}
+\times
+SE(\hat{\beta}_j).
+$$
+
+Note that the **CI is a random variable** because it is a function of the data of the random sample, whereas the **parameter** is fixed because it is a function of the population data.
+
+For example, a 95% confidence interval means that it contains the true value of the parameter in 95% of samples. A 95% CI means that, if the sampling process were repeated many times and a new CI were built for each new experiment, the true value of the population parameter would be contained in about 95% of the intervals built. We will address this rigorously later in the course, but we stress from the outset that the statistical confidence level refers to how often the procedure captures the population parameter. It tells us nothing about the probability that the population parameter lies within a particular interval computed from the estimate generated by a single sample.
+
+## Fisher-Snedecor $F$ distribution
+
+The Fisher-Snedecor $F$ distribution is defined as the ratio of two chi-square random variables.
+
+Let $X_1$ and $X_2$ be two independent random variables, each with a chi-square distribution with $\nu_1$ and $\nu_2$ degrees of freedom, respectively ($X_1 \sim \chi^2_{\nu_1}$ and $X_2 \sim \chi^2_{\nu_2}$). The r.v.
+
+$$
+W =
+\frac{X_1/\nu_1}{X_2/\nu_2}
+\sim
+F_{\nu_1,\nu_2}
+$$
+
+has probability density function defined by
+
+$$
+f(w;\nu_1,\nu_2)
+=
+\frac{
+\Gamma\left(\frac{\nu_1+\nu_2}{2}\right)
+}{
+\Gamma\left(\frac{\nu_1}{2}\right)
+\Gamma\left(\frac{\nu_2}{2}\right)
+}
+\left(\frac{\nu_1}{\nu_2}\right)^{\frac{\nu_1}{2}}
+\frac{
+w^{\frac{\nu_1-2}{2}}
+}{
+\left(1+\frac{\nu_1}{\nu_2}w\right)^{\frac{\nu_1+\nu_2}{2}}
+},
+\qquad w>0,
+$$
+
+where $\nu_1$ and $\nu_2$ denote the degrees of freedom in the numerator and denominator, respectively, and $\Gamma$ is the gamma function.
+
+**Probability density plot**
+
+```{r}
+# Simulating values for three F distributions
+
+x <- seq(0, 10, length.out = 1000)
+data_plot <- data.frame(
+  x = rep(x, 3),
+  density = c(
+    df(x, df1 = 5, df2 = 10),
+    df(x, df1 = 10, df2 = 20),
+    df(x, df1 = 15, df2 = 25)
+  ),
+  Distribution = factor(
+    rep(c("F(5,10)", "F(10,20)", "F(15,25)"), each = length(x)),
+    levels = c("F(5,10)", "F(10,20)", "F(15,25)")
+  )
+)
+
+# Probability density
+
+ggplot(data_plot, aes(x = x, y = density, color = Distribution)) +
+  geom_line(size = 1.2) +
+  labs(
+    title = "Probability densities of the Fisher-Snedecor F distribution with different degrees of freedom",
+    x = "w", y = "Density",
+    color = "Distribution"
+  ) +
+  theme_minimal() +
+  theme(legend.position = "top")
+```
+
+**Main properties**
+
+• Mean: $E(w) = \frac{\nu_2}{\nu_2-2}$ for $\nu_{2} > 2$;
+
+• Variance: $Var(w) = \frac{2\nu_2^2(\nu_1+\nu_2-2)}{\nu_1(\nu_2-2)^2(\nu_2-4)}$ for $\nu_2 > 4$.
+
+• Shape:
+
+– Defined only for positive values, that is, its support is $w > 0$;
+
+– Skewed (long right tail), but the skewness decreases as the degrees of freedom $\nu_1$ and $\nu_2$ increase.
+
+**Practice with R: $F$ test comparing two variances**
+
+Suppose we want to compare the variability of productivity between two economic sectors. From samples of size $n_1 = 10$ and $n_2 = 15$ from sectors 1 and 2, respectively, we estimate the variances $\hat{\sigma}^2_1 = 20$ and $\hat{\sigma}^2_2 = 10$. Test the null hypothesis against the alternative, given respectively by
+
+$$
+H_0:\sigma_1^2 = \sigma_2^2
+\qquad \text{and} \qquad
+H_1:\sigma_1^2 \neq \sigma_2^2,
+$$
+
+at the 5% significance level.
+
+```{r}
+# Parameters
+
+s1_sq <- 20
+s2_sq <- 10
+n1 <- 10
+n2 <- 15
+df1 <- n1 - 1
+df2 <- n2 - 1
+
+# F statistic
+
+F_calc <- s1_sq / s2_sq
+
+# Critical value at the 5% level (theoretical F distribution)
+
+F_crit <- qf(0.95, df1, df2)
+
+# p-value of the test (upper tail)
+
+p_value <- 1 - pf(F_calc, df1, df2)
+
+# Decision rule for rejecting H0
+
+reject_H0 <- F_calc > F_crit
+sprintf("Computed F: %.4f", F_calc)
+sprintf("Critical F (5%%): %.4f", F_crit)
+sprintf("p-value: %.4f", p_value)
+sprintf("Is there evidence to reject the null hypothesis at 5%%? %s",
+        ifelse(reject_H0, "Yes", "No"))
+```
+
+Since the $F$ statistic (computed value) is smaller than the critical value of the theoretical $F$ distribution, there is no statistical support at the 5% level for rejecting the null hypothesis of equal variances. The figure below illustrates the test.
+
+```{r}
+# Parameters
+
+x_vals <- seq(0, 6, length.out = 1000)
+density_vals <- df(x_vals, df1 = df1, df2 = df2)
+df_plot <- data.frame(
+  x = x_vals,
+  density = density_vals
+)
+
+df_plot$region <- ifelse(df_plot$x > F_crit,
+                         "Rejection", "Do not reject") # rejection region of H0
+
+# Visualising the test
+
+ggplot(df_plot, aes(x = x, y = density)) +
+  geom_line(aes(color = "F distribution (9, 14)"), linewidth = 1) +
+  geom_vline(aes(xintercept = F_calc, color = "Computed F"),
+             linetype = "dashed", linewidth = 1) +
+  geom_vline(aes(xintercept = F_crit, color = "Critical F (5%)"),
+             linetype = "dashed", linewidth = 1) +
+  geom_area(data = subset(df_plot, x > F_crit),
+  aes(y = density, fill = "Rejection region"), alpha = 0.2) +
+  scale_color_manual(name = "Lines",
+                    values = c("F distribution (9, 14)" = "black",
+                    "Computed F" = "blue",
+                    "Critical F (5%)" = "red")) +
+  scale_fill_manual(name = "", values = c("Rejection region" = "red")) +
+  labs(
+    title = "The F test for equality of variances",
+    subtitle = sprintf("Computed F = %.2f | Critical F = %.2f", F_calc, F_crit),
+    x = "w",
+    y = "Density"
+  ) +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+```
+
+### The $F$ distribution in econometric modelling
+
+**The $F$ test in multiple linear regression**
+
+In the multiple linear regression model, the $F$ test is applied mainly to assess the overall significance of the model. Essentially, the test asks whether at least one of the regressors ($X$) "explains" the variability of the dependent variable ($Y$).
+
+This type of $F$ test should be applied before running individual $t$ tests. Formally, it tests the null hypothesis
+
+$$
+H_0:\beta_1=\beta_2=\cdots=\beta_k=0
+\qquad \text{vs.} \qquad
+H_1:\text{at least one } \beta_j\neq 0.
+$$
+
+In linear regression, the F statistic for the significance of the regression is defined as the ratio of the **mean squares** of the regression (**explained variability**) and of the residuals (**unexplained variability**), given by
+
+$$
+F = \frac{\mathrm{ESS}/k}{\mathrm{RSS}/(n-k-1)}
+$$
+
+where ESS is the explained sum of squares, RSS is the residual sum of squares, $n$ is the number of observations and $k$ is the number of explanatory variables (excluding the intercept). If the null hypothesis is true, $F \sim F_{\nu_1=k,\ \nu_2=n-k-1}$.
+
+**The $F$ test for linear restrictions**
+
+The $F$ distribution is the theoretical basis for tests of multiple linear restrictions in linear models, under the assumptions of homoskedastic and normally distributed errors. Note that this specific type of $F$ test can be seen as a special case of the *Wald* test for joint hypotheses in both linear and non-linear models.
+
+Suppose, for example, that we want to assess whether three public policies included in the estimation of an economic growth model jointly explain part of the variability of observed growth. The specification of the estimated linear regression model is
+
+$$
+Y = \beta_0 + \beta_1 X_1 + \beta_2 X_2 + \beta_3 X_3 + \gamma_1 Z_1 + \gamma_2 Z_2 + u,
+\qquad
+u \sim \mathcal{N}(0,1)\ \text{iid}
+$$
+
+where $X_1$, $X_2$, $X_3$ are the three public policies of interest and $Z_1$, $Z_2$ are **control** variables, such as the interest rate and the stock of human capital. Specifically, we want to test the null hypothesis that the **three public policies** do not affect growth. The question of interest can be answered by testing the null hypothesis against the alternative, given respectively by
+
+$$
+H_0:\ \beta_1 = \beta_2 = \beta_3 = 0
+\qquad \text{and} \qquad
+H_1:\ \text{at least one } \beta_j \neq 0,\quad j=1,2,3
+$$
+
+with an $F$ statistic that compares the **restricted model** (which does not contain the three policy variables) with the **unrestricted model** (which contains all the variables of the specification). Formally, the test statistic is
+
+$$
+F =
+\frac{(\mathrm{RSS}_R-\mathrm{RSS}_U)/q}
+{\mathrm{RSS}_U/(n-k-1)}
+=
+\frac{(R_U^2-R_R^2)/q}
+{(1-R_U^2)/(n-k-1)}
+$$
+
+where $RSS_R$ and $RSS_U$ are the residual sums of squares of the restricted and unrestricted models, respectively; $R_R^2$ and $R_U^2$ are the coefficients of determination of the restricted and unrestricted models, respectively; $q$ is the number of restrictions imposed in the restricted model, $n$ is the number of observations in the sample and $k$ is the number of regressors in the unrestricted model.
+
+If the null hypothesis is true, and assuming that the errors are homoskedastic and Normally distributed, we have
+
+$$
+F \sim F_{q,\ n-k-1}
+$$
+
+
+## Curiosity: the origin of the normal distribution and Galton's quincunx {#sec-curiosidade-galton}
+
+### Why start with the normal
+
+Of the four distributions that underpin inference in econometrics (the normal, the chi-square, Student's t and Snedecor's F), the normal is the oldest and also the most fundamental. The other three are built from it. Understanding where the normal came from helps us understand why it appears in almost every test we run on the coefficients of a regression.
+
+The story is a curious one. The bell curve did not arise from observing populations, incomes or heights, but from a much more prosaic problem: that of eighteenth-century astronomers, who measured the position of a star several times and never obtained the same number. This section follows that path up to the board of little balls that Francis Galton built to make the idea visible, and ends by showing how the normal gives rise to the other three distributions of the chapter.
+
+The starting point is the chapter "Statistics is the grammar of science" in *The Maths Book* (Portuguese edition, *O livro da matemática*) [@livro2020matematica, pp. 268–271], a good popular-science read for students. Here we return to the topic with more rigour and a few historical corrections.
+
+### A curve for measurement errors
+
+Imagine an astronomer who measures the height of a star in the sky ten times. They obtain ten values that are close but different, and must decide which number to record. The intuitive answer is to take the average, but why? And how reliable is that average? To answer, one needed to know how errors are distributed. Experience suggested that small errors are common, large errors are rare and deviations up and down appear with the same frequency: exactly the shape of a bell, as the popular-science book recalls [@livro2020matematica, pp. 268–269].
+
+The first formula for this curve came from elsewhere. In 1733, Abraham de Moivre was studying games of chance and looking for a shortcut to compute probabilities with many coin tosses, for which binomial calculations became impractical. He discovered that, for a large number of tosses, binomial probabilities were very well approximated by a symmetric exponential curve. It was the normal, although nobody yet called it that.
+
+Laplace entered the story in 1774 by proposing a "law of errors". Curiously, the curve he chose was not the normal, but a double exponential with a peak in the centre, the distribution that now bears his name. The decisive piece came from Gauss in 1809. He turned the question around: if the arithmetic mean is the best estimate of the measured quantity, what shape must the errors have? The answer is the density
+
+$$
+f(\varepsilon) = \frac{1}{\sigma\sqrt{2\pi}} \exp\left(-\frac{\varepsilon^2}{2\sigma^2}\right)
+$$
+
+With errors like these, the most probable estimate is precisely the one that minimises the sum of squared residuals. Gauss thus tied the normal curve to the method of least squares, which Legendre had published in 1805. Hence the name "Gaussian", even though De Moivre had reached the curve 76 years earlier.
+
+It remained to explain why real errors would have this shape. Laplace closed the circle in 1810 by showing that the sum of many small independent errors tends to the normal, whatever the distribution of each one. This is a first version of the central limit theorem, and it is what still justifies the use of the normal in so many different contexts.
+
+### From measurement error to the average man
+
+Up to this point, the normal described the errors of instruments and observers. The leap to the social sciences was made by the Belgian Adolphe Quetelet in 1835. In *Sur l'homme et le développement de ses facultés*, he argued that human characteristics, such as height and body mass, are also distributed in a bell shape around an average. The popular-science book records this step and notes that the body mass index created by Quetelet is the BMI we use today [@livro2020matematica, p. 269], a name it was only given in 1972, by Ancel Keys.
+
+The change in meaning is deeper than it seems. For the astronomer, there is a true value, and each measurement departs from it by chance: the deviation is an error. For Quetelet, there is no "true" individual from whom the others deviate by mistake; the deviation comes to represent real differences between people, and the average becomes the "average man", a kind of typical portrait of the population.
+
+This ambiguity is still with econometrics today. When we write the error term of a wage regression, it carries a little of both: some measurement imprecision, but above all the heterogeneity across workers that the model does not observe. It is worth keeping this in mind whenever we assume that this term is normal.
+
+### Galton's board
+
+Describing the normal with formulas is one thing; making it appear before our eyes is another. Francis Galton, Darwin's cousin and obsessed with measuring everything, commissioned a device for this in 1873. Built in London by the firm Tisley & Spiller, it was shown at a lecture at the Royal Institution in February 1874 and described in detail in *Natural Inheritance* (1889). The original still exists and belongs to the Galton collection at University College London [@ucl_quincunx].
+
+Galton called it a *quincunx*, the name of the Roman pattern of five dots that we see on the five face of a die. Repeated, this pattern forms staggered rows of pins, in which each pin sits just below the gap between two pins in the row above. The popular-science book includes a very clear illustration of the device, with six rows [@livro2020matematica, p. 269].
+
+It works simply. A ball falls from a funnel, hits the first pin and is deflected to one side. In the next row it meets another pin and is deflected again, and so on until it reaches the bottom, where it falls into one of the bins. No single ball is predictable, but when hundreds are released the middle bins fill up much more than those at the ends, and the outline of the piles traces a bell.
+
+For Galton, this was the point: the board embodied the law of errors. An outcome formed by the sum of many small independent pushes, with no preferred direction, ends up distributed in a bell shape. He also used a two-stage version to think about the inheritance of characteristics from parents to children, reasoning that would lead him to the idea of regression to the mean.
+
+### What the board is computing
+
+Behind the image lies a well-known probability model. At each pin, the ball goes right with probability p and left with probability 1 − p; on a symmetric board, p = 1/2. If we mark a deflection to the right at the i-th pin with Xᵢ = 1 and a deflection to the left with Xᵢ = 0, each Xᵢ is a Bernoulli(p), and the deflections are independent of each other. The bin in which the ball ends up depends only on how many deflections went to the right:
+
+$$
+K = X_1 + X_2 + \cdots + X_n \sim \text{Binomial}(n, p)
+$$
+
+Note that the order of the deflections does not matter. Reaching bin k requires exactly k deflections to the right out of n, and there are C(n, k) ways of choosing at which pins they happen. Each of these paths has probability pᵏ(1 − p)ⁿ⁻ᵏ, which gives the binomial probability function:
+
+$$
+P(K = k) = \binom{n}{k} p^k (1-p)^{n-k}, \qquad k = 0, 1, \ldots, n
+$$
+
+The number of paths that reach each pin forms Pascal's triangle. On the six-row board illustrated in the book, with p = 1/2, the seven bins receive the balls in the proportions 1, 6, 15, 20, 15, 6 and 1 out of 64. Since K is a sum of independent variables, its mean and variance follow directly from those of each term:
+
+$$
+E(K) = np, \qquad \operatorname{Var}(K) = np(1-p)
+$$
+
+What De Moivre realised, and Laplace generalised, is that this binomial takes on a bell shape as the number of rows grows. Standardising K, the distribution converges to the standard normal, for any fixed p between 0 and 1:
+
+$$
+\lim_{n \to \infty} P\left(a \le \frac{K - np}{\sqrt{np(1-p)}} \le b\right) = \int_a^b \frac{1}{\sqrt{2\pi}}\, e^{-z^2/2}\, dz
+$$
+
+This is the De Moivre–Laplace theorem, the special case of the central limit theorem in which the terms being summed are Bernoulli. Since K is discrete and the normal is continuous, the approximation works better when each integer value k is treated as the interval from k − 0.5 to k + 0.5, the so-called continuity correction.
+
+The six-row board itself shows that the approximation is good early on. There, np = 3 and σ = √1.5 ≈ 1.225. The exact probability of the ball falling into the central bin is 20/64 = 0.3125; using the normal, P(2.5 ≤ K ≤ 3.5) = 2Φ(0.408) − 1 ≈ 0.317. With only six pins in each ball's path, the error is already less than half a percentage point.
+
+### More balls or more rows?
+
+The quincunx hides a teaching trap that is worth exploring in class. It illustrates two different asymptotic results at the same time, and it is easy to confuse them.
+
+The first appears when we keep the number of rows fixed and release more and more balls. The relative frequencies of the bins approach the binomial probabilities: this is the law of large numbers. But however many balls are released on a three-row board, the result is still a binomial with four possible values, not a normal. More data make the estimate of the distribution more precise; they do not change the distribution.
+
+The second appears when we increase the number of rows. Now it is the distribution of K itself that changes shape: each ball adds up more independent shocks, and the standardised binomial approaches the normal. This is the central limit theorem. The normal does not come from having many observations, but from each observation being the sum of many small causes.
+
+The distinction matters directly for econometrics. When we say that the OLS estimator is approximately normally distributed in large samples, we are using the second result, applied to the estimator, which is a weighted average of many error terms. The consistency of the estimator, the idea that it approaches the true parameter, is related to the first.
+
+A good way to make this clear is to use the interactive quincunx simulation at the end of this section. Start with one, two and three rows and ask the students to look for the bell: there is none. Then fix six rows and release a hundred, a thousand and ten thousand balls: the histogram sticks to the binomial, and the largest difference between frequency and probability falls close to zero. Only then increase the rows to twelve and twenty-four and show the normal curve following the piles. Finally, change p to 0.2 on a small board: the skewness is striking and the normal is badly off, until n grows enough for $np$ and $n(1 - p)$ to exceed 5.
+
+It is worth remembering that a wooden board only approximates the model. The pins are never perfectly symmetric and the balls bump into each other, so independence and $p = 1/2$ hold only approximately. The simulation, by contrast, implements the model exactly.
+
+### Interactive quincunx simulation
+
+In each of the $n$ rows of pins, the ball is deflected to the right with probability $p$. Adjust $n$ and $p$, drop balls one at a time or by the thousand and compare the histogram with the expected binomial and with the normal approximation.
+
+```{=html}
+<div class="simulador-embutido">
+<iframe id="sim-quincunx" title="Interactive simulation of Galton's quincunx" loading="lazy" allow="fullscreen" allowfullscreen srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;en&quot; data-theme=&quot;light&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
+&lt;title&gt;Galton&#x27;s quincunx&lt;/title&gt;
+&lt;meta name=&quot;claude:search&quot; content=&quot;Interactive simulation of the quincunx (Galton board): balls fall through rows of pins and pile up in bins, forming the binomial distribution that approaches the normal curve. Adjust the number of rows, the probability of a deflection and the speed, drop balls one at a time or by the thousand and compare the histogram with the expected Binomial and the normal approximation. Also known as a Galton board or bean machine.&quot;&gt;
+&lt;link rel=&quot;preconnect&quot; href=&quot;https://fonts.googleapis.com&quot;&gt;&lt;link rel=&quot;preconnect&quot; href=&quot;https://fonts.gstatic.com&quot; crossorigin&gt;
+&lt;link href=&quot;https://fonts.googleapis.com/css2?family=Libre+Caslon+Text&amp;family=Inter:wght@400;500;600&amp;display=swap&quot; rel=&quot;stylesheet&quot;&gt;
+&lt;style&gt;
+/* VOICE: sala de aula, sóbrio, preciso — feito para projetar
+   IDEA: o próprio tabuleiro de Galton, pinos de latão e canaletas de madeira, desenhado em traço limpo
+   PICTURE: o tabuleiro animado ocupa a tela; o histograma cresce nas canaletas com as curvas sobrepostas
+   COLOUR and TYPE: branco, tinta #14161a, teal profundo para as bolas, vermelho para a normal; Libre Caslon + Inter
+   LAYOUT: título curto, tabuleiro à esquerda grande, painel de controles e estatísticas à direita; empilha no celular */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e7edef);--mute:light-dark(#5b6470,#98a6ac);--rule:light-dark(#dde2e6,#26343b);--teal:light-dark(#0b5d63,#56b8be);--bar:light-dark(#cfe4e5,#1c4347);--red:light-dark(#c4402b,#ff7d64);--panel:light-dark(#f4f7f8,#121c1f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:&quot;Libre Caslon Text&quot;,Georgia,serif;font-weight:400;line-height:1.08;text-wrap:balance;margin:0}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* embutido no livro: altura pela largura, não pela altura da janela */
+.fig{height:clamp(360px,62vw,640px)}
+&lt;/style&gt;&lt;/head&gt;&lt;body&gt;
+
+&lt;style&gt;
+header.band{padding-bottom:8px}
+header h1{font-size:clamp(30px,4vw,46px)}
+header p{margin:8px 0 0;color:var(--mute);max-width:70ch}
+#stage{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:24px;padding-top:12px;background:var(--bg)}
+@media(max-width:900px){#stage{grid-template-columns:minmax(0,1fr)}}
+.fig{position:relative;height:clamp(400px,66vh,780px);border:1px solid var(--rule);border-radius:10px;background:var(--bg)}
+.fig&gt;canvas{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font-size:14px;color:var(--mute)}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.sw{width:18px;height:10px;border-radius:2px;display:inline-block}
+aside{background:var(--panel);border-radius:10px;padding:18px;display:grid;gap:16px;align-content:start}
+.ctl label{display:flex;justify-content:space-between;font-weight:500;font-size:15px}
+.ctl output{font-variant-numeric:tabular-nums;color:var(--teal);font-weight:600}
+input[type=range]{width:100%;accent-color:var(--teal);height:32px}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button{font:500 15px Inter,sans-serif;min-height:44px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer;padding:6px 10px}
+button:hover{border-color:var(--teal)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+button.pri{background:var(--teal);border-color:var(--teal);color:var(--bg);grid-column:1/-1}
+.chk{display:grid;gap:4px;font-size:15px}
+.chk label{display:flex;gap:9px;align-items:center;min-height:32px;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--teal)}
+.note{font-size:13px;color:var(--mute);margin:0}
+&lt;/style&gt;
+&lt;header class=&quot;band&quot;&gt;
+&lt;h1&gt;Galton&#x27;s quincunx&lt;/h1&gt;
+&lt;p&gt;In each of the &lt;i&gt;n&lt;/i&gt; rows, the ball is deflected to the right with probability &lt;i&gt;p&lt;/i&gt;. The final bin is the number of deflections to the right, &lt;i&gt;K&lt;/i&gt; ~ Binomial(&lt;i&gt;n&lt;/i&gt;, &lt;i&gt;p&lt;/i&gt;), which approaches the normal as &lt;i&gt;n&lt;/i&gt; grows.&lt;/p&gt;
+&lt;/header&gt;
+&lt;section id=&quot;stage&quot; class=&quot;band&quot;&gt;
+ &lt;div&gt;
+  &lt;div class=&quot;fig&quot; id=&quot;fig&quot;&gt;&lt;canvas id=&quot;cv&quot; aria-label=&quot;Animated Galton board with a histogram in the bins&quot;&gt;&lt;/canvas&gt;&lt;/div&gt;
+  &lt;div class=&quot;legend&quot;&gt;
+   &lt;span&gt;&lt;i class=&quot;sw&quot; style=&quot;background:var(--bar);border-top:2px solid var(--teal)&quot;&gt;&lt;/i&gt;Observed frequency&lt;/span&gt;
+   &lt;span&gt;&lt;i class=&quot;sw&quot; style=&quot;background:var(--ink);height:4px&quot;&gt;&lt;/i&gt;Expected Binomial&lt;/span&gt;
+   &lt;span&gt;&lt;i class=&quot;sw&quot; style=&quot;background:var(--red);height:3px&quot;&gt;&lt;/i&gt;&lt;span&gt;Normal(&lt;i&gt;np&lt;/i&gt;, &lt;i&gt;np&lt;/i&gt;(1−&lt;i&gt;p&lt;/i&gt;))&lt;/span&gt;&lt;/span&gt;
+  &lt;/div&gt;
+ &lt;/div&gt;
+ &lt;aside&gt;
+  &lt;div class=&quot;ctl&quot;&gt;&lt;label for=&quot;n&quot;&gt;&lt;span&gt;Rows of pins (&lt;i&gt;n&lt;/i&gt;)&lt;/span&gt; &lt;output id=&quot;nO&quot;&gt;10&lt;/output&gt;&lt;/label&gt;&lt;input type=&quot;range&quot; id=&quot;n&quot; min=&quot;1&quot; max=&quot;24&quot; value=&quot;10&quot;&gt;&lt;/div&gt;
+  &lt;div class=&quot;ctl&quot;&gt;&lt;label for=&quot;p&quot;&gt;&lt;span&gt;Prob. of deflecting right (&lt;i&gt;p&lt;/i&gt;)&lt;/span&gt; &lt;output id=&quot;pO&quot;&gt;0,50&lt;/output&gt;&lt;/label&gt;&lt;input type=&quot;range&quot; id=&quot;p&quot; min=&quot;0.05&quot; max=&quot;0.95&quot; step=&quot;0.05&quot; value=&quot;0.5&quot;&gt;&lt;/div&gt;
+  &lt;div class=&quot;ctl&quot;&gt;&lt;label for=&quot;sp&quot;&gt;Speed &lt;output id=&quot;spO&quot;&gt;4&lt;/output&gt;&lt;/label&gt;&lt;input type=&quot;range&quot; id=&quot;sp&quot; min=&quot;1&quot; max=&quot;10&quot; value=&quot;4&quot;&gt;&lt;/div&gt;
+  &lt;div class=&quot;btns&quot;&gt;
+   &lt;button class=&quot;pri&quot; id=&quot;play&quot;&gt;Drop continuously&lt;/button&gt;
+   &lt;button id=&quot;b1&quot;&gt;+1 ball&lt;/button&gt;&lt;button id=&quot;b100&quot;&gt;+100 balls&lt;/button&gt;
+   &lt;button id=&quot;i1k&quot;&gt;+1,000 instant&lt;/button&gt;&lt;button id=&quot;i10k&quot;&gt;+10,000 instant&lt;/button&gt;
+   &lt;button id=&quot;rst&quot;&gt;Reset&lt;/button&gt;&lt;button id=&quot;fs&quot;&gt;Full screen&lt;/button&gt;
+  &lt;/div&gt;
+  &lt;div class=&quot;chk&quot;&gt;
+   &lt;label&gt;&lt;input type=&quot;checkbox&quot; id=&quot;cP&quot; checked&gt;Pascal&#x27;s triangle on the pins&lt;/label&gt;
+   &lt;label&gt;&lt;input type=&quot;checkbox&quot; id=&quot;cB&quot; checked&gt;Expected Binomial&lt;/label&gt;
+   &lt;label&gt;&lt;input type=&quot;checkbox&quot; id=&quot;cN&quot; checked&gt;Normal approximation&lt;/label&gt;
+  &lt;/div&gt;
+  &lt;p class=&quot;note&quot;&gt;Changing &lt;i&gt;n&lt;/i&gt; or &lt;i&gt;p&lt;/i&gt; resets the count. Shortcuts: space starts/pauses, 1 drops a ball, R resets.&lt;/p&gt;
+ &lt;/aside&gt;
+&lt;/section&gt;
+
+&lt;style&gt;
+#stats .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.st{border-top:2px solid var(--ink);padding-top:8px}
+.st b{display:block;font-size:13px;font-weight:500;color:var(--mute)}
+.st .v{font-size:clamp(24px,3vw,32px);font-variant-numeric:tabular-nums;white-space:nowrap}
+.st .t{font-size:14px;color:var(--mute);white-space:nowrap}
+details{margin-top:18px}summary{cursor:pointer;font-weight:500;min-height:44px;display:flex;align-items:center}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px;min-width:420px}
+th,td{padding:5px 12px;border-bottom:1px solid var(--rule);text-align:right}th{font-weight:500;color:var(--mute)}
+&lt;/style&gt;
+&lt;section id=&quot;stats&quot; class=&quot;band&quot; style=&quot;padding-top:0&quot;&gt;
+ &lt;div class=&quot;grid&quot;&gt;
+  &lt;div class=&quot;st&quot;&gt;&lt;b&gt;Balls in the bins&lt;/b&gt;&lt;span class=&quot;v&quot; id=&quot;sN&quot;&gt;0&lt;/span&gt;&lt;/div&gt;
+  &lt;div class=&quot;st&quot;&gt;&lt;b&gt;Observed mean&lt;/b&gt;&lt;span class=&quot;v&quot; id=&quot;sM&quot;&gt;–&lt;/span&gt;&lt;span class=&quot;t&quot; id=&quot;tM&quot;&gt;&lt;/span&gt;&lt;/div&gt;
+  &lt;div class=&quot;st&quot;&gt;&lt;b&gt;Observed variance&lt;/b&gt;&lt;span class=&quot;v&quot; id=&quot;sV&quot;&gt;–&lt;/span&gt;&lt;span class=&quot;t&quot; id=&quot;tV&quot;&gt;&lt;/span&gt;&lt;/div&gt;
+  &lt;div class=&quot;st&quot;&gt;&lt;b&gt;Largest |frequency − P(K=k)|&lt;/b&gt;&lt;span class=&quot;v&quot; id=&quot;sD&quot;&gt;–&lt;/span&gt;&lt;span class=&quot;t&quot;&gt;tends to 0 with more balls&lt;/span&gt;&lt;/div&gt;
+ &lt;/div&gt;
+ &lt;details id=&quot;tab&quot;&gt;&lt;summary&gt;Frequency table&lt;/summary&gt;&lt;div class=&quot;scroll&quot;&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;k&lt;/th&gt;&lt;th&gt;Observed&lt;/th&gt;&lt;th&gt;Rel. freq.&lt;/th&gt;&lt;th&gt;P(K = k)&lt;/th&gt;&lt;th&gt;Expected&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody id=&quot;tb&quot;&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;&lt;/details&gt;
+&lt;/section&gt;
+
+&lt;style&gt;
+#why .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:28px;max-width:1240px}
+#why h2{font-size:clamp(24px,2.6vw,32px);margin-bottom:14px}
+#why h3{font-size:17px;margin:0 0 6px}#why p{margin:0;max-width:62ch}
+#why{border-top:1px solid var(--rule)}
+&lt;/style&gt;
+&lt;section id=&quot;why&quot; class=&quot;band&quot;&gt;
+ &lt;h2&gt;What to look for&lt;/h2&gt;
+ &lt;div class=&quot;cols&quot;&gt;
+  &lt;div&gt;&lt;h3&gt;Two different kinds of convergence&lt;/h3&gt;&lt;p&gt;With &lt;i&gt;n&lt;/i&gt; fixed, more balls make the histogram converge to the Binomial (law of large numbers). With more rows, the standardised Binomial itself converges to the normal (De Moivre–Laplace, a case of the central limit theorem). It is worth keeping the two apart for students.&lt;/p&gt;&lt;/div&gt;
+  &lt;div&gt;&lt;h3&gt;A sum of small shocks&lt;/h3&gt;&lt;p&gt;&lt;i&gt;K&lt;/i&gt; = &lt;i&gt;X&lt;/i&gt;₁ + … + &lt;i&gt;X&lt;/i&gt;ₙ, with independent &lt;i&gt;X&lt;/i&gt;ᵢ ~ Bernoulli(&lt;i&gt;p&lt;/i&gt;). Hence E(&lt;i&gt;K&lt;/i&gt;) = &lt;i&gt;np&lt;/i&gt; and Var(&lt;i&gt;K&lt;/i&gt;) = &lt;i&gt;np&lt;/i&gt;(1−&lt;i&gt;p&lt;/i&gt;), and (&lt;i&gt;K&lt;/i&gt; − &lt;i&gt;np&lt;/i&gt;)/√(&lt;i&gt;np&lt;/i&gt;(1−&lt;i&gt;p&lt;/i&gt;)) → N(0,1). It is the same idea as Laplace&#x27;s and Gauss&#x27;s measurement errors.&lt;/p&gt;&lt;/div&gt;
+  &lt;div&gt;&lt;h3&gt;Skewness and the rule of thumb&lt;/h3&gt;&lt;p&gt;With &lt;i&gt;p&lt;/i&gt; = 0.2 and small &lt;i&gt;n&lt;/i&gt;, the distribution is visibly skewed and the normal misses. As &lt;i&gt;n&lt;/i&gt; increases, the skewness disappears. Hence the usual rule of requiring &lt;i&gt;np&lt;/i&gt; ≥ 5 and &lt;i&gt;n&lt;/i&gt;(1−&lt;i&gt;p&lt;/i&gt;) ≥ 5 before using the approximation.&lt;/p&gt;&lt;/div&gt;
+ &lt;/div&gt;
+&lt;/section&gt;
+
+&lt;script&gt;
+{
+const $=id=&gt;document.getElementById(id);
+const cv=$(&#x27;cv&#x27;),ctx=cv.getContext(&#x27;2d&#x27;),fig=$(&#x27;fig&#x27;);
+let n=10,p=.5,speed=4,playing=false,queue=0,N=0,counts=[],balls=[],P=[],G={},C={};
+const fmt=(x,d=3)=&gt;x.toLocaleString(&#x27;en-US&#x27;,{maximumFractionDigits:d,minimumFractionDigits:0});
+const pas=[[1]];for(let r=1;r&lt;=24;r++){const a=[1];for(let k=1;k&lt;r;k++)a.push(pas[r-1][k-1]+pas[r-1][k]);a.push(1);pas.push(a)}
+const probe=document.createElement(&#x27;i&#x27;);probe.style.display=&#x27;none&#x27;;document.body.appendChild(probe);
+function col(v){probe.style.color=&#x27;var(&#x27;+v+&#x27;)&#x27;;return getComputedStyle(probe).color}
+function readColors(){C={ink:col(&#x27;--ink&#x27;),mute:col(&#x27;--mute&#x27;),rule:col(&#x27;--rule&#x27;),teal:col(&#x27;--teal&#x27;),bar:col(&#x27;--bar&#x27;),red:col(&#x27;--red&#x27;)}}
+function pmf(){const a=[],q=1-p;let v=Math.pow(q,n);a[0]=v;for(let k=0;k&lt;n;k++){v=v*(n-k)/(k+1)*p/q;a.push(v)}return a}
+function reset(){N=0;counts=new Array(n+1).fill(0);balls=[];queue=0;P=pmf();ui()}
+function geo(){
+ const r=fig.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
+ const W=r.width,H=r.height;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
+ const top=12,Hp=H*.56,dx=Math.min((W-28)/(n+1),64),dy=Math.min((Hp-top-34)/n,dx*.95);
+ const pinR=Math.max(1.6,Math.min(4.5,dx*.08)),ballR=Math.max(2.2,Math.min(7,dx*.17)),y0=top+34;
+ const yb0=y0+(n-1)*dy+dy*.6;
+ G={W,H,top,dx,dy,pinR,ballR,y0,yb0,yb1:H-26,cx:W/2};
+}
+const pinX=(r,k)=&gt;G.cx+(k-r/2)*G.dx,pinY=r=&gt;G.y0+r*G.dy;
+function pos(r,k){return r&lt;n?{x:pinX(r,k),y:pinY(r)-G.pinR-G.ballR}:{x:G.cx+(k-n/2)*G.dx,y:G.yb0}}
+function spawn(){balls.push({r:0,k:0,kp:0,t:0})}
+function update(dt){
+ const seg=230/speed;
+ for(const b of balls){b.t+=dt/seg;while(b.t&gt;=1){b.t-=1;if(b.r===n){counts[b.k]++;N++;b.done=true;break}b.kp=b.k;b.k+=Math.random()&lt;p?1:0;b.r++}}
+ balls=balls.filter(b=&gt;!b.done);
+}
+function instant(m){for(let i=0;i&lt;m;i++){let k=0;for(let j=0;j&lt;n;j++)if(Math.random()&lt;p)k++;counts[k]++}N+=m;ui()}
+function draw(){
+ const {W,H,dx,dy,pinR,ballR,y0,yb0,yb1,cx,top}=G;ctx.clearRect(0,0,W,H);
+ ctx.strokeStyle=C.mute;ctx.lineWidth=2;ctx.beginPath();
+ ctx.moveTo(cx-dx*1.7,top);ctx.lineTo(cx-ballR*1.5,y0-pinR-ballR*2.4);ctx.moveTo(cx+dx*1.7,top);ctx.lineTo(cx+ballR*1.5,y0-pinR-ballR*2.4);ctx.stroke();
+ const lab=$(&#x27;cP&#x27;).checked&amp;&amp;n&lt;=12&amp;&amp;dx&gt;=28&amp;&amp;dy&gt;=20;
+ ctx.textAlign=&#x27;center&#x27;;ctx.font=`${Math.min(11,dx*.3)}px Inter,sans-serif`;
+ for(let r=0;r&lt;n;r++)for(let k=0;k&lt;=r;k++){const x=pinX(r,k),y=pinY(r);ctx.fillStyle=C.ink;ctx.beginPath();ctx.arc(x,y,pinR,0,6.2832);ctx.fill();if(lab){ctx.fillStyle=C.mute;ctx.fillText(pas[r][k],x,y+pinR+11)}}
+ const Hb=yb1-yb0-4,sN=Math.max(N,1),mx=Math.max(...P)*sN,mc=Math.max(...counts),S=Math.max(mx,mc)*1.1;
+ ctx.strokeStyle=C.rule;ctx.lineWidth=1.5;ctx.beginPath();
+ for(let k=0;k&lt;=n+1;k++){const x=cx+(k-n/2-.5)*dx;ctx.moveTo(x,yb0);ctx.lineTo(x,yb1)}
+ ctx.moveTo(cx-(n/2+.5)*dx,yb1);ctx.lineTo(cx+(n/2+.5)*dx,yb1);ctx.stroke();
+ for(let k=0;k&lt;=n;k++){const h=counts[k]/S*Hb;if(h&lt;=0)continue;const x=cx+(k-n/2)*dx,w=dx*.78;ctx.fillStyle=C.bar;ctx.fillRect(x-w/2,yb1-h,w,h);ctx.fillStyle=C.teal;ctx.fillRect(x-w/2,yb1-h,w,2)}
+ if($(&#x27;cN&#x27;).checked){const mu=n*p,s2=n*p*(1-p),x0=cx-(n/2+.5)*dx,x1=cx+(n/2+.5)*dx;ctx.strokeStyle=C.red;ctx.lineWidth=2.5;ctx.beginPath();
+  for(let x=x0;x&lt;=x1;x+=2){const kx=(x-cx)/dx+n/2,d=Math.exp(-((kx-mu)**2)/(2*s2))/Math.sqrt(6.2832*s2),y=yb1-sN*d/S*Hb;x===x0?ctx.moveTo(x,y):ctx.lineTo(x,y)}ctx.stroke()}
+ if($(&#x27;cB&#x27;).checked){ctx.fillStyle=C.ink;for(let k=0;k&lt;=n;k++){const x=cx+(k-n/2)*dx,y=yb1-sN*P[k]/S*Hb,w=Math.max(6,dx*.5);ctx.fillRect(x-w/2,y-1.5,w,3)}}
+ ctx.fillStyle=C.mute;ctx.font=&#x27;11px Inter,sans-serif&#x27;;const every=dx&gt;=16?1:dx&gt;=8?2:5;
+ for(let k=0;k&lt;=n;k+=every)ctx.fillText(k,cx+(k-n/2)*dx,yb1+15);
+ ctx.fillStyle=C.teal;
+ for(const b of balls){const a=b.r===0?{x:cx,y:top}:pos(b.r-1,b.kp),z=pos(b.r,b.k),t=b.t;
+  const x=a.x+(z.x-a.x)*t,y=a.y+(z.y-a.y)*t-(b.r&gt;0&amp;&amp;b.r&lt;=n?Math.sin(Math.PI*t)*dy*.28:0);
+  ctx.beginPath();ctx.arc(x,y,ballR,0,6.2832);ctx.fill()}
+}
+function ui(){
+ $(&#x27;nO&#x27;).textContent=n;$(&#x27;pO&#x27;).textContent=p.toLocaleString(&#x27;en-US&#x27;,{minimumFractionDigits:2,maximumFractionDigits:2});$(&#x27;spO&#x27;).textContent=speed;
+ $(&#x27;play&#x27;).textContent=playing?&#x27;Pause&#x27;:&#x27;Drop continuously&#x27;;
+ $(&#x27;sN&#x27;).textContent=N.toLocaleString(&#x27;en-US&#x27;);
+ const mu=n*p,v=n*p*(1-p);
+ $(&#x27;tM&#x27;).textContent=&#x27; · theoretical np = &#x27;+fmt(mu);$(&#x27;tV&#x27;).textContent=&#x27; · theoretical np(1−p) = &#x27;+fmt(v);
+ if(N&gt;0){let s=0,s2=0,dm=0;for(let k=0;k&lt;=n;k++){s+=k*counts[k];s2+=k*k*counts[k];dm=Math.max(dm,Math.abs(counts[k]/N-P[k]))}
+  const m=s/N,va=N&gt;1?(s2-N*m*m)/(N-1):0;$(&#x27;sM&#x27;).textContent=fmt(m);$(&#x27;sV&#x27;).textContent=fmt(va);$(&#x27;sD&#x27;).textContent=fmt(dm,4)}
+ else{$(&#x27;sM&#x27;).textContent=&#x27;–&#x27;;$(&#x27;sV&#x27;).textContent=&#x27;–&#x27;;$(&#x27;sD&#x27;).textContent=&#x27;–&#x27;}
+ if($(&#x27;tab&#x27;).open){$(&#x27;tb&#x27;).innerHTML=counts.map((c,k)=&gt;`&lt;tr&gt;&lt;td&gt;${k}&lt;/td&gt;&lt;td&gt;${c.toLocaleString(&#x27;en-US&#x27;)}&lt;/td&gt;&lt;td&gt;${N?fmt(c/N,4):&#x27;–&#x27;}&lt;/td&gt;&lt;td&gt;${fmt(P[k],4)}&lt;/td&gt;&lt;td&gt;${fmt(N*P[k],1)}&lt;/td&gt;&lt;/tr&gt;`).join(&#x27;&#x27;)}
+}
+$(&#x27;n&#x27;).addEventListener(&#x27;input&#x27;,e=&gt;{n=+e.target.value;geo();reset()});
+$(&#x27;p&#x27;).addEventListener(&#x27;input&#x27;,e=&gt;{p=+e.target.value;reset()});
+$(&#x27;sp&#x27;).addEventListener(&#x27;input&#x27;,e=&gt;{speed=+e.target.value;ui()});
+$(&#x27;play&#x27;).addEventListener(&#x27;click&#x27;,()=&gt;{playing=!playing;ui()});
+$(&#x27;b1&#x27;).addEventListener(&#x27;click&#x27;,()=&gt;queue+=1);
+$(&#x27;b100&#x27;).addEventListener(&#x27;click&#x27;,()=&gt;queue+=100);
+$(&#x27;i1k&#x27;).addEventListener(&#x27;click&#x27;,()=&gt;instant(1000));
+$(&#x27;i10k&#x27;).addEventListener(&#x27;click&#x27;,()=&gt;instant(10000));
+$(&#x27;rst&#x27;).addEventListener(&#x27;click&#x27;,()=&gt;{playing=false;reset()});
+$(&#x27;tab&#x27;).addEventListener(&#x27;toggle&#x27;,ui);
+$(&#x27;fs&#x27;).addEventListener(&#x27;click&#x27;,()=&gt;{const el=$(&#x27;stage&#x27;);try{(document.fullscreenElement?document.exitFullscreen():el.requestFullscreen())?.catch?.(()=&gt;{})}catch(e){}});
+document.addEventListener(&#x27;keydown&#x27;,e=&gt;{if(e.target.tagName===&#x27;INPUT&#x27;&amp;&amp;e.target.type!==&#x27;range&#x27;)return;
+ if(e.code===&#x27;Space&#x27;){e.preventDefault();playing=!playing;ui()}else if(e.key===&#x27;1&#x27;)queue+=1;else if(e.key===&#x27;r&#x27;||e.key===&#x27;R&#x27;){playing=false;reset()}});
+const ro=new ResizeObserver(geo);ro.observe(fig);
+const mo=new MutationObserver(readColors);mo.observe(document.documentElement,{attributes:true,attributeFilter:[&#x27;data-theme&#x27;]});
+matchMedia(&#x27;(prefers-color-scheme: dark)&#x27;).addEventListener(&#x27;change&#x27;,readColors);
+readColors();geo();reset();
+let last=performance.now(),acc=0,uiT=0;
+function frame(now){const dt=Math.min(50,now-last);last=now;const iv=170/speed;
+ if(playing||queue&gt;0){acc+=dt;const step=queue&gt;0?iv/3:iv;while(acc&gt;=step&amp;&amp;balls.length&lt;700){spawn();acc-=step;if(queue&gt;0)queue--;if(!playing&amp;&amp;queue===0)break}acc=Math.min(acc,step*4)}else acc=0;
+ update(dt);draw();uiT+=dt;if(uiT&gt;150){uiT=0;ui()}requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+}
+&lt;/script&gt;
+&lt;/body&gt;&lt;/html&gt;
+"></iframe>
+</div>
+<script>
+(function () {
+var f = document.getElementById("sim-quincunx");
+function ajustar() {
+try {
+var d = f.contentDocument;
+if (d && d.body) { f.style.height = d.documentElement.scrollHeight + "px"; }
+} catch (e) {}
+}
+f.addEventListener("load", function () {
+ajustar();
+try { new ResizeObserver(ajustar).observe(f.contentDocument.body); } catch (e) {}
+});
+})();
+</script>
+```

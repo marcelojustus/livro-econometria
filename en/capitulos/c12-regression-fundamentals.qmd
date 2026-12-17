@@ -1,0 +1,966 @@
+# Regression Fundamentals^[This chapter presents a condensed adaptation, aimed at the undergraduate level, of Chapter 3 of *Mostly Harmless Econometrics: An Empiricist's Companion*, by Joshua D. Angrist and Jörn-Steffen Pischke (2009). The main concepts, arguments and equations of the original chapter have been preserved, while long proofs, more technical asymptotic derivations and other advanced details have been reduced. This version was prepared with the help of ChatGPT, model GPT-5.6 Sol, from OpenAI, for summarising, didactic adaptation and editing, under the supervision and review of the author.]
+
+Regression is one of the main tools of applied econometrics. However, it is essential to separate two questions.
+
+First, **what does a regression describe statistically?** Second, **when can this description be given a causal interpretation?**
+
+These questions are not equivalent. A regression may describe a relationship between variables very well without that relationship representing cause and effect. The starting point for understanding this distinction is the **conditional expectation function** (CEF).
+
+## Specification of econometric models {#sec-especificacao}
+
+In general, a **model** is a simplified representation of reality, structured so as to allow a full or partial understanding of a given phenomenon.
+
+Economic models may be theoretical or econometric. Theoretical models express economic relationships without necessarily specifying the mathematical form or all the variables involved. Econometric models, in turn, require the **specification** of the functional form, the variables and the number of equations for their empirical application. They also incorporate an error term representing factors not explicitly considered in the model.
+
+The structure of an econometric regression model involves four basic elements: the variables (dependent and explanatory), the functional form that establishes the relationship between them, the parameters and the error term.
+
+The methodology of econometric research basically comprises three stages: specification, estimation and evaluation of the model. In this section, we deal with the first: the specification of the model. The assumptions presented earlier are the starting point of modelling and should, as far as possible, be assessed after estimation. The initial specification may therefore be revised in the course of the research.
+
+At the specification stage, hypotheses about the phenomenon under study are formulated on the basis of economic theory and/or observation of reality. These hypotheses are formalised in a mathematical model, to which an error term is added to represent the factors not explicitly considered and the stochastic nature of the relationship.
+
+As a simplified representation of reality, the model should respect the principle of parsimony: it should be as simple as possible while still incorporating the elements relevant to the purpose of the analysis.
+
+Since a model can be understood as a set of hypotheses, the main **sources of information for its specification** are economic theory, previous studies and knowledge of the characteristics of the phenomenon under investigation and of the data-generating process.
+
+Building models without a theoretical foundation or other *a priori* reasoning may limit the interpretation of *ceteris paribus* relationships, restrict the analysis to describing the phenomenon and compromise the use of the results to guide interventions. The possibility of changing the behaviour of the dependent variable through interventions on the explanatory variables requires a causal relationship to be established. Theoretical grounding is important for this purpose but does not by itself guarantee causal identification.
+
+In short, specifying an econometric model involves:
+
+1. Defining the dependent and explanatory variables.
+2. Forming expectations about the signs and magnitudes of the parameters.
+3. Choosing the functional form.
+4. Determining the number of equations.
+5. Defining how the variables are measured, including units of measurement and, where relevant, lags or leads.
+
+### Choosing the functional form
+
+Consider the simple linear regression model:
+
+$$
+Y_i=\beta_1+\beta_2X_i+u_i,
+$$
+
+with the definitions and assumptions presented earlier.
+
+The **linearity assumption** of the linear regression model refers to the parameters and not necessarily to the variables. A model can thus be linear in the parameters even when the relationship between the variables is non-linear.
+
+In a model that is linear in the parameters, these appear additively, multiplying known functions of the explanatory variables, without products of unknown parameters or other non-linear transformations of these parameters. The variables, however, may be transformed, provided the resulting model is compatible with the assumptions adopted.
+
+A model that is non-linear in the parameters is called a non-linear regression model, regardless of how the variables appear. Some apparently non-linear models can, through suitable transformations, be expressed in a form that is linear in the parameters. These models are called *intrinsically linear*. The transformation, however, may change the structure of the error term and the statistical assumptions of the model.
+
+Two particularly useful transformations are the natural logarithm ($\ln X$, defined for $X>0$) and the reciprocal transformation ($1/X$, defined for $X\neq 0$). Combining these transformations makes it possible to represent a variety of relationships between the variables. @tbl-formas-funcionais presents six common functional forms.
+
+In models that are non-linear in the variables, the interpretation of the parameters depends on the functional form. The **marginal effect** measures the change in $Y$ resulting from an infinitesimal change in $X$. The **elasticity** measures the ratio between the infinitesimal proportional changes in $Y$ and $X$. The expressions are, respectively,
+
+$$
+\frac{dY}{dX}
+\qquad\text{and}\qquad
+\frac{dY}{dX}\frac{X}{Y}.
+$$
+
+To compute these measures, the functional relationship is considered on the original scale, with the error term set at zero. Thus, in models in which the dependent variable appears in logarithms, the exponential function must be applied first.
+
+| Functional form | Econometric model | Marginal effect | Elasticity |
+|:---|:---|:---:|:---:|
+| Linear | $Y=\beta_1+\beta_2X+u$ | $\beta_2$ | $\beta_2\dfrac{X}{Y}$ |
+| Reciprocal | $Y=\beta_1+\beta_2\dfrac{1}{X}+u$ | $-\dfrac{\beta_2}{X^2}$ | $-\dfrac{\beta_2}{XY}$ |
+| Log-log | $\ln Y=\beta_1+\beta_2\ln X+u$ | $\beta_2\dfrac{Y}{X}$ | $\beta_2$ |
+| Log-linear | $\ln Y=\beta_1+\beta_2X+u$ | $\beta_2Y$ | $\beta_2X$ |
+| Linear-log | $Y=\beta_1+\beta_2\ln X+u$ | $\dfrac{\beta_2}{X}$ | $\dfrac{\beta_2}{Y}$ |
+| Log-reciprocal | $\ln Y=\beta_1+\beta_2\dfrac{1}{X}+u$ | $-\beta_2\dfrac{Y}{X^2}$ | $-\dfrac{\beta_2}{X}$ |
+
+: Some common functional forms. {#tbl-formas-funcionais}
+
+*Note:* In the marginal effect and elasticity columns, $Y$ is the value of the function on the original scale with $u=0$, not the observed value. In models with $\ln Y$, this function does not necessarily correspond to the conditional mean of $Y$; the expressions also apply to the conditional mean when the retransformation factor $E[\exp(u)\mid X]$ is constant in $X$. The elasticity is computed at points where $Y\neq 0$ and the transformations and ratios are defined.
+
+The log-log model is widely used in economics. It requires the values of both variables to be positive. Although the marginal effect may vary along the function, the elasticity is constant and equal to $\beta_2$. This property makes the economic interpretation of the parameters easier.
+
+Ease of interpretation, however, is not a sufficient reason for choosing a functional form. The specification must be compatible with theory, with the characteristics of the data and with the statistical assumptions of the model. An incorrect functional form may, for example, produce systematic patterns in the residuals or contribute to heteroskedasticity.
+
+In the context of the classical linear regression model with normal errors, we seek a specification compatible with the assumption that, conditional on the explanatory variables,
+
+$$
+\mathbf{u}\mid\mathbf{X}\sim N(\mathbf{0},\sigma^2\mathbf{I}_n).
+$$
+
+Normality is not necessary for the ordinary least squares estimators to be unbiased and efficient within the class of linear unbiased estimators, under the assumptions of the Gauss-Markov theorem. Together with the other assumptions of the classical model, it underpins the usual exact inference in finite samples.
+
+### Concluding remarks
+
+Specifying an econometric model involves much more than choosing the variables. The suitability of the specification for the purpose of the analysis is a fundamental requirement of econometric modelling.
+
+Specification problems include:
+
+1. Omitting relevant explanatory variables.
+2. Ignoring qualitative or structural changes in the relationships between variables.
+3. Including irrelevant explanatory variables.
+4. Choosing an incorrect functional form.
+5. Specifying the error term inadequately.
+6. Determining the number of equations inadequately, such as using a single equation when the structure of the phenomenon requires a system of simultaneous equations, or vice versa.
+
+These problems have different consequences for the properties of the estimators. Omitting a relevant variable that is correlated with an explanatory variable included in the model may generate bias and inconsistency. On the other hand, including an irrelevant variable, under the other assumptions of the classical model, does not necessarily generate bias or inconsistency, but may reduce the precision of the estimates.
+
+The econometric literature offers tests and diagnostic procedures that help to assess the specification. A formal presentation of these procedures is beyond the scope of this section. These tests generally have limited power to detect certain forms of misspecification, especially in small samples. Their power depends on the assumptions under which they were developed and on the nature of the problem they aim to detect. Not rejecting the null hypothesis therefore does not ensure that the model is correctly specified.
+
+No statistical procedure replaces the researcher's judgement in choosing the variables, the functional form and the other features of the model. The specification should be guided by knowledge of the phenomenon, theoretical grounding and an assessment of the empirical evidence.
+
+## The nature of regression
+### The conditional expectation function
+
+Consider an outcome variable $Y_i$ and a vector of observable characteristics $X_i$. The function
+
+$$
+E[Y_i\mid X_i]
+$$
+
+shows the mean value of $Y_i$ among units with a given value of $X_i$.
+
+For example, if $Y_i$ is the logarithm of wages and $X_i$ is years of schooling,
+
+$$
+E[Y_i\mid X_i=x]
+$$
+
+is the mean log wage of people with $x$ years of schooling.
+
+This relationship can be very informative even before any causal interpretation. In the example used by the authors, mean wages tend to rise with schooling. This means that schooling **predicts** wages. On its own, however, this relationship does not show that more schooling **causes** higher wages.
+
+A fundamental property is the **law of iterated expectations**:
+
+$$
+E[Y_i]
+=
+E\left\{E[Y_i\mid X_i]\right\}.
+\tag{3.1.1}
+$$
+
+The population mean of $Y_i$ can be obtained by first computing the means conditional on $X_i$ and then averaging these means over the distribution of $X_i$.
+
+Another central property is the decomposition
+
+$$
+Y_i
+=
+E[Y_i\mid X_i]+\varepsilon_i,
+$$
+
+with
+
+$$
+E[\varepsilon_i\mid X_i]=0.
+$$
+
+$Y_i$ can thus be split into two parts:
+
+1. a part systematically related to $X_i$, given by the CEF;
+2. a residual part, $\varepsilon_i$, whose mean conditional on $X_i$ is zero.
+
+The CEF is also the best predictor of $Y_i$ given $X_i$ when the criterion is minimising mean squared error.
+
+### Regression as an approximation to the CEF
+
+Consider the population regression
+
+$$
+Y_i=X_i'\beta+e_i.
+$$
+
+The vector $\beta$ is defined as the one that minimises the expected squared error:
+
+$$
+\beta
+=
+\arg\min_b
+E\left[(Y_i-X_i'b)^2\right].
+\tag{3.1.2}
+$$
+
+From the first-order condition,
+
+$$
+E[X_i(Y_i-X_i'\beta)]=0,
+$$
+
+it follows that
+
+$$
+\beta
+=
+E[X_iX_i']^{-1}E[X_iY_i].
+$$
+
+Therefore,
+
+$$
+E[X_ie_i]=0.
+$$
+
+This result must be interpreted with care. The fact that the regression error is uncorrelated with the regressors follows from the very definition of the population regression. **It is not, on its own, a causal assumption.**
+
+### Simple regression
+
+In the regression of $Y_i$ on a constant and a variable $X_i$,
+
+$$
+Y_i=\alpha+\beta X_i+e_i,
+$$
+
+the population slope coefficient is
+
+$$
+\beta
+=
+\frac{\operatorname{Cov}(Y_i,X_i)}
+{\operatorname{Var}(X_i)}.
+$$
+
+$\beta$ therefore measures the linear association between $X_i$ and $Y_i$.
+
+### Multiple regression
+
+In a regression with several covariates, the coefficient on a variable can be understood using **regression anatomy**. Let $\widetilde X_{ki}$ be the residual obtained by regressing $X_{ki}$ on all the other covariates. Then
+
+$$
+\beta_k
+=
+\frac{\operatorname{Cov}(Y_i,\widetilde X_{ki})}
+{\operatorname{Var}(\widetilde X_{ki})}.
+\tag{3.1.3}
+$$
+
+The coefficient on $X_{ki}$ thus measures its relationship with $Y_i$ using only the variation in $X_{ki}$ that remains after removing its linear association with the other regressors.
+
+### Why is regression useful even when the CEF is not linear?
+
+If
+
+$$
+E[Y_i\mid X_i]=X_i'\beta,
+$$
+
+the regression coincides exactly with the CEF.
+
+But linearity is not necessary for regression to be useful. Even when
+
+$$
+E[Y_i\mid X_i]
+$$
+
+is non-linear, $X_i'\beta$ provides its **best linear approximation in the minimum mean squared error sense**:
+
+$$
+\beta
+=
+\arg\min_b
+E
+\left[
+\left(
+E[Y_i\mid X_i]-X_i'b
+\right)^2
+\right].
+\tag{3.1.4}
+$$
+
+In short, **a regression does not need to be literally the true economic model to be a useful statistical tool**. It summarises the CEF through its best linear approximation.
+
+### From population to sample: OLS
+
+In practice, we do not know $\beta$. We have a sample and estimate its sample analogue by **ordinary least squares** (OLS):
+
+$$
+\widehat{\beta}
+=
+\left(
+\sum_{i=1}^{N}X_iX_i'
+\right)^{-1}
+\left(
+\sum_{i=1}^{N}X_iY_i
+\right).
+$$
+
+Under suitable conditions and in large samples,
+
+$$
+\widehat{\beta}
+\xrightarrow{p}
+\beta.
+$$
+
+That is, OLS is consistent for the population regression coefficient.
+
+But this still does not answer the causal question. Statistical inference allows us to assess how precisely we estimate $\beta$. It does not determine what $\beta$ means.
+
+### Robust standard errors
+
+The authors emphasise the use of heteroskedasticity-consistent standard errors. The asymptotic variance of $\widehat{\beta}$ has the form
+
+$$
+E[X_iX_i']^{-1}
+E[X_iX_i'e_i^2]
+E[X_iX_i']^{-1}.
+\tag{3.1.7}
+$$
+
+Under homoskedasticity,
+
+$$
+E[e_i^2\mid X_i]=\sigma^2,
+$$
+
+this expression simplifies to
+
+$$
+\sigma^2E[X_iX_i']^{-1}.
+\tag{3.1.8}
+$$
+
+The practical point is important. Heteroskedasticity is perfectly compatible with interpreting the regression as an approximation to the CEF. This is why the authors highlight robust standard errors.
+
+### Saturated models
+
+A model is **saturated** when it has enough parameters to represent all the conditional means associated with the possible values of discrete covariates.
+
+If $S_i$ takes the values $0,1,\ldots,\tau$, we can write
+
+$$
+Y_i
+=
+\alpha+
+\beta_1D_{1i}
++\beta_2D_{2i}
++\cdots+
+\beta_\tau D_{\tau i}
++\varepsilon_i,
+$$
+
+where
+
+$$
+D_{ji}=1[S_i=j].
+$$
+
+In this case,
+
+$$
+\beta_j
+=
+E[Y_i\mid S_i=j]
+-
+E[Y_i\mid S_i=0].
+$$
+
+A saturated model reproduces the CEF exactly for discrete covariates.
+
+With two binary variables, for example, saturation requires main effects and the interaction:
+
+$$
+E[Y_i\mid X_{1i},X_{2i}]
+=
+\alpha
++\beta_1X_{1i}
++\gamma X_{2i}
++\delta(X_{1i}X_{2i}).
+$$
+
+The interaction allows the effect associated with one variable to differ depending on the value of the other.
+
+## Regression versus causality
+
+So far, regression has been treated as a tool for statistical description. To interpret it causally, we need additional assumptions.
+
+Consider the schooling example again.
+
+To simplify, suppose initially that $C_i$ indicates whether the individual completed college:
+
+$$
+C_i=
+\begin{cases}
+1,&\text{if completed college},\\
+0,&\text{otherwise}.
+\end{cases}
+$$
+
+Let $Y_{1i}$ and $Y_{0i}$ be potential earnings with and without college. The observed outcome is
+
+$$
+Y_i
+=
+Y_{0i}+(Y_{1i}-Y_{0i})C_i.
+$$
+
+The simple difference in earnings is
+
+$$
+E[Y_i\mid C_i=1]
+-
+E[Y_i\mid C_i=0].
+$$
+
+It can be decomposed into
+
+$$
+\underbrace{
+E[Y_{1i}-Y_{0i}\mid C_i=1]
+}_{\text{average treatment effect on the treated}}
++
+\underbrace{
+E[Y_{0i}\mid C_i=1]
+-
+E[Y_{0i}\mid C_i=0]
+}_{\text{selection bias}}.
+\tag{3.2.1}
+$$
+
+People who go to college may differ from others even in the absence of college. The observed wage difference may therefore mix **causal effect** and **selection**.
+
+### The conditional independence assumption
+
+The main assumption used to give observational regression a causal interpretation is the **conditional independence assumption** (CIA), also called selection on observables:
+
+$$
+\{Y_{0i},Y_{1i}\}
+\perp C_i
+\mid X_i.
+\tag{3.2.2}
+$$
+
+It states that, once we condition appropriately on $X_i$, the treatment is independent of the potential outcomes.
+
+Under this assumption,
+
+$$
+E[Y_i\mid X_i,C_i=1]
+-
+E[Y_i\mid X_i,C_i=0]
+=
+E[Y_{1i}-Y_{0i}\mid X_i].
+$$
+
+Within groups that are comparable in $X_i$, the observed difference can therefore be interpreted causally.
+
+> **Central point:** regression does not create causality. The causal interpretation depends on an assumption about the process that determines the treatment and about which variables must be held constant.
+
+#### Schooling with several values
+
+If $S_i$ represents years of schooling, let
+
+$$
+f_i(s)
+$$
+
+be the potential earnings of individual $i$ with $s$ years of schooling.
+
+The CIA becomes
+
+$$
+Y_{si}\perp S_i\mid X_i
+\qquad
+\text{for all }s.
+$$
+
+In this case, comparisons of conditional means across schooling levels can be given a causal interpretation:
+
+$$
+E[Y_i\mid X_i,S_i=s]
+-
+E[Y_i\mid X_i,S_i=s-1]
+=
+E[f_i(s)-f_i(s-1)\mid X_i].
+$$
+
+### Linear causal regression
+
+Consider, for simplicity, a linear causal model with a constant effect:
+
+$$
+f_i(s)=\alpha+\rho s+\eta_i.
+\tag{3.2.7}
+$$
+
+For observed schooling $S_i$,
+
+$$
+Y_i=\alpha+\rho S_i+\eta_i.
+\tag{3.2.8}
+$$
+
+Now suppose that
+
+$$
+\eta_i=X_i'\gamma+v_i.
+$$
+
+Then,
+
+$$
+Y_i
+=
+\alpha
++
+\rho S_i
++
+X_i'\gamma
++
+v_i.
+\tag{3.2.9}
+$$
+
+If the CIA holds given $X_i$, $\rho$ can be interpreted as the causal effect of schooling in the model.
+
+Control variables are therefore not included simply because they are available. They are included because they should make the comparison of individuals with different values of $S_i$ plausible.
+
+### Omitted variable bias
+
+The **omitted variables bias** (OVB) formula is one of the most important tools for understanding multiple regression.
+
+Consider the long regression
+
+$$
+Y_i
+=
+\alpha+\rho S_i+A_i'\gamma+e_i,
+\tag{3.2.10}
+$$
+
+where $A_i$ represents characteristics such as ability or family background.
+
+If we estimate a regression without $A_i$, the coefficient on $S_i$ will be
+
+$$
+\frac{\operatorname{Cov}(Y_i,S_i)}
+{\operatorname{Var}(S_i)}
+=
+\rho+\gamma'\delta_{AS},
+\tag{3.2.11}
+$$
+
+where $\delta_{AS}$ are the coefficients from the regression of the omitted variables $A_i$ on $S_i$.
+
+The authors' verbal interpretation is particularly useful:
+
+$$
+\boxed{
+\text{Short}
+=
+\text{Long}
++
+\text{effect of omitted}
+\times
+\text{relationship of omitted with included}
+}
+$$
+
+An omitted variable therefore generates a difference between the short and long regressions when it satisfies two conditions simultaneously:
+
+1. it is related to the outcome;
+2. it is related to the regressor of interest.
+
+If an omitted variable is not related to the regressor of interest, omitting it does not change the coefficient on that regressor.
+
+#### The schooling example
+
+If ability raises wages and more able individuals also study more, then omitting ability tends to produce a larger schooling coefficient.
+
+In the NLSY data, the schooling coefficient falls as controls for family characteristics and ability are added. The example illustrates empirically the logic of the OVB formula.
+
+### Not every control is a good control
+
+Adding more variables to a regression does not necessarily improve its causal interpretation.
+
+A **bad control** is a variable that may itself be a consequence of the causal variable of interest.
+
+Consider the effect of college on wages. Occupation is not necessarily a good control, because college may change the individual's occupation:
+
+$$
+\text{College}
+\longrightarrow
+\text{Occupation}
+\longrightarrow
+\text{Wage}.
+$$
+
+Controlling for occupation may remove part of the very mechanism through which college affects wages and may create a new form of selection.
+
+> **Rule of thumb:** variables determined before the treatment tend to be safer controls.
+
+Variables determined after the treatment may be intermediate outcomes and therefore bad controls.
+
+## Heterogeneity and non-linearity
+
+So far, we have often treated causal effects as constant. In practice, effects may vary across individuals.
+
+One person may gain a lot from a given treatment while another gains little or nothing. This does not invalidate regression.
+
+Angrist and Pischke show that, under the CIA, regression and matching are closely related strategies. Both seek to build comparisons between treated and controls that are similar in the observed covariates.
+
+### Matching
+
+For a binary treatment $D_i$, suppose
+
+$$
+\{Y_{0i},Y_{1i}\}\perp D_i\mid X_i.
+$$
+
+For each value $x$ of the covariates, define
+
+$$
+\delta_x
+=
+E[Y_i\mid X_i=x,D_i=1]
+-
+E[Y_i\mid X_i=x,D_i=0].
+$$
+
+The average treatment effect on the treated can be written as
+
+$$
+E[Y_{1i}-Y_{0i}\mid D_i=1]
+=
+\sum_x
+\delta_x
+P(X_i=x\mid D_i=1).
+\tag{3.3.2}
+$$
+
+Matching thus follows two conceptual steps:
+
+1. it compares treated and controls that are similar in $X_i$;
+2. it averages the $X_i$-specific differences.
+
+Regression does something similar, but uses a different weighting scheme.
+
+For a model saturated in $X_i$, the regression coefficient on the treatment can be written as
+
+$$
+\delta_R
+=
+\frac{
+E[\sigma_D^2(X_i)\delta_X]
+}{
+E[\sigma_D^2(X_i)]
+},
+\tag{3.3.7}
+$$
+
+where
+
+$$
+\sigma_D^2(X_i)
+=
+P(D_i=1\mid X_i)
+\left[
+1-P(D_i=1\mid X_i)
+\right].
+$$
+
+Regression thus gives more weight to covariate cells in which there is more variation in treatment, that is, where treated and controls are relatively well represented.
+
+### Common support
+
+Both regression and matching need comparable observations.
+
+If, for some $X_i=x$,
+
+$$
+P(D_i=1\mid X_i=x)=1
+$$
+
+or
+
+$$
+P(D_i=1\mid X_i=x)=0,
+$$
+
+there is no direct comparison between treated and controls in that cell.
+
+This is the problem of **common support**.
+
+In practical terms, causal evidence is most convincing in the regions of the data where treated and untreated units have comparable observable characteristics.
+
+### Propensity score
+
+The **propensity score** is defined as
+
+$$
+p(X_i)
+=
+P(D_i=1\mid X_i).
+$$
+
+The propensity score theorem states that if
+
+$$
+\{Y_{0i},Y_{1i}\}
+\perp D_i\mid X_i,
+$$
+
+then
+
+$$
+\{Y_{0i},Y_{1i}\}
+\perp D_i\mid p(X_i).
+$$
+
+In principle, therefore, a possibly large vector of covariates can be summarised by a single probability of treatment.
+
+Angrist and Pischke, however, do not present regression and the propensity score as fundamentally opposed approaches. Both are control strategies based on the same idea: building comparisons between treated and untreated units that are comparable in the observed characteristics.
+
+The authors stress that regression should, in general, be a natural starting point for empirical work.
+
+## Other relevant issues
+
+### When should regressions be weighted?
+
+Weights should be used when they help the estimated regression correspond more closely to the population that is the target of the analysis.
+
+If observations have different probabilities of entering the sample and the aim is to estimate a regression representative of the population, it may make sense to use weights inversely proportional to the sampling probabilities.
+
+Weighting, however, is not an automatic rule. Whether it is appropriate depends on the population **parameter** one wishes to estimate.
+
+### Limited dependent variables
+
+Many economic variables are limited. For example:
+
+$$
+Y_i\in\{0,1\}
+$$
+
+for employment or labour force participation, or
+
+$$
+Y_i\geq0
+$$
+
+for expenditures.
+
+This often leads to the use of models such as probit and Tobit. The chapter argues, however, that linear regression remains an extremely useful benchmark.
+
+#### Linear probability model
+
+If $Y_i$ is binary,
+
+$$
+E[Y_i\mid X_i]
+=
+P(Y_i=1\mid X_i).
+$$
+
+A linear regression of $Y_i$ on $X_i$ is therefore a **linear probability model**.
+
+For a randomised binary treatment,
+
+$$
+E[Y_i\mid D_i=1]
+-
+E[Y_i\mid D_i=0]
+$$
+
+is simply the difference between two probabilities and also the coefficient from the regression of $Y_i$ on $D_i$.
+
+There is therefore no need for a non-linear model just because the outcome is binary.
+
+#### Marginal effects
+
+In non-linear models, the coefficients are generally not directly the effects on $Y_i$. **Marginal effects** must be computed.
+
+In the probit with covariates,
+
+$$
+E[Y_i\mid X_i,D_i]
+=
+\Phi
+\left(
+\frac{X_i'\beta_0^*+\beta_1^*D_i}{\sigma_\nu}
+\right).
+$$
+
+For a binary treatment, the average effect can be computed as
+
+$$
+E
+\left[
+\Phi
+\left(
+\frac{X_i'\beta_0^*+\beta_1^*}{\sigma_\nu}
+\right)
+-
+\Phi
+\left(
+\frac{X_i'\beta_0^*}{\sigma_\nu}
+\right)
+\right].
+\tag{3.4.8}
+$$
+
+In the empirical examples discussed by the authors, the marginal effects obtained from non-linear models are often very similar to the OLS estimates. The greater complexity of non-linear models therefore does not always produce substantive gains for interpreting effects.
+
+### Beware of outcomes conditional on positive values
+
+For a non-negative variable, we can write
+
+$$
+E[Y_i\mid D_i]
+=
+E[Y_i\mid Y_i>0,D_i]
+P(Y_i>0\mid D_i).
+$$
+
+This allows differences between groups to be decomposed into:
+
+1. a change in the probability that $Y_i>0$;
+2. a change in the mean value of $Y_i$ among those for whom $Y_i>0$.
+
+The second comparison is called the **conditional-on-positive** (COP) effect.
+
+The problem is that
+
+$$
+Y_i>0
+$$
+
+may itself be a consequence of the treatment. In that case, conditioning the sample on $Y_i>0$ means conditioning on a post-treatment variable.
+
+Consequently,
+
+$$
+E[Y_i\mid Y_i>0,D_i=1]
+-
+E[Y_i\mid Y_i>0,D_i=0]
+$$
+
+does not necessarily have a causal interpretation, **even when $D_i$ was randomised**. This is, once again, the bad control problem.
+
+### Regression to the mean
+
+The term "regression" originates in Francis Galton's studies of the relationship between the heights of parents and children.
+
+If $X_i$ is the parents' height and $Y_i$ the children's height, a simple regression is
+
+$$
+E[Y_i\mid X_i]
+=
+\alpha+\beta X_i.
+$$
+
+When parents and children have the same population mean and variance,
+
+$$
+\beta
+=
+\operatorname{Corr}(X_i,Y_i)
+=
+\rho.
+$$
+
+Thus,
+
+$$
+E[Y_i\mid X_i]
+=
+\mu+\rho(X_i-\mu)
+$$
+
+or, equivalently,
+
+$$
+E[Y_i\mid X_i]
+=
+(1-\rho)\mu+\rho X_i.
+$$
+
+Since
+
+$$
+0<\rho<1,
+$$
+
+children of extremely tall parents tend, on average, to be tall, but less extreme than their parents. Likewise, children of extremely short parents tend to be closer to the population mean.
+
+This phenomenon became known as **regression to the mean**.
+
+It is important to note that this regression is a statistical property of the joint distribution of the variables and **does not represent a causal relationship**.
+
+## Summary
+
+| Principle | Implication |
+|---|---|
+| The CEF is the central statistical object | $E[Y\mid X]$ summarises how the mean outcome varies with the covariates. |
+| Regression approximates the CEF | Even when the CEF is not linear, OLS provides its best linear approximation. |
+| Association does not imply causation | A regression can describe the data well without identifying a causal effect. |
+| Causality requires an identifying assumption | In observational data, the CIA is one of the assumptions that can justify a causal interpretation. |
+| Omitted variables matter when they are related to both $Y$ and the regressor of interest | This relationship is summarised by the OVB formula. |
+| More controls are not necessarily better | Variables caused by the treatment may be bad controls. |
+| Regression and matching are closely related strategies | Both seek to compare units that are similar in observed covariates. |
+| Common support is essential | There must be comparable treated and controls. |
+| Non-linear models do not automatically make an analysis better | For substantive interpretation, their coefficients must be converted into marginal effects. |
+| Inference and interpretation are different questions | Standard errors concern the precision of the estimate, not the causal validity of the design. |
+
+### Essential equations {.unnumbered}
+
+**Law of iterated expectations**
+$$
+E[Y_i]=E\{E[Y_i\mid X_i]\}
+$$
+
+**CEF decomposition**
+$$
+Y_i=E[Y_i\mid X_i]+\varepsilon_i,
+\qquad
+E[\varepsilon_i\mid X_i]=0
+$$
+
+**Definition of the population regression**
+$$
+\beta
+=
+\arg\min_b
+E[(Y_i-X_i'b)^2]
+$$
+
+**Population coefficient**
+$$
+\beta
+=
+E[X_iX_i']^{-1}E[X_iY_i]
+$$
+
+**Regression anatomy**
+$$
+\beta_k
+=
+\frac{\operatorname{Cov}(Y_i,\widetilde X_{ki})}
+{\operatorname{Var}(\widetilde X_{ki})}
+$$
+
+**OLS estimator**
+$$
+\widehat{\beta}
+=
+\left(
+\sum_iX_iX_i'
+\right)^{-1}
+\sum_iX_iY_i
+$$
+
+**Conditional independence assumption**
+$$
+\{Y_{0i},Y_{1i}\}
+\perp D_i\mid X_i
+$$
+
+**Causal regression with controls**
+$$
+Y_i
+=
+\alpha+\rho D_i+X_i'\gamma+v_i
+$$
+
+**Omitted variable bias formula**
+$$
+\boxed{
+\frac{\operatorname{Cov}(Y_i,S_i)}
+{\operatorname{Var}(S_i)}
+=
+\rho+\gamma'\delta_{AS}
+}
+$$

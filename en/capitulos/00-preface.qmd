@@ -1,0 +1,15 @@
+# Preface {.unnumbered}
+
+This material is intended for teaching: it is a set of course notes for my undergraduate and extension students. It grew out of my wish to put together a statistics book with just the amount of content needed to train students of econometrics (no more, no less). The text and the R exercises have been developed gradually from the teaching materials (slides, texts, R scripts, my study notes and other resources) used in my undergraduate classes since 2014 and in extension courses since 2017 at the Institute of Economics of the University of Campinas (Unicamp).
+
+The main goal is to summarise the fundamental concepts of statistics as applied to econometrics, serving as an introduction to econometric modelling. The content is meant to range from the basic principles of inferential statistics to the foundations of the classical linear regression model.
+
+At the end, you will find a list of textbooks that I recommend and that were essential for organising the outline and content of this preliminary version.
+
+I thank the graduate students who took part in Unicamp's Teaching Internship Programme (PED) and worked with me on the course CE-323, Economic Statistics and Introduction to Econometrics, in different semesters, for their contributions to the use, assessment, revision and improvement of the teaching materials on which the first version of this book was based: Andre Motta Leguisamo, Bernardo Fogli Serpa Geraldini, Eloá Sales Davanzo, Fernanda Seidel Oliveira, João Pedro Simões Magro, Lucas Brito, Paulo Ricardo Prates Boitagro, Temidayo James Aransiola and Wellington Santos de Amorim.
+
+Special thanks go to [Luis Felipe de Souza Rodrigues](https://luisfelipe-rodri.github.io/site.pessoal/){target="_blank"}, MSc in Economics and data scientist, for adapting the original LaTeX files into this HTML version, for the layout and for reviewing the R code.
+
+All these contributions were important for developing and improving this material. Any errors or omissions are entirely my own responsibility.
+
+This material is constantly being revised and expanded. If you find an error or have suggestions, I would be grateful if you could share them with me at <mjustus@unicamp.br>.

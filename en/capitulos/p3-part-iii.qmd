@@ -1,0 +1,9 @@
+# Part III — The Ideal Experiment and the Foundations of Regression {.unnumbered}
+
+In Part I, we discussed the nature of econometrics and established an idea that guides this whole book: *the starting point of empirical analysis should be the research question, not the econometric technique*. We saw that statistical association does not imply causation and that a causal investigation requires a clear definition of the effect of interest, imagining the ideal experiment, formulating an identification strategy compatible with the available data and choosing an appropriate mode of inference. Part II provided the statistical basis needed to move in this direction.
+
+This third part returns to these principles to present the *foundations of modern econometrics*. The aim is to understand how the logic of *ceteris paribus* can be formalised and approximated empirically. We start with the potential outcomes model, which makes the counterfactual explicit and allows us to define the causal effect and the selection problem precisely. We then study why random assignment is the benchmark for causal identification and how regression can be used to analyse experiments.
+
+The discussion then moves to observational data, in which comparability between units is not guaranteed by the design. In this context, regression is presented both as a tool for describing statistical relationships, through the conditional expectation function, and as a potential instrument of causal identification under appropriate assumptions. Conditional independence, omitted variable bias, the careful choice of controls and the limits of causal interpretation take centre stage.
+
+This part thus connects the statistical foundations studied earlier to the central question introduced at the start of the book: *how to turn data into empirically defensible evidence about cause-and-effect relationships*.

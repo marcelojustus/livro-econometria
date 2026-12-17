@@ -1,0 +1,1125 @@
+## Regression analysis with PNADC microdata {#sec-pnadc}
+
+So far, the econometric discussion has focused on the foundations needed to interpret empirical relationships rigorously. The distinction between association and causation, the logic of the ideal experiment, the selection problem, the conditional expectation function and the role of regression were presented before any extensive application with real data.
+
+This exercise makes the transition to the analysis of **observational data**. The aim is to show, in an integrated way, how an empirical investigation is built from a large-scale dataset. We use microdata from Brazil's **Continuous National Household Sample Survey (PNAD Contínua, or PNADC)**, produced by the Brazilian Institute of Geography and Statistics (IBGE), to study the relationship between schooling and labour income.
+
+The empirical question is simple:
+
+> **How does labour income vary with schooling, and how does this association change when we condition the comparison on sex and race/colour?**
+
+The question is deliberately non-causal. The PNAD Contínua data do not come from an experiment in which levels of schooling were randomly assigned. People with different levels of schooling also differ in many other dimensions, observed and unobserved. The regressions presented in this section should therefore be interpreted as descriptions of the **conditional correlation** between income, schooling and observed characteristics.
+
+The aim of the exercise is to learn how to move from the empirical question to the data, from the data to the variables, from the variables to descriptive statistics and, finally, to regressions. The emphasis is both on execution and on correctly interpreting what the results allow us to say.
+
+A new feature compared with the original version of this exercise is a systematic comparison between estimating the models with `lm()`, ignoring the complex sampling structure of the PNAD Contínua, and estimating the same models with the `survey` library, which incorporates weights, strata and clusters in the computation of standard errors. This comparison is presented in @sec-pnadc-survey.
+
+### The PNAD Contínua as a source of microdata
+
+The PNAD Contínua is a household sample survey. Each row of the microdata file corresponds to a unit observed in the survey and contains a wide range of information on demographic, educational and labour characteristics.
+
+In this exercise we use the first quarter of 2023, obtained directly in R through the `PNADcIBGE` package.
+
+The packages used in this part are: `PNADcIBGE`, to obtain the microdata; `survey`, for analysis with a complex sampling design; `tidyverse` (which bundles `dplyr`, `ggplot2` and `stringr`, among others) and `readxl`, for data handling and reading; `lmtest` and `sandwich`, for tests and robust standard errors; and `stargazer`, `broom` and `knitr`, for presenting the results. The `DT` package is called directly with `DT::datatable()`, without being loaded, and needs to be installed.
+
+```{r}
+#| code-fold: true
+#| code-summary: "Show packages used in this section"
+
+packages <- c(
+  "tidyverse",
+  "survey",
+  "PNADcIBGE",
+  "readxl",
+  "lmtest",
+  "sandwich",
+  "stargazer",
+  "broom",
+  "knitr"
+)
+
+for (package in packages) {
+  if (!requireNamespace(package, quietly = TRUE)) {
+    install.packages(package, dependencies = TRUE)
+  }
+  library(package, character.only = TRUE)
+}
+# Called with package::function(); they only need to be installed
+for (package in c("DT")) {
+  if (!requireNamespace(package, quietly = TRUE)) {
+    install.packages(package, dependencies = TRUE)
+  }
+}
+```
+
+The dataset is obtained with the code below. To save memory, we download only the variables used in the exercise (listed in the next section); the sampling design variables are included automatically by the package. Without the `vars` argument, the object contains hundreds of columns and may exhaust the memory of computers with 8 GB of RAM.
+
+```{r}
+pnadc_2023_1 <- get_pnadc(
+  year = 2023,
+  quarter = 1,
+  vars = c(
+    "V1028", "V2007", "V2010", "VD3005",
+    "VD4020", "VD4016", "VD4017", "V4039"
+  ),
+  deflator = TRUE
+)
+```
+
+An important point, taken up in @sec-pnadc-survey, is that `pnadc_2023_1` is not a simple `data.frame`. It is a sampling design object (class `survey.design`), which already incorporates the weights, strata and primary sampling units defined by the IBGE.
+
+The variables can be extracted into a conventional `data.frame`:
+
+```{r}
+pnadc2023_1_df <- pnadc_2023_1$variables
+```
+
+A first inspection allows us to check the size and structure of the dataset:
+
+```{r}
+dim(pnadc2023_1_df)
+DT::datatable(
+  pnadc2023_1_df %>%
+    dplyr::slice_sample(n = 100),
+  rownames = FALSE,
+  filter = "top",
+  options = list(
+    pageLength = 10,
+    lengthMenu = c(10, 25, 50, 100),
+    scrollX = TRUE
+  ),
+  class = "compact nowrap"
+)
+```
+
+In applications with microdata, this preliminary step is important. Before estimating any model, we need to know how many observations are available, how the variables are coded and which universe each variable refers to.
+
+### The variables used
+
+The exercise uses the following variables from the original routines:
+
+| PNAD variable | Content used in the exercise |
+|:--|:--|
+| `V1028` | sampling weight |
+| `V2007` | sex |
+| `V2010` | race/colour |
+| `VD3005` | years of schooling |
+| `VD4020` | actual income from all jobs |
+| `VD4016` | usual monthly income from the main job |
+| `VD4017` | actual monthly income from the main job |
+| `V4039` | usual hours worked in the main job |
+
+The PNAD codes are kept in the commands because they are the original variable names in the dataset. The category labels are also kept in Portuguese, as distributed by the IBGE, because the code must match them exactly. For sex, `V2007` takes the values *Homem* (man) and *Mulher* (woman). For race/colour, `V2010` follows the IBGE's self-declared classification: *Branca* (white), *Preta* (black), *Parda* (brown, of mixed ancestry), *Amarela* (of East Asian descent), *Indígena* (Indigenous) and *Ignorado* (not stated). Income variables are in Brazilian reais (R$).
+
+In the econometric exposition, however, we use simpler notation:
+
+- $w_i$: income measure of individual $i$;
+- $s_i$: years of schooling;
+- $m_i$: indicator for women;
+- $r_{ji}$: indicator for race/colour category $j$;
+- $u_i$: residual component.
+
+This separation between the **variable name in the dataset** and the **symbol used in the model** is useful in any empirical work. The code must respect the structure of the dataset; the equation must make the economic interpretation clear.
+
+### Sample and population: why do weights appear?
+
+The PNAD Contínua is a sample survey. The people observed in the dataset represent a larger number of individuals in the population. The weight `V1028` records this information.
+
+A simple count by sex describes the composition of the sample:
+
+```{r}
+pnadc2023_1_df %>%
+  count(V2007)
+```
+
+A weighted count uses the sampling weight:
+
+```{r}
+pnadc2023_1_df %>%
+  count(V2007, wt = V1028)
+```
+
+The same logic can be used to look at sex and race/colour jointly:
+
+```{r}
+pnadc2023_1_df %>%
+  count(V2010, V2007, wt = V1028)
+```
+
+The conceptual difference is important. The first table shows how many records exist in the dataset. The second seeks to represent how many people in the population these records stand for.
+
+In this exercise, weights are used in the descriptive statistics. The regressions from @sec-pnadc-regressao onwards follow the structure of the routines provided and are estimated with `lm()` without full sampling weights; @sec-pnadc-survey shows what changes when the sampling design is taken into account with `survey`. The `lm()` coefficients should therefore be understood as relationships estimated in the analytical sample used, and not as official IBGE estimates of population parameters.
+
+### Starting with a description of the data {#sec-pnadc-descricao}
+
+Before running regressions, it is useful to look at the distribution of the variables of interest.
+
+The weighted mean of `VD4020` is obtained by:
+
+```{r}
+pnadc2023_1_df %>%
+  summarise(
+    weighted_mean_income =
+      weighted.mean(VD4020, w = V1028, na.rm = TRUE)
+  )
+```
+
+The unweighted mean is:
+
+```{r}
+pnadc2023_1_df %>%
+  summarise(
+    unweighted_mean_income =
+      mean(VD4020, na.rm = TRUE)
+  )
+```
+
+Comparing the two measures shows that a descriptive statistic depends not only on the observed values but also on how each observation represents the population.
+
+We can also compute mean incomes for specific groups. For people classified as white (*Branca*):
+
+```{r}
+pnadc2023_1_df %>%
+  filter(V2010 == "Branca") %>%
+  summarise(
+    mean_income =
+      weighted.mean(VD4016, w = V1028, na.rm = TRUE)
+  )
+```
+
+For people classified as black or brown (*Preta* or *Parda*):
+
+```{r}
+pnadc2023_1_df %>%
+  filter(V2010 == "Preta" | V2010 == "Parda") %>%
+  summarise(
+    mean_income =
+      weighted.mean(VD4016, w = V1028, na.rm = TRUE)
+  )
+```
+
+These differences are **observed differences between groups**. They do not yet condition the comparison on other characteristics and, above all, do not identify causal effects.
+
+### The distribution of income
+
+Income variables usually show strong right skewness. Inspecting the variable allows us to check this pattern:
+
+```{r}
+summary(pnadc2023_1_df$VD4020)
+```
+
+A weighted histogram can be produced with:
+
+```{r}
+ggplot(
+  pnadc2023_1_df,
+  aes(x = VD4020, weight = V1028)
+) +
+  geom_histogram(
+    binwidth = 1000,
+    color = "white"
+  ) +
+  coord_cartesian(xlim = c(0, 30000)) +
+  labs(
+    x = "Actual income from all jobs (R$)",
+    y = "Weighted frequency"
+  ) +
+  theme_minimal()
+```
+
+The concentration of observations at lower levels and the presence of a long upper tail help to explain why logarithmic transformations are common in income equations.
+
+The logarithm is not used merely for graphical convenience. In a semi-logarithmic regression, it also allows the coefficient on an explanatory variable to be interpreted in approximately percentage terms.
+
+### Preparing the schooling variable
+
+The variable `VD3005` originally appears as text categories (for example, *"1 ano de estudo"*, one year of schooling). To use it as a numerical measure of years of schooling, the routine recodes it:
+
+```{r}
+unique(pnadc2023_1_df$VD3005)
+```
+
+```{r}
+pnadc2023_1_df <- pnadc2023_1_df %>%
+  mutate(
+    VD3005 = case_when(
+      VD3005 == "Sem instrução e menos de 1 ano de estudo" ~ "0",
+      VD3005 == "1 ano de estudo" ~ "1",
+      VD3005 == "2 anos de estudo" ~ "2",
+      VD3005 == "3 anos de estudo" ~ "3",
+      VD3005 == "4 anos de estudo" ~ "4",
+      VD3005 == "5 anos de estudo" ~ "5",
+      VD3005 == "6 anos de estudo" ~ "6",
+      VD3005 == "7 anos de estudo" ~ "7",
+      VD3005 == "8 anos de estudo" ~ "8",
+      VD3005 == "9 anos de estudo" ~ "9",
+      VD3005 == "10 anos de estudo" ~ "10",
+      VD3005 == "11 anos de estudo" ~ "11",
+      VD3005 == "12 anos de estudo" ~ "12",
+      VD3005 == "13 anos de estudo" ~ "13",
+      VD3005 == "14 anos de estudo" ~ "14",
+      VD3005 == "15 anos de estudo" ~ "15",
+      VD3005 == "16 anos ou mais de estudo" ~ "16",
+      TRUE ~ VD3005
+    )
+  )
+
+pnadc2023_1_df$VD3005 <-
+  as.numeric(pnadc2023_1_df$VD3005)
+```
+
+The new variable can be inspected with:
+
+```{r}
+summary(pnadc2023_1_df$VD3005)
+```
+
+This transformation deserves attention. The last PNAD category is "16 years or more of schooling" (*16 anos ou mais de estudo*), but in the numerical variable it is represented by 16. The numerical value therefore does not distinguish levels of schooling above this limit.
+
+### Building an income measure relative to hours worked
+
+The routines combine `VD4017`, actual monthly income from the main job, and `V4039`, usual hours worked in the main job:
+
+```{r}
+pnadc2023_1_df$WAGE_HOUR <-
+  pnadc2023_1_df$VD4017 / pnadc2023_1_df$V4039
+```
+
+In econometric notation, we call this variable $w_i$.
+
+Before taking logarithms, only positive and finite values are kept:
+
+```{r}
+model_data <- pnadc2023_1_df %>%
+  filter(
+    is.finite(WAGE_HOUR),
+    WAGE_HOUR > 0,
+    !is.na(VD3005)
+  )
+```
+
+This selection is necessary because $\ln(w_i)$ is not defined for $w_i\leq 0$.
+
+The sample actually used in the regressions therefore does not necessarily coincide with the full PNAD dataset. The model is estimated for individuals for whom the necessary variables are observed and the logarithmic transformation is defined.
+
+### From description to regression {#sec-pnadc-regressao}
+
+From this point on, the interest is no longer just the marginal distribution of the variables but the relationship between them.
+
+The first quantity of interest can be written as
+
+$$
+E[\ln(w_i)\mid s_i],
+\tag{P.1}
+$$
+
+where:
+
+- $w_i$ = income measure relative to hours worked;
+- $s_i$ = years of schooling.
+
+The function in (P.1) describes mean log income at different levels of schooling. A linear regression provides an approximation to this conditional expectation function:
+
+$$
+\ln(w_i)
+=
+\alpha
++
+\beta_1 s_i
++
+u_i.
+\tag{P.2}
+$$
+
+Here:
+
+- $\alpha$ = intercept;
+- $\beta_1$ = slope of the association between schooling and log income;
+- $u_i$ = difference between the observed value and the part represented by the regression.
+
+In R:
+
+```{r}
+model1 <- lm(
+  log(WAGE_HOUR) ~ VD3005,
+  data = model_data
+)
+
+summary(model1)
+```
+
+The coefficient $\hat\beta_1$ summarises the bivariate association between schooling and income.
+
+Since the dependent variable is in logarithms, for small values of $\hat\beta_1$ the quantity
+
+$$
+100\hat\beta_1
+\tag{P.3}
+$$
+
+approximates the percentage difference in income associated with one additional year of schooling.
+
+The exact transformation is
+
+$$
+100\left[\exp(\hat\beta_1)-1\right].
+\tag{P.4}
+$$
+
+The correct wording is: **one additional year of schooling is associated with an average difference in income**. The coefficient should not be described as the causal effect of schooling.
+
+### What changes when we condition the comparison?
+
+The bivariate comparison puts side by side people with different levels of schooling without taking other observed characteristics into account.
+
+Multiple regression makes it possible to condition this comparison.
+
+Define
+
+$$
+m_i=
+\begin{cases}
+1, & \text{if the individual is a woman},\\
+0, & \text{otherwise}.
+\end{cases}
+\tag{P.5}
+$$
+
+In the dataset:
+
+```{r}
+model_data <- model_data %>%
+  mutate(
+    female = ifelse(V2007 == "Mulher", 1, 0)
+  )
+```
+
+The model becomes
+
+$$
+\ln(w_i)
+=
+\alpha
++
+\beta_1 s_i
++
+\beta_2 m_i
++
+u_i.
+\tag{P.6}
+$$
+
+In R:
+
+```{r}
+model2 <- lm(
+  log(WAGE_HOUR) ~ VD3005 + female,
+  data = model_data
+)
+
+summary(model2)
+```
+
+Now $\beta_1$ describes the association between schooling and income **conditional on sex**.
+
+The coefficient $\beta_2$ describes the mean difference in log income between women and men at the same level of schooling, within the specified linear approximation.
+
+This change in interpretation is central. The multiple regression coefficient is not simply a new raw correlation. It summarises an association after holding constant, within the model, the covariate included.
+
+### Conditional correlation is not causation {#sec-pnadc-causalidade}
+
+It is tempting to interpret statistical control as if it automatically produced the *ceteris paribus* needed for causality. This interpretation is incorrect.
+
+In the model
+
+$$
+\ln(w_i)
+=
+\alpha
++
+\beta_1 s_i
++
+\beta_2 m_i
++
+u_i,
+$$
+
+including $m_i$ removes from the comparison the part of the variation linearly associated with sex. However, many other characteristics may remain related to both schooling and income.
+
+The regression describes
+
+$$
+E[\ln(w_i)\mid s_i,m_i].
+\tag{P.7}
+$$
+
+To interpret $\beta_1$ as a causal effect, we would need to justify a much stronger condition: that, given the relevant control variables, schooling could be treated as exogenous with respect to the unobserved determinants of income.
+
+This condition does not follow from having included additional regressors.
+
+So, in this section:
+
+$$
+\boxed{
+\text{statistical control}
+\;\neq\;
+\text{causal identification}
+}
+\tag{P.8}
+$$
+
+### Letting the association vary by sex
+
+The previous model imposes the same schooling slope for men and women. This restriction can be relaxed with an interaction term:
+
+$$
+\ln(w_i)
+=
+\alpha
++
+\beta_1 s_i
++
+\beta_2 m_i
++
+\beta_3(s_i m_i)
++
+u_i.
+\tag{P.9}
+$$
+
+In R:
+
+```{r}
+model3 <- lm(
+  log(WAGE_HOUR) ~ VD3005 * female,
+  data = model_data
+)
+
+summary(model3)
+```
+
+For men, $m_i=0$, so that
+
+$$
+E[\ln(w_i)\mid s_i,m_i=0]
+=
+\alpha+\beta_1s_i.
+\tag{P.10}
+$$
+
+For women, $m_i=1$:
+
+$$
+E[\ln(w_i)\mid s_i,m_i=1]
+=
+(\alpha+\beta_2)
++
+(\beta_1+\beta_3)s_i.
+\tag{P.11}
+$$
+
+Thus:
+
+- $\beta_1$ is the slope associated with schooling for the reference group;
+- $\beta_2$ shifts the intercept for women;
+- $\beta_3$ measures how much the slope associated with schooling differs between women and men;
+- $\beta_1+\beta_3$ is the estimated slope for women.
+
+The interaction term makes the regression more flexible. It does not create a causal interpretation; it merely allows the conditional correlation between schooling and income to differ between groups.
+
+### Adding race/colour to the conditional expectation function
+
+The exercise can be extended by adding race/colour as a categorical variable.
+
+In R:
+
+```{r}
+model_data <- model_data %>%
+  mutate(
+    race = relevel(
+      factor(V2010),
+      ref = "Branca"
+    )
+  )
+```
+
+The model is estimated by:
+
+```{r}
+model4 <- lm(
+  log(WAGE_HOUR) ~ VD3005 + female + race,
+  data = model_data
+)
+
+summary(model4)
+```
+
+In econometric notation:
+
+$$
+\ln(w_i)
+=
+\alpha
++
+\beta_1s_i
++
+\beta_2m_i
++
+\sum_{j=2}^{J}\gamma_j r_{ji}
++
+u_i,
+\tag{P.12}
+$$
+
+where:
+
+- $w_i$ = income measure;
+- $s_i$ = years of schooling;
+- $m_i$ = indicator for women;
+- $r_{ji}$ = indicator for race/colour category $j$;
+- $\gamma_j$ = conditional difference associated with category $j$ relative to the reference category (white);
+- $u_i$ = residual component.
+
+The conditional expectation function approximated by the regression becomes
+
+$$
+E[\ln(w_i)\mid s_i,m_i,r_{2i},\ldots,r_{Ji}].
+\tag{P.13}
+$$
+
+In this context, $\beta_1$ represents the association between schooling and log income after conditioning the comparison on the sex and race/colour categories included in the model.
+
+Once again, the key word is **conditional**.
+
+### Reading the sequence of regressions
+
+The usefulness of the sequence of models lies in seeing how the description of the empirical relationship changes as we enrich the set of conditioning variables.
+
+The first model,
+
+$$
+\ln(w_i)=\alpha+\beta_1s_i+u_i,
+$$
+
+summarises a bivariate association.
+
+The second,
+
+$$
+\ln(w_i)
+=
+\alpha+\beta_1s_i+\beta_2m_i+u_i,
+$$
+
+compares levels of schooling conditional on sex.
+
+The third,
+
+$$
+\ln(w_i)
+=
+\alpha
++\beta_1s_i
++\beta_2m_i
++\beta_3(s_im_i)
++u_i,
+$$
+
+lets the slope of the relationship between schooling and income itself vary by sex.
+
+The fourth,
+
+$$
+\ln(w_i)
+=
+\alpha
++\beta_1s_i
++\beta_2m_i
++\sum_{j=2}^{J}\gamma_jr_{ji}
++u_i,
+$$
+
+extends the conditional expectation function with race/colour indicators.
+
+Comparing the coefficients across specifications shows how sensitive the initially observed association is to the inclusion of new covariates. This comparison is informative about the structure of the data, but is not, on its own, a test of causality.
+
+### Residuals and heteroskedasticity
+
+After estimation, it is useful to look at the residuals.
+
+For the first model:
+
+```{r}
+resid_model1 <- residuals(model1)
+
+plot(
+  density(resid_model1, kernel = "gaussian"),
+  main = "Distribution of the residuals",
+  xlim = c(-3, 3)
+)
+```
+
+The relationship between residuals and fitted values can be inspected with:
+
+```{r}
+plot(
+  fitted(model1),
+  residuals(model1),
+  xlab = "Fitted values",
+  ylab = "Residuals"
+)
+
+abline(h = 0, lty = 2)
+```
+
+A quantile-quantile plot is obtained with:
+
+```{r}
+qqnorm(resid_model1)
+qqline(resid_model1)
+```
+
+These diagnostics concern the statistical behaviour of the residuals and the adequacy of the approximation. They do not tell us whether the regression has a causal interpretation.
+
+### Robust standard errors {#sec-pnadc-robustos}
+
+With individual microdata, the variance of the residuals may vary systematically across observations. In that case, the homoskedasticity assumption,
+
+$$
+E[u_i^2\mid x_i]=\sigma^2,
+\tag{P.14}
+$$
+
+may not be appropriate.
+
+Here, $x_i$ represents the set of regressors included in the model.
+
+The routines use the Breusch-Pagan test:
+
+```{r}
+bptest(model1)
+```
+
+We also compute a heteroskedasticity-robust variance-covariance matrix:
+
+```{r}
+vcov_robust1 <- vcovHC(
+  model1,
+  type = "HC1"
+)
+
+coeftest(
+  model1,
+  vcov. = vcov_robust1
+)
+```
+
+Robust confidence intervals can be obtained with:
+
+```{r}
+coefci(
+  model1,
+  vcov. = vcov_robust1
+)
+```
+
+The same procedure can be applied to the other specifications:
+
+```{r}
+vcov_robust2 <- vcovHC(model2, type = "HC1")
+vcov_robust3 <- vcovHC(model3, type = "HC1")
+vcov_robust4 <- vcovHC(model4, type = "HC1")
+
+coeftest(model2, vcov. = vcov_robust2)
+coeftest(model3, vcov. = vcov_robust3)
+coeftest(model4, vcov. = vcov_robust4)
+```
+
+Using robust standard errors changes the way we quantify the uncertainty around the coefficients. It does not by itself change the value estimated by OLS, nor does it turn an observational association into a causal effect; and, as we will see in @sec-pnadc-survey, it is not the same as incorporating the sampling design of the PNAD Contínua.
+
+### Comparing the specifications
+
+The four regressions can be presented side by side.
+
+First, we extract the robust standard errors:
+
+```{r}
+se1 <- sqrt(diag(vcov_robust1))
+se2 <- sqrt(diag(vcov_robust2))
+se3 <- sqrt(diag(vcov_robust3))
+se4 <- sqrt(diag(vcov_robust4))
+```
+
+Then:
+
+```{r}
+stargazer(
+  model1,
+  model2,
+  model3,
+  model4,
+  type = "text",
+  se = list(se1, se2, se3, se4),
+  title = "Schooling and income: conditional associations",
+  align = TRUE
+)
+```
+
+Reading the table should follow the economic logic of the specifications. The interest is not only in checking whether a coefficient is statistically different from zero. We need to look at:
+
+- the sign of the association;
+- its magnitude;
+- its stability across specifications;
+- the precision of the estimates;
+- the meaning of the reference categories;
+- the role of the interactions.
+
+A change in the schooling coefficient after including sex or race/colour shows that the bivariate association and the conditional association are not identical. This is an empirical property of the sample and the model.
+
+### The conditional expectation function as the common thread
+
+The sequence of this exercise can be understood as a progressively richer approximation to the conditional expectation function.
+
+Initially:
+
+$$
+E[\ln(w_i)\mid s_i].
+\tag{P.15}
+$$
+
+Then:
+
+$$
+E[\ln(w_i)\mid s_i,m_i].
+\tag{P.16}
+$$
+
+And finally:
+
+$$
+E[\ln(w_i)\mid s_i,m_i,r_{2i},\ldots,r_{Ji}].
+\tag{P.17}
+$$
+
+This is a particularly useful way of understanding regression with observational data.
+
+The covariates allow us to compare people within increasingly specific groups defined by observed characteristics. Regression organises these comparisons in a simple statistical form and produces a linear approximation to the conditional means.
+
+What it does not do automatically is resolve unobserved differences between individuals.
+
+### Why is this exercise not a causal study? {#sec-pnadc-nao-causal}
+
+The corresponding causal question would be something like:
+
+> How much would the income of the same person change if it were possible to increase their schooling, holding the other relevant determinants constant?
+
+This question involves a counterfactual.
+
+The PNAD microdata show different people with different levels of schooling. The comparison between them can be refined by conditioning on observed characteristics, but in this exercise we have no mechanism that assigns schooling at random, nor any other identification strategy that would justify treating it as exogenous.
+
+Thus, the model
+
+$$
+\ln(w_i)
+=
+\alpha+\beta_1s_i+x_i'\gamma+u_i
+\tag{P.18}
+$$
+
+does not, by its algebraic form, authorise interpreting $\beta_1$ as a causal effect.
+
+Here:
+
+- $w_i$ = income;
+- $s_i$ = schooling;
+- $x_i$ = vector of observed covariates;
+- $u_i$ = factors not represented by the regressors.
+
+A causal interpretation would require justifying that the relevant variation in $s_i$, after conditioning on $x_i$, is not systematically related to the unobserved determinants contained in $u_i$. This justification is not provided merely by including controls.
+
+### How to report the results
+
+The language of the report must reflect exactly the kind of evidence produced.
+
+Appropriate wording includes:
+
+> Schooling shows a positive association with income.
+
+> The association persists after conditioning the comparison on sex and race/colour.
+
+> The coefficient on schooling changes after the covariates are included.
+
+> Women show, on average, a difference in income relative to men, conditional on the other variables included in the specification.
+
+> The interaction indicates that the slope of the association between schooling and income differs between men and women.
+
+Causal wording, such as "an additional year of schooling increases income" or "being a woman reduces wages", is not supported by this empirical strategy.
+
+### The full path of the exercise
+
+The analysis developed in this section follows a sequence that is common in studies with microdata:
+
+$$
+\boxed{
+\text{empirical question}
+\rightarrow
+\text{microdata}
+\rightarrow
+\text{building the variables}
+\rightarrow
+\text{description}
+\rightarrow
+\text{regression}
+\rightarrow
+\text{conditional correlation}
+}
+\tag{P.19}
+$$
+
+The decisive step is understanding where this sequence ends.
+
+In this case, it ends at **conditional correlation**.
+
+A causal sequence would require an additional element:
+
+$$
+\boxed{
+\text{causal question}
+\rightarrow
+\text{ideal experiment}
+\rightarrow
+\text{identification strategy}
+\rightarrow
+\text{estimation}
+\rightarrow
+\text{causal effect}
+}
+\tag{P.20}
+$$
+
+This distinction connects the empirical exercise directly to the foundations discussed in the previous chapters. Econometrics does not consist merely of estimating regressions. It consists of knowing which question is being answered, which comparisons the data allow and how far the interpretation can go.
+
+### An open limitation: the sampling design
+
+All the regressions estimated so far (`model1` to `model4`) were fitted with `lm()` on `model_data`, an ordinary `data.frame`. This procedure ignores two aspects of the PNAD Contínua sampling design:
+
+1. the **sampling weights** (`V1028`), which make each observation represent a different number of people in the population;
+2. the **stratification and clustering** of the sample, which mean that observations within the same stratum/PSU are not independent of each other.
+
+The object `pnadc_2023_1`, created by `get_pnadc()`, already contains this information. The next section redoes the analysis incorporating this sampling design with the `survey` library and compares the results with those obtained with `lm()`.
+
+### Comparison with the `survey` library {#sec-pnadc-survey}
+
+#### Why `lm()` and `survey` answer different questions
+
+`lm()` estimates the coefficients treating each row of the dataset as an independent and equally informative observation, unless a weight is explicitly included via `weights = `. The robust (HC1) standard errors computed in @sec-pnadc-robustos correct for conditional heteroskedasticity, but still assume independent observations.
+
+The `survey` library was built specifically for inference in complex sample surveys. It uses the weights, strata and primary sampling units to:
+
+- compute means, proportions and totals that correctly estimate population parameters;
+- compute standard errors that reflect the loss (or gain) of precision associated with clustering and stratification, the so-called *design effect*.
+
+In other words: `lm()` with weights adjusts the estimated mean but does not correct inference for the dependence between observations in the same stratum/PSU; `svyglm()` does both.
+
+#### Preparing the sampling design
+
+The PNAD Contínua sampling design object is large: besides the variables, it stores 200 replicate weights used to compute the standard errors. Before continuing, we therefore free the memory occupied by the `data.frame` copy, which will no longer be used (models `model1` to `model4` have already been estimated):
+
+```{r}
+rm(pnadc2023_1_df, model_data)
+invisible(gc())
+```
+
+The variables created in `model_data` (`WAGE_HOUR`, `female`, `race`) must be recreated in the sampling design object, and not just in the extracted `data.frame`:
+
+```{r}
+pnadc_2023_1 <- update(
+  pnadc_2023_1,
+  VD3005 = case_when(
+    VD3005 == "Sem instrução e menos de 1 ano de estudo" ~ 0,
+    VD3005 == "1 ano de estudo" ~ 1,
+    VD3005 == "2 anos de estudo" ~ 2,
+    VD3005 == "3 anos de estudo" ~ 3,
+    VD3005 == "4 anos de estudo" ~ 4,
+    VD3005 == "5 anos de estudo" ~ 5,
+    VD3005 == "6 anos de estudo" ~ 6,
+    VD3005 == "7 anos de estudo" ~ 7,
+    VD3005 == "8 anos de estudo" ~ 8,
+    VD3005 == "9 anos de estudo" ~ 9,
+    VD3005 == "10 anos de estudo" ~ 10,
+    VD3005 == "11 anos de estudo" ~ 11,
+    VD3005 == "12 anos de estudo" ~ 12,
+    VD3005 == "13 anos de estudo" ~ 13,
+    VD3005 == "14 anos de estudo" ~ 14,
+    VD3005 == "15 anos de estudo" ~ 15,
+    VD3005 == "16 anos ou mais de estudo" ~ 16,
+    TRUE ~ NA_real_
+  ),
+  WAGE_HOUR = VD4017 / V4039,
+  female = ifelse(V2007 == "Mulher", 1, 0),
+  race = relevel(factor(V2010), ref = "Branca")
+)
+```
+
+#### Descriptive statistics with the sampling design
+
+The mean of `VD4020` can be recomputed directly from the sampling design, without having to specify the weight manually:
+
+```{r}
+svymean(~VD4020, design = pnadc_2023_1, na.rm = TRUE)
+```
+
+The numerical result coincides with `weighted.mean(VD4020, w = V1028)` computed in @sec-pnadc-descricao, but `svymean()` also reports a standard error that incorporates strata and clusters, something `weighted.mean()` does not compute.
+
+Means by race/colour can also be obtained with the sampling design:
+
+```{r}
+svyby(
+  ~VD4016,
+  ~race,
+  design = pnadc_2023_1,
+  svymean,
+  na.rm = TRUE
+)
+```
+
+#### Re-estimating the four models with `svyglm()`
+
+The restriction to the subsample used in the regressions (finite and positive values of `WAGE_HOUR`, non-missing schooling) is applied with `subset()`, which preserves the structure of the sampling design, unlike a `filter()` applied to an ordinary `data.frame`:
+
+```{r}
+design_models <- subset(
+  pnadc_2023_1,
+  is.finite(WAGE_HOUR) & WAGE_HOUR > 0 & !is.na(VD3005)
+)
+```
+
+The same four models from @sec-pnadc-regressao onwards are re-estimated, replacing `lm()` with `svyglm()` and `data = model_data` with `design = design_models`:
+
+```{r}
+svymodel1 <- svyglm(
+  log(WAGE_HOUR) ~ VD3005,
+  design = design_models
+)
+
+svymodel2 <- svyglm(
+  log(WAGE_HOUR) ~ VD3005 + female,
+  design = design_models
+)
+
+svymodel3 <- svyglm(
+  log(WAGE_HOUR) ~ VD3005 * female,
+  design = design_models
+)
+
+svymodel4 <- svyglm(
+  log(WAGE_HOUR) ~ VD3005 + female + race,
+  design = design_models
+)
+
+summary(svymodel1)
+summary(svymodel2)
+summary(svymodel3)
+summary(svymodel4)
+```
+
+The form of the estimated equation is exactly the same as in equations (P.2), (P.6), (P.9) and (P.12). What changes is how sampling variability is taken into account in building the standard error of $\hat\beta$.
+
+#### Summary table: with and without the `survey` library
+
+The following table brings together, for each specification, the estimated coefficient on schooling ($\hat\beta_1$) and its standard error under three approaches: `lm()` without correction, `lm()` with HC1 robust standard errors (@sec-pnadc-robustos) and `svyglm()` with the full sampling design (weights, strata and clusters).
+
+```{r, echo=FALSE}
+table_survey_lm <- tibble(
+  Model = c(
+    "Model 1",
+    "Model 2",
+    "Model 3",
+    "Model 4"
+  ),
+
+  `β schooling — lm()` = c(
+    coef(model1)["VD3005"],
+    coef(model2)["VD3005"],
+    coef(model3)["VD3005"],
+    coef(model4)["VD3005"]
+  ),
+
+  `SE — lm()` = c(
+    sqrt(diag(vcovHC(model1, type = "HC1")))["VD3005"],
+    sqrt(diag(vcovHC(model2, type = "HC1")))["VD3005"],
+    sqrt(diag(vcovHC(model3, type = "HC1")))["VD3005"],
+    sqrt(diag(vcovHC(model4, type = "HC1")))["VD3005"]
+  ),
+
+  `β schooling — survey` = c(
+    coef(svymodel1)["VD3005"],
+    coef(svymodel2)["VD3005"],
+    coef(svymodel3)["VD3005"],
+    coef(svymodel4)["VD3005"]
+  ),
+
+  `SE — survey` = c(
+    sqrt(diag(vcov(svymodel1)))["VD3005"],
+    sqrt(diag(vcov(svymodel2)))["VD3005"],
+    sqrt(diag(vcov(svymodel3)))["VD3005"],
+    sqrt(diag(vcov(svymodel4)))["VD3005"]
+  )
+)
+
+table_survey_lm %>%
+  mutate(
+    `β schooling — lm()` =
+      sprintf("%.4f", `β schooling — lm()`),
+
+    `SE — lm()` =
+      sprintf("(%.4f)", `SE — lm()`),
+
+    `β schooling — survey` =
+      sprintf("%.4f", `β schooling — survey`),
+
+    `SE — survey` =
+      sprintf("(%.4f)", `SE — survey`)
+  ) %>%
+  knitr::kable(
+    col.names = c(
+      "Specification",
+      "$\\hat{\\beta}_1$ — `lm()`",
+      "SE — `lm()`",
+      "$\\hat{\\beta}_1$ — `svyglm()`",
+      "SE — `svyglm()`"
+    ),
+    caption = "Schooling and income: comparison between `lm()` and `svyglm()`"
+  )
+```
+
+Reading this table reinforces a point already made in @sec-pnadc-robustos: heteroskedasticity-robust standard errors **do not replace** the use of the sampling design. They solve different problems. Heteroskedasticity concerns the variance of the error conditional on the covariates; the sampling design concerns how the sample was selected from the population.
+
+| Aspect | `lm()` without `survey` | `svyglm()` with `survey` |
+|:--|:--|:--|
+| Use of the sampling weight (`V1028`) | Ignored in the regressions (used only in the descriptive statistics) | Incorporated automatically through the design object |
+| Stratification/clustering | Not considered | Considered in computing the standard errors |
+| Point estimate $\hat\beta_1$ | May differ from the weighted estimate, since each observation receives an implicit weight of 1 | Reflects the population structure represented by the sample |
+| Conventional standard error | Assumes homoskedasticity and independence | Not the correct benchmark for complex survey data |
+| HC1 robust standard error | Corrects heteroskedasticity, but still assumes independence between observations | — |
+| Standard error with sampling design | Not computed | Incorporates heteroskedasticity, weights and dependence within stratum/PSU |
+| Interpretation of the coefficient | Association in the analytical sample used | Association estimated for the population represented by the PNAD Contínua |
+| Recommended use | Quickly exploring the data, checking sensitivity to specifications | Reporting results when the aim is valid inference about the population |
+
+Neither column of the table turns $\hat\beta_1$ into a causal effect. Incorporating the sampling design improves the validity of inference about the **population association**, but does not solve the problem discussed in Sections [-@sec-pnadc-causalidade] and [-@sec-pnadc-nao-causal]: the absence of a causal identification strategy.
+
+### Summary
+
+The PNAD Contínua offers a particularly useful setting for understanding applied econometrics with observational data. Its microdata allow us to work with large samples, relevant economic variables and individual heterogeneity.
+
+In this exercise, regression is used for four main purposes.
+
+First, to summarise the association between schooling and income.
+
+Second, to turn a bivariate association into a conditional association by incorporating observed characteristics such as sex and race/colour.
+
+Third, to show how the econometric specification changes the interpretation of the coefficients, especially when indicator variables and interaction terms are introduced.
+
+Fourth, to show that how the survey's sampling structure (weights, strata and clusters) is incorporated affects the precision (and, to a lesser extent, the point estimate) of the reported associations, without changing the interpretive scope of the coefficients.
+
+The main methodological conclusion is simple: **a multiple regression can produce a more conditioned statistical comparison, and using the `survey` library can produce inference better suited to the sampling design, but neither of these, on its own, produces a causal comparison**. The value of the analysis lies precisely in recognising accurately the scope of the evidence produced.

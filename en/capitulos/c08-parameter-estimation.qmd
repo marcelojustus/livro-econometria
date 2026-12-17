@@ -1,0 +1,672 @@
+# Estimation of the Parameters of Econometric Models
+
+**Packages used in this chapter.** The simulations use the `tidyverse` (which bundles, among others, `ggplot2`, `dplyr`, `tibble` and `purrr`) and `gridExtra`, to combine figures in a single panel. Both are loaded in the block below.
+
+```{r}
+#| code-fold: true
+#| code-summary: "Show packages used in this chapter"
+
+packages <- c("tidyverse", "gridExtra")
+
+for (package in packages) {
+  if (!requireNamespace(package, quietly = TRUE)) {
+    install.packages(package, dependencies = TRUE)
+  }
+  library(package, character.only = TRUE)
+}
+```
+
+The aim of statistical inference is to make generalisations about a given population on the basis of sample data. In applied econometrics, we want to estimate population parameters that, by hypothesis, establish causal relationships between variables of interest. By their nature, in most real situations, these parameters are unknown. We therefore need to estimate them robustly.
+
+The first stage of econometric modelling is the **specification of the model**, followed by the **estimation of the parameters**. At this stage of practical work, we must use good estimators to produce robust estimates. The third stage consists of running **residual diagnostics** on the assumptions made about the behaviour of the random error. If the assumptions are statistically supported, we move on to the last stage of modelling: statistical inference based on the estimates. At this stage, we apply hypothesis tests to the parameters and build confidence intervals for the estimators.
+
+This chapter and the next present, formally but above all intuitively, the **Law of Large Numbers** (LLN) and the **Central Limit Theorem** (CLT), which are also fundamental to the training of an econometrician.
+
+We cover estimators and their properties in small and large samples, using the sample mean of a random variable as the reference. However, the aim is to understand these concepts as applied to the estimators of the parameters of population regression functions, such as
+
+$$
+Y = \beta_0 + \beta_1X_1 + \beta_2X_2 + \cdots + \beta_kX_k + u
+$$
+
+When we presented the main probability distributions used in econometric modelling, we discussed, albeit implicitly, that under regularity conditions the **CLT ensures that the estimators of the parameters of the classical regression model are asymptotically Normally distributed**. The sampling distributions of the estimators converge to a Normal distribution as the sample size grows.
+
+You may not have noticed, but we saw that the estimators $\hat{\beta}_j$ are functions of sample means. Consequently, the estimators are also random variables. The parameters, on the other hand, are unknown fixed values. This distinction is fundamental for understanding the process of estimating population parameters with sample data.
+
+At this point, you may wonder why we did not deal with the LLN and the CLT directly earlier, when we discussed probability distributions. We did this for purely didactic reasons: presenting these theorems without connecting them to the concept of an estimator and its properties would have made that brief introduction even more abstract. We have therefore reserved this point to deal formally with these two **main probabilistic foundations** of econometric inference. We will see that the LLN ensures the consistency of estimators under certain conditions and that the **CLT justifies the asymptotic normality of standardised estimates**.
+
+The LLN and the CLT are the **asymptotic foundations of econometrics** that allow us to answer questions about a particular estimator, such as:
+
+1. Is the estimator unbiased?
+
+2. Does the estimator converge to the true parameter as the sample grows?
+
+3. Is the estimator precise?
+
+4. Is the estimator accurate?
+
+5. Are the inferences we make on the basis of a single sample reliable?
+
+This is where the **LLN** (to justify consistency) and the **CLT** (to ensure asymptotic normality) become fundamental tools for applied econometrics.
+
+We also address the difference between estimators (functions of random data, and therefore random variables) and estimates (numerical values obtained from a specific sample, and therefore fixed). We present and discuss the three desirable properties of a good estimator: **unbiasedness, consistency and efficiency**.
+
+We also draw an important distinction between the concepts of **unbiasedness, accuracy and precision**. These concepts are discussed in connection with the large-sample approximation, highlighting the importance of asymptotic theory in modern econometrics. We will see, for example, that the consistency of the **ordinary least squares estimator** (OLS) rests on the **LLN** and that asymptotic normality (a necessary condition for inference in the classical approach) rests on the **CLT**.
+
+To consolidate this knowledge, we also run several simulations and illustrations in $R$, which make it possible to see graphically how the distribution of an estimator $\hat{\beta}_j$ approaches a Normal as the sample size increases. They will also help us understand better how, under certain assumptions, the estimator converges in probability to the true parameter:
+
+$$
+\hat{\beta}_j \xrightarrow{p} \beta_j
+$$
+
+On the basis of this convergence, we can carry out the inference stage of econometrics soundly and rigorously. It is worth recalling that the probabilistic foundations of modern econometrics originated in Trygve Haavelmo's seminal work, *The Probability Approach in Econometrics*^[Haavelmo received the Nobel Prize in Economics in 1989, above all for the notable contribution of his doctoral thesis, defended at the University of Chicago and published in *Econometrica* in 1944.].
+
+## Parameter, estimator and estimate
+
+To make the exposition easier to follow, we use as a backdrop the estimation of an unknown population mean of a random variable $X$.
+
+It is essential to distinguish three concepts that are directly connected but fundamentally different: **parameter, estimator and estimate**. A **parameter is a fixed value** of the population; an **estimator is a random variable** that depends on the sample; an **estimate is a fixed number** obtained by applying an estimator of the parameter.
+
+In real situations, when there is more than one estimator for the same population parameter, we need to choose the "best" one. Even when only one estimator is available, we still need to judge its quality. This assessment is based on its **statistical properties**. We must therefore know the desirable properties of a good estimator, both in small samples (**unbiasedness** and **efficiency**) and in large samples (**consistency**).
+
+Besides knowing them, we need to understand that these properties hold for the estimator across all possible samples drawn at random from the same population. Once we understand this, we see that, in a specific sample, the estimate obtained by the estimator may be more or less distant from the true value of the population parameter. This brings us to the distinct but connected concepts of estimator quality: **unbiasedness, accuracy** and **precision**.
+
+**Parameter**
+
+A population parameter describes a characteristic of the population, that is, it is a function of the population values. It is a fixed value, usually unknown. Therefore, a *parameter is not a random variable*.
+
+Suppose we have a sample $X_1, X_2, \ldots, X_n$ of a random variable that describes a characteristic of a certain population. Suppose $\theta$ is a parameter (a fixed value) that we want to know, such as the mean $\mu = E(X)$ or the variance $\sigma^2 = Var(X)$. We then need an estimator of $\theta$.
+
+**Estimator**
+
+An estimator describes a characteristic of a sample from a population. An **estimator** is therefore a function of sample data drawn at random from a certain population. An estimator is also usually called a **statistic** associated with a particular population parameter. For example, the estimator of the population mean $\mu_X$ is the sample mean $\bar{X}$, which is a **sample statistic**. Thus, **we use the estimator, a characteristic of the sample, to reflect a characteristic of the population**.
+
+Since its value depends on the values in the sample, **the estimator is by nature a random variable**. This is why we need to run hypothesis tests on the parameters and build confidence intervals for the estimators. We are making inferences about population parameters on the basis of the estimates produced by the estimators.
+
+Formally, an estimator $\hat\theta$ of the parameter $\theta$ is any function of the sample observations, that is:
+
+$$
+\hat\theta = g(X_1, X_2, \ldots, X_n)
+$$
+
+In practice, we use **estimators as rules** (mathematical formulas) to produce **estimates** of population parameters. Two questions arise from this. First, **how do we obtain** an estimator of a specific parameter? Second, **how reliable**, or how good, are the available estimators? Later on, we will see how to choose a good estimator on the basis of its statistical properties.
+
+**Estimate**
+
+An **estimate** is a numerical value obtained by applying an estimator to a specific sample drawn at random from the population. **Estimates, unlike estimators, are fixed numbers.**
+
+For example, suppose we want to estimate the average income (the parameter of interest, $\theta$) of a certain population of $N$ students. We can use an estimator $\hat\theta$ to estimate $\theta$ with a random sample of size $n$. A good estimator (unbiased, consistent and efficient) is the sample mean, which is a **statistic** that represents a characteristic of the sample. In this case, $\hat\theta$ will be
+
+$$
+\bar{X} = \frac{1}{n}\sum_{i=1}^{n} X_i
+$$
+
+## Properties of estimators
+
+The desirable properties of a good estimator of an unknown parameter are:
+
+1. Unbiasedness;
+
+2. Consistency (asymptotic unbiasedness);
+
+3. Efficiency.
+
+The first and third (**unbiasedness and efficiency**) are properties assessed in small samples, whereas the second (**consistency**) is an **asymptotic property**, which only holds in the limit as the sample size tends to infinity.
+
+**Unbiasedness**
+
+An estimator $\hat\theta$ of $\theta$ is unbiased if
+
+$$
+E(\hat\theta) = \theta
+$$
+
+that is, if its expected value equals the true value of the population parameter, so that
+
+$$
+Bias(\hat\theta) = E(\hat\theta) - \theta = 0
+$$
+
+**Efficiency**
+
+An estimator is more efficient when it has a smaller variance than alternative estimators. Suppose $\hat\theta_{1}$ and $\hat\theta_{2}$ are two estimators of $\theta$. If
+
+$$
+Var(\hat\theta_{1}) < Var(\hat\theta_{2})
+$$
+
+we say that $\hat\theta_{1}$ is more efficient than $\hat\theta_{2}$.
+
+We simulate data for a population of 10,000 observations generated from a Normal distribution with known mean and variance, to observe the properties of the sample mean as an estimator of the population mean. Our sole aim here is to illustrate empirically, through simulations with different sample sizes, whether the sample mean is unbiased and consistent, and how its variance behaves as the sample size grows.
+
+```{r}
+set.seed(2025) # reproducibility
+
+# Parameters
+
+pop_mean <- 50
+pop_sd <- 10
+n_pop <- 10000
+n_sample <- 30
+n_sims <- 500
+
+# Simulating data for a Normally distributed population
+
+population <- rnorm(n_pop, mean = pop_mean, sd = pop_sd)
+
+# Mean and standard error of the sample data
+
+sample_means <- replicate(n_sims, {
+  mean(sample(population, size = n_sample, replace = TRUE))
+})
+
+mean_of_means <- mean(sample_means)
+theoretical_se <- pop_sd / sqrt(n_sample)
+
+# Density
+
+x_seq <- seq(min(sample_means) - 1, max(sample_means) + 1, length.out = 500)
+dens_theor <- tibble(
+  x = x_seq,
+  y = dnorm(x_seq, mean = pop_mean, sd = theoretical_se)
+)
+
+# Histogram and theoretical density
+
+df <- tibble(mean_value = sample_means)
+
+ggplot(df, aes(x = mean_value)) +
+  geom_histogram(aes(y = after_stat(density)), bins = 30, fill = "skyblue", color = "black",
+  alpha = 0.6) +
+  geom_line(data = dens_theor, aes(x = x, y = y, color = "Theoretical Normal"),
+  linewidth = 1.2) +
+  geom_vline(aes(xintercept = pop_mean, color = "Population mean (50)"), linetype
+  = "dashed", linewidth = 1) +
+  geom_vline(aes(xintercept = mean_of_means, color = "Mean of the samples"),
+  linetype = "dotted", linewidth = 1) +
+  scale_color_manual(
+  name = NULL,
+  values = c(
+    "Population mean (50)" = "red",
+    "Mean of the samples" = "blue",
+    "Theoretical Normal" = "darkgreen"
+  )
+  ) +
+  labs(
+    title = sprintf("Distribution of %d sample means (n = %d)", n_sims,
+    n_sample),
+    subtitle = sprintf("Mean of the samples = %.2f | Standard error = %.2f",
+    mean_of_means, theoretical_se),
+    x = "Sample mean",
+    y = "Density"
+  ) +
+  theme_minimal() +
+  theme(legend.position = "top")
+
+```
+
+## Relationship between bias, precision and accuracy
+
+Ideally, an estimator should be unbiased, precise and accurate. What does this mean?
+
+**Unbiasedness**
+
+An estimator is **unbiased if, on average, it hits the true value of the parameter**. We say that an estimator is biased when it produces estimates that systematically miss the value of the parameter.
+
+**Precision**
+
+Precision refers to the dispersion of each estimate around the mean of all estimates. An estimator has **high precision when it produces estimates with low variability**, that is, more concentrated around their mean. Precision therefore indicates how close the estimates are to one another.
+
+**Accuracy**
+
+**Accuracy** refers to **how close each estimate, obtained from a specific sample, is to the true value of the parameter**. Note that accuracy depends both on the dispersion of the estimates and on the size of any bias in the estimator. An estimator is highly accurate when it is unbiased and highly precise. On the other hand, an estimator may be highly precise but have low accuracy when there is bias, that is, when there is a systematic deviation from the true value of the parameter we seek to identify.
+
+The **mean squared error** (MSE) of an estimator $\hat\theta$ is a measure of its accuracy, defined by
+
+$$
+MSE(\hat{\theta};\theta)
+=
+E\left[(\hat{\theta}-\theta)^2\right]
+=
+\operatorname{Var}(\hat{\theta})
++
+\left[E(\hat{\theta})-\theta\right]^2
+$$
+
+where $E(\hat{\theta})-\theta$ is the bias. If $E(\hat{\theta})-\theta = 0$, the estimator is unbiased; otherwise, it is biased. If $E(\hat{\theta})-\theta > 0$, we say the bias is positive; if $E(\hat{\theta})-\theta < 0$, we say it is negative.
+
+**Teaching illustrations**
+
+Imagine the following situation, based on a classic example in the statistics literature^[@bussab2017estatistica]. We want to buy a rifle. To do so, we try four guns, labelled A to D, firing 15 shots with each one in an attempt to hit the centre of a fixed target.
+
+Think of each gun as an "estimator" of a population parameter (say, the mean), represented by the centre of the target, and of each shot as an "estimate".
+
+The next figure uses this target-shooting analogy to illustrate the fundamental concepts of bias, accuracy and precision of estimators. The performance of each gun is assessed by the dispersion of its 15 shots around the centre.
+
+• Scenario 1 (Rifle A): unbiased, not very accurate and low precision;
+
+• Scenario 2 (Rifle B): biased, not very accurate and low precision;
+
+• Scenario 3 (Rifle C): unbiased, very accurate and high precision;
+
+• Scenario 4 (Rifle D): biased, not very accurate and high precision.
+
+![](../imagens/fig1_simulacao_tiros_en.png){width="55%" fig-align="center" fig-alt="Four targets with 15 shots each, illustrating rifles A to D"}
+
+The following figure shows a simulation based on the same four scenarios. We simulated 200 shots ("estimates") of a population parameter, generated with a pattern chosen to reflect the bias, accuracy and precision of the "estimator".
+
+The aim here is simply to visualise, intuitively, how these properties relate to the empirical distribution of the estimates around the true value of the parameter. Note that the imposed pattern means the estimator is not fully random. Our purpose with this visual example is exclusively didactic, to make the concepts easier to grasp.
+
+Each scenario was defined by the mean (which determines the bias) and the standard deviation (which represents the precision) of the sampling (empirical) distribution of the estimates, to represent an estimator with the same characteristics as in the previous illustration:
+
+• Scenario 1 (Rifle A): unbiased, not very accurate and low precision;
+
+• Scenario 2 (Rifle B): biased, not very accurate and low precision;
+
+• Scenario 3 (Rifle C): unbiased, very accurate and high precision;
+
+• Scenario 4 (Rifle D): biased, not very accurate and high precision.
+
+The true parameter is fixed in all four scenarios. Each "shot" represents an estimate produced by an estimator, such as the OLS estimator of $\beta_1$ in regression models.
+
+To build this teaching illustration, we assumed that the estimates follow a Normal distribution, with the true value of the parameter set at zero merely as a reference for the simulation. The empirical density (blue curve) was built from the 200 estimates generated with the imposed pattern. The red dashed line indicates the true value of the parameter ($\theta = 0$). The solid blue line represents the mean of the estimates in each scenario, signalling the presence (or absence) of bias. The blue dots are the estimates.
+
+```{r}
+set.seed(2025)
+
+# Scenario parameters
+scenarios <- tibble::tribble(
+  ~scenario, ~mean, ~sd,
+  "Scenario 1:\nunbiased,\nnot very accurate,\nlow precision", 0, 2,
+  "Scenario 2:\nbiased,\nnot very accurate,\nlow precision", 1, 2,
+  "Scenario 3:\nunbiased,\nvery accurate,\nhigh precision", 0, 0.2,
+  "Scenario 4:\nbiased,\nnot very accurate,\nhigh precision", 1, 0.2
+)
+
+# Simulations
+sim_data <- purrr::pmap_dfr(
+  scenarios,
+  function(scenario, mean, sd) {
+    
+    estimates <- rnorm(
+      200,
+      mean = mean,
+      sd = sd
+    )
+    
+    tibble::tibble(
+      estimate = estimates,
+      scenario = scenario
+    )
+  }
+)
+
+# Figures
+plots <- sim_data |>
+  dplyr::group_split(scenario) |>
+  purrr::map(
+    function(df) {
+      
+      mean_est <- mean(df$estimate)
+      plot_title <- unique(df$scenario)
+      
+      ggplot2::ggplot(
+        df,
+        ggplot2::aes(x = estimate)
+      ) +
+        
+        # Empirical density
+        ggplot2::geom_density(
+          color = "steelblue",
+          linewidth = 1.2
+        ) +
+        
+        # Individual estimates
+        ggplot2::geom_point(
+          ggplot2::aes(y = 0),
+          color = "blue",
+          alpha = 0.5,
+          size = 1.5
+        ) +
+        
+        # True value of the parameter
+        ggplot2::geom_vline(
+          xintercept = 0,
+          linetype = "dashed",
+          color = "red",
+          linewidth = 1
+        ) +
+        
+        # Mean of the estimates
+        ggplot2::geom_vline(
+          xintercept = mean_est,
+          color = "steelblue",
+          linewidth = 1
+        ) +
+        
+        ggplot2::labs(
+          title = plot_title,
+          x = expression(hat(theta)),
+          y = "Density"
+        ) +
+        
+        ggplot2::theme_minimal(
+          base_size = 12
+        ) +
+        
+        ggplot2::theme(
+          plot.title = ggplot2::element_text(
+            face = "bold",
+            size = 11,
+            hjust = 0.5
+          ),
+          axis.title.x = ggplot2::element_text(
+            face = "bold"
+          ),
+          axis.title.y = ggplot2::element_text(
+            face = "bold"
+          )
+        )
+    }
+  )
+
+# Display the four figures
+gridExtra::grid.arrange(
+  grobs = plots,
+  ncol = 2,
+  top = grid::textGrob(
+    "Simulations of 200 estimates illustrating bias, precision and accuracy",
+    gp = grid::gpar(
+      fontsize = 13,
+      fontface = "bold"
+    )
+  )
+)
+```
+
+## Estimation methods {#sec-metodos-estimacao}
+
+Among the methods most widely used to estimate the parameters of econometric models are ordinary least squares (OLS) and maximum likelihood (ML). This section presents the foundations of these methods, the derivation of their estimators and their main properties.
+
+### Ordinary least squares
+
+Consider the population linear regression model in matrix notation:
+
+$$
+\mathbf{Y}=\mathbf{X}\boldsymbol{\beta}+\boldsymbol{\varepsilon},
+$$ {#eq-estimadores-modelo}
+
+where $\mathbf{Y}$ is the $n\times 1$ vector of observations of the dependent variable, $\mathbf{X}$ is the $n\times k$ matrix of regressors, $\boldsymbol{\beta}$ is the $k\times 1$ vector of unknown parameters and $\boldsymbol{\varepsilon}$ is the $n\times 1$ vector of random errors.
+
+For an arbitrary vector $\mathbf{b}$ of $k$ elements, the vector of residuals is defined as
+
+$$
+\mathbf{e}(\mathbf{b})=\mathbf{Y}-\mathbf{X}\mathbf{b}.
+$$ {#eq-estimadores-residuos}
+
+OLS chooses the vector $\mathbf{b}$ that minimises the sum of squared residuals:
+
+$$
+\begin{aligned}
+Q(\mathbf{b})
+&=\sum_{i=1}^{n}e_i(\mathbf{b})^2
+=\mathbf{e}(\mathbf{b})'\mathbf{e}(\mathbf{b}) \\
+&=(\mathbf{Y}-\mathbf{X}\mathbf{b})'(\mathbf{Y}-\mathbf{X}\mathbf{b})\\
+&=\mathbf{Y}'\mathbf{Y}-2\mathbf{b}'\mathbf{X}'\mathbf{Y}
++\mathbf{b}'\mathbf{X}'\mathbf{X}\mathbf{b}.
+\end{aligned}
+$$ {#eq-estimadores-sqr}
+
+Differentiating $Q(\mathbf{b})$ with respect to $\mathbf{b}$ and setting the result equal to the zero vector gives the first-order condition:
+
+$$
+\frac{\partial Q(\mathbf{b})}{\partial\mathbf{b}}
+=-2\mathbf{X}'\mathbf{Y}+2\mathbf{X}'\mathbf{X}\mathbf{b}
+=\mathbf{0}.
+$$ {#eq-estimadores-primeira-ordem}
+
+Denoting the solution by $\hat{\boldsymbol{\beta}}_{\mathrm{OLS}}$, it follows that
+
+$$
+\mathbf{X}'\mathbf{X}\hat{\boldsymbol{\beta}}_{\mathrm{OLS}}
+=\mathbf{X}'\mathbf{Y}.
+$$ {#eq-estimadores-equacoes-normais}
+
+These expressions are called the *least squares normal equations*. If $\mathbf{X}$ has full column rank, the matrix $\mathbf{X}'\mathbf{X}$ is invertible. In this case, the solution is unique and given by
+
+$$
+\boxed{\hat{\boldsymbol{\beta}}_{\mathrm{OLS}}
+=(\mathbf{X}'\mathbf{X})^{-1}\mathbf{X}'\mathbf{Y}.}
+$$ {#eq-estimadores-mqo}
+
+The second-order condition is satisfied because the Hessian matrix of $Q(\mathbf{b})$ is $2\mathbf{X}'\mathbf{X}$, which is positive definite when $\mathbf{X}$ has full column rank. The solution therefore corresponds to the global minimum of the sum of squared residuals.
+
+Once the parameters have been estimated, the vector of OLS residuals is
+
+$$
+\hat{\mathbf{e}}=\mathbf{Y}-\mathbf{X}\hat{\boldsymbol{\beta}}_{\mathrm{OLS}}.
+$$ {#eq-estimadores-residuos-mqo}
+
+### Maximum likelihood
+
+The maximum likelihood (ML) method estimates the parameters of a statistical model from the probability distribution specified for the data. Its principle is to choose the parameter values that make the observed data most likely under the model adopted.
+
+Consider a random sample $X_1,\ldots,X_n$ of independent and identically distributed variables with density function $f(X;\theta)$, where $\theta$ is an unknown parameter. For the observed values $X_1,\ldots,X_n$, the *likelihood function* is
+
+$$
+L(\theta\mid\mathbf{X})=\prod_{i=1}^{n}f(X_i;\theta),
+\qquad \mathbf{X}=(X_1,\ldots,X_n)'.
+$$ {#eq-estimadores-verossimilhanca}
+
+For continuous variables, this expression is the joint density of the observed data, viewed as a function of $\theta$; it is not the probability of observing exactly those values. The *maximum likelihood estimator* (MLE) is the value that maximises this function:
+
+$$
+\hat{\theta}_{\mathrm{ML}}=\underset{\theta\in\Theta}{\operatorname{arg\,max}}\;L(\theta\mid\mathbf{X}),
+$$ {#eq-estimadores-emv}
+
+where $\Theta$ is the parameter space.
+
+It is generally more convenient to maximise the natural logarithm of the likelihood, called the *log-likelihood*:
+
+$$
+\ell(\theta\mid\mathbf{X})=\ln L(\theta\mid\mathbf{X})
+=\sum_{i=1}^{n}\ln f(X_i;\theta).
+$$ {#eq-estimadores-logverossimilhanca}
+
+Since the logarithm is strictly increasing, the two functions have the same maximum points, provided the likelihood is positive. The parameter $\theta$ may also be a vector, such as $\boldsymbol{\theta}=(\mu,\sigma^2)'$ in the case of the normal distribution. For discrete variables, the density function is replaced by the probability mass function, and the product is preserved under independence of the observations.
+
+#### Example 1: estimating the mean and variance of a normal distribution
+
+Consider a random sample $X_1,\ldots,X_n$ from a normal distribution with mean $\mu$ and variance $\sigma^2$:
+
+$$
+X_i\overset{\mathrm{iid}}{\sim}N(\mu,\sigma^2),\qquad \sigma^2>0.
+$$ {#eq-estimadores-amostra-normal}
+
+The density function of each observation is
+
+$$
+f(X_i;\mu,\sigma^2)=\frac{1}{\sqrt{2\pi\sigma^2}}
+\exp\!\left[-\frac{(X_i-\mu)^2}{2\sigma^2}\right].
+$$ {#eq-estimadores-densidade-normal}
+
+By independence of the observations, the likelihood function is
+
+$$
+\begin{aligned}
+L(\mu,\sigma^2\mid\mathbf{X})
+&=\prod_{i=1}^{n}\frac{1}{\sqrt{2\pi\sigma^2}}
+\exp\!\left[-\frac{(X_i-\mu)^2}{2\sigma^2}\right]\\
+&=(2\pi\sigma^2)^{-n/2}
+\exp\!\left[-\frac{1}{2\sigma^2}\sum_{i=1}^{n}(X_i-\mu)^2\right].
+\end{aligned}
+$$ {#eq-estimadores-l-normal}
+
+Taking natural logarithms gives
+
+$$
+\ell(\mu,\sigma^2\mid\mathbf{X})
+=-\frac{n}{2}\ln(2\pi)-\frac{n}{2}\ln(\sigma^2)
+-\frac{1}{2\sigma^2}\sum_{i=1}^{n}(X_i-\mu)^2.
+$$ {#eq-estimadores-ell-normal}
+
+The first-order conditions with respect to $\mu$ and $\sigma^2$ are, respectively,
+
+$$
+\begin{aligned}
+\frac{\partial\ell}{\partial\mu}
+&=\frac{1}{\sigma^2}\sum_{i=1}^{n}(X_i-\mu)=0,
+\\
+\frac{\partial\ell}{\partial\sigma^2}
+&=-\frac{n}{2\sigma^2}
++\frac{1}{2(\sigma^2)^2}\sum_{i=1}^{n}(X_i-\mu)^2=0.
+\end{aligned}
+$$ {#eq-estimadores-score-mu}
+
+From the first condition, the MLE of the population mean is the sample mean:
+
+$$
+\boxed{\hat{\mu}_{\mathrm{ML}}=\bar{X}=\frac{1}{n}\sum_{i=1}^{n}X_i.}
+$$ {#eq-estimadores-media-emv}
+
+Substituting $\hat{\mu}_{\mathrm{ML}}=\bar{X}$ into the second condition gives the MLE of the variance:
+
+$$
+\boxed{\hat{\sigma}_{\mathrm{ML}}^2
+=\frac{1}{n}\sum_{i=1}^{n}(X_i-\bar{X})^2.}
+$$ {#eq-estimadores-variancia-emv}
+
+The sample mean is unbiased for $\mu$ and, under normality, has minimum variance among unbiased estimators. The MLE of $\sigma^2$, however, is biased in finite samples, since
+
+$$
+E\!\left(\hat{\sigma}_{\mathrm{ML}}^2\right)
+=\frac{n-1}{n}\sigma^2.
+$$ {#eq-estimadores-vies-variancia}
+
+An unbiased estimator of the population variance is the corrected sample variance:
+
+$$
+s^2=\frac{1}{n-1}\sum_{i=1}^{n}(X_i-\bar{X})^2,
+\qquad n>1.
+$$ {#eq-estimadores-variancia-corrigida}
+
+The MLE and the unbiased estimator of the variance therefore differ in the denominator. This distinction shows that a maximum likelihood estimator is not necessarily unbiased in finite samples.
+
+#### Example 2: maximum likelihood in simple linear regression
+
+Consider the simple linear regression model *without an intercept*:
+
+$$
+Y_i=\beta X_i+\varepsilon_i,\qquad i=1,\ldots,n,
+$$ {#eq-estimadores-regressao-sem-intercepto}
+
+where the values $X_i$ are treated as fixed and the errors are independent and normally distributed, with zero mean and constant variance:
+
+$$
+\varepsilon_i\overset{\mathrm{iid}}{\sim}N(0,\sigma^2).
+$$ {#eq-estimadores-erros-normais}
+
+Consequently, $Y_i\mid X_i\sim N(\beta X_i,\sigma^2)$, with conditional density
+
+$$
+f(Y_i\mid X_i;\beta,\sigma^2)
+=\frac{1}{\sqrt{2\pi\sigma^2}}
+\exp\!\left[-\frac{(Y_i-\beta X_i)^2}{2\sigma^2}\right].
+$$ {#eq-estimadores-densidade-regressao}
+
+The log-likelihood of the sample is
+
+$$
+\ell(\beta,\sigma^2\mid\mathbf{Y},\mathbf{X})
+=-\frac{n}{2}\ln(2\pi)-\frac{n}{2}\ln(\sigma^2)
+-\frac{1}{2\sigma^2}\sum_{i=1}^{n}(Y_i-\beta X_i)^2.
+$$ {#eq-estimadores-ell-regressao}
+
+The first-order conditions are
+
+$$
+\begin{aligned}
+\frac{\partial\ell}{\partial\beta}
+&=\frac{1}{\sigma^2}\sum_{i=1}^{n}X_i(Y_i-\beta X_i)=0,
+\\
+\frac{\partial\ell}{\partial\sigma^2}
+&=-\frac{n}{2\sigma^2}
++\frac{1}{2(\sigma^2)^2}\sum_{i=1}^{n}(Y_i-\beta X_i)^2=0.
+\end{aligned}
+$$ {#eq-estimadores-score-beta}
+
+From the first condition, provided $\sum_{i=1}^{n}X_i^2>0$, we obtain
+
+$$
+\boxed{\hat{\beta}_{\mathrm{ML}}
+=\frac{\sum_{i=1}^{n}X_i Y_i}{\sum_{i=1}^{n}X_i^2}.}
+$$ {#eq-estimadores-beta-emv}
+
+This result coincides with the OLS estimator of the slope in the model without an intercept. The second condition gives
+
+$$
+\boxed{\hat{\sigma}_{\mathrm{ML}}^2
+=\frac{1}{n}\sum_{i=1}^{n}
+(Y_i-\hat{\beta}_{\mathrm{ML}}X_i)^2.}
+$$ {#eq-estimadores-sigma-emv-regressao}
+
+The MLE of $\sigma^2$ is biased in finite samples. In the model presented, which estimates only one coefficient, the unbiased estimator uses the divisor $n-1$:
+
+$$
+s^2=\frac{1}{n-1}\sum_{i=1}^{n}
+(Y_i-\hat{\beta}_{\mathrm{ML}}X_i)^2.
+$$ {#eq-estimadores-sigma-corrigida-regressao}
+
+In general, in a linear regression with $k$ estimated coefficients and a full-rank regressor matrix, the unbiased estimator of the error variance uses the divisor $n-k$. In a simple regression with an intercept and a slope, for example, the divisor is $n-2$.
+
+#### Variance-covariance matrix of the estimators
+
+A point estimate should be accompanied by a measure of precision, such as the standard error. In ML, one way of obtaining it is to use the Fisher information matrix, built from the second derivatives of the log-likelihood.
+
+Let $\boldsymbol{\theta}=(\beta,\sigma^2)'$. The expected information matrix is defined by
+
+$$
+\mathbf{I}(\boldsymbol{\theta})
+=-E\!\left[\frac{\partial^2\ell(\boldsymbol{\theta})}
+{\partial\boldsymbol{\theta}\,\partial\boldsymbol{\theta}'}\right].
+$$ {#eq-estimadores-informacao-fisher}
+
+In the regression model without an intercept, with fixed regressors and independent normal errors, this matrix and its inverse are
+
+$$
+\begin{aligned}
+\mathbf{I}(\boldsymbol{\theta})
+&=\begin{bmatrix}
+\displaystyle\frac{\sum_{i=1}^{n}X_i^2}{\sigma^2}&0\\[6pt]
+0&\displaystyle\frac{n}{2\sigma^4}
+\end{bmatrix},\\[6pt]
+\mathbf{I}(\boldsymbol{\theta})^{-1}
+&=\begin{bmatrix}
+\displaystyle\frac{\sigma^2}{\sum_{i=1}^{n}X_i^2}&0\\[6pt]
+0&\displaystyle\frac{2\sigma^4}{n}
+\end{bmatrix}.
+\end{aligned}
+$$ {#eq-estimadores-inversa-informacao}
+
+The inverse of the information matrix gives the *asymptotic* covariance matrix of the MLEs, under regularity conditions. To obtain estimated standard errors, we replace the unknown parameters by their estimates and take the square roots of the elements on the main diagonal. In the case of $\hat\beta$, the expression $\sigma^2/\sum_i X_i^2$ is also the exact variance conditional on the regressors, under the assumptions adopted.
+
+Standard errors make it possible to build confidence intervals and test statistics. For example, to test $H_0:\beta=\beta_0$, the statistic $(\hat\beta-\beta_0)/\widehat{\operatorname{SE}}(\hat\beta)$ is approximately standard normal in large samples, under suitable conditions. In the normal model presented, when the unbiased estimator $s^2$ is used, the corresponding statistic follows exactly a Student's $t$ distribution with $n-1$ degrees of freedom under the null hypothesis.
+
+#### Numerical optimisation
+
+In many models, the first-order conditions of maximum likelihood have no analytical solution. In these cases, estimation requires numerical optimisation methods, such as Newton–Raphson and quasi-Newton algorithms.
+
+The procedure starts from initial values for the parameters and updates them iteratively until a convergence criterion is met. However, convergence of the algorithm does not by itself guarantee that the solution found is a global maximum. Convergence difficulties may also arise, especially when the function carries little information about the parameters or has several local extrema.
+
+#### Properties of maximum likelihood estimators
+
+An estimator is *unbiased* when its expected value equals the population parameter. Among unbiased estimators, a small variance is desirable, since it indicates greater precision. These properties concern the behaviour of the estimator in finite samples.
+
+In many applications, however, it is difficult to obtain the exact sampling distribution of an estimator. The analysis therefore also considers its *asymptotic properties*, that is, its behaviour as the sample size increases.
+
+The Law of Large Numbers and the Central Limit Theorem provide the foundations for this analysis. Under regularity conditions, including correct specification and identification of the model, maximum likelihood estimators are consistent, asymptotically normal and asymptotically efficient. Consistency means that the estimator converges in probability to the true value of the parameter. This property should not be confused with the absence of bias in finite samples.
+
+#### Summary
+
+Maximum likelihood is a general estimation approach, applicable to different distributions and econometric models, provided an appropriate likelihood function can be specified.
+
+Its application involves three main steps: specifying the probability distribution of the data and building the likelihood function; deriving the maximisation conditions; and solving these conditions analytically or numerically. Assessing the properties of the estimators and obtaining their standard errors complete the estimation procedure and make statistical inference possible.

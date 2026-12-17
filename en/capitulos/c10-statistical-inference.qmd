@@ -1,0 +1,1060 @@
+# Statistical Inference Applied to Econometrics
+
+**Packages used in this chapter.** The examples use the `tidyverse` (which bundles, among others, `ggplot2`, `dplyr` and `tidyr`), `AER`, which provides the `CigarettesSW` and `Journals` datasets, and `lmtest`, all loaded in the block below. The `car` (linear hypothesis tests) and `tseries` (Jarque-Bera test) packages are called directly with the `package::function()` notation, without being loaded, and need to be installed.
+
+```{r}
+#| code-fold: true
+#| code-summary: "Show packages used in this chapter"
+
+packages <- c("tidyverse", "AER", "lmtest")
+
+for (package in packages) {
+  if (!requireNamespace(package, quietly = TRUE)) {
+    install.packages(package, dependencies = TRUE)
+  }
+  library(package, character.only = TRUE)
+}
+# Called with package::function(); they only need to be installed
+for (package in c("car", "tseries")) {
+  if (!requireNamespace(package, quietly = TRUE)) {
+    install.packages(package, dependencies = TRUE)
+  }
+}
+```
+
+Regression analysis is the most traditional method in econometrics, and its evolution has been closely linked to the development of estimation techniques based on the classical model. Regression consists of finding, from data on two or more variables, an equation that represents the relationship between them.
+
+In econometrics, as we saw earlier, regression analysis involves four main stages: (1) specification, (2) estimation, (3) residual diagnostics and (4) inference based on the estimates. The last two stages are carried out by applying **hypothesis tests** and building **confidence intervals** for the true value of the parameters.
+
+We want to estimate population parameters that, by hypothesis, establish causal relationships between variables of interest. By their nature, in most real situations, these parameters are unknown. Therefore, after estimating them robustly, we need to make inferences about them. In this context, with the **parameter estimates obtained from a single sample**, and after validating the structural assumptions of the model, the next step is to test their statistical significance by formulating hypotheses about the population parameters.
+
+To do so, we need to assume distributions for the parameter estimators and for the variance of the random error, a component needed to estimate the standard error of the estimator. Using sample statistics and Student's $t$ and Fisher-Snedecor $F$ distributions, already covered in this book, we test specific hypotheses about the relationships of interest.
+
+Note that **hypotheses about the parameters of a regression model correspond to theoretical statements**. For example, when we test whether a parameter equals zero, this means that, if the hypothesis is true, the corresponding variable has no relationship with the dependent variable of the model. It is worth stressing that **the statistical significance of an estimated relationship is not necessarily evidence of a causal relationship**. In short, on the basis of the parameter estimates and their standard errors, we generally apply tests to check the statistical significance of the estimates obtained. Support for causality depends on the robustness of the identification strategy and, above all, on a sound structural theoretical model.
+
+**Hypothesis tests** provide empirical answers to relevant economic, political, social, demographic and other questions. For example, imagine we want to know whether the average wage of women is statistically different from the average wage of men, which would be indicative of wage discrimination. Does education have a relevant effect on wages? Did Brazil's 2017 labour reform have an impact on employment? Questions of this kind give rise to scientific hypotheses, that is, hypotheses that can be falsified. They therefore require statistical tests to produce empirical evidence on whether or not effects exist.
+
+Hypothesis tests are based on the sampling distribution of the test statistic, whose theoretical values (called critical values) are known for different degrees of freedom and significance levels. To **make inferences about the parameters**, besides the estimates produced by the estimators and their standard errors, we need to (1) define the null and alternative hypotheses so that they are mutually exclusive, (2) use the appropriate test statistic and (3) state explicitly the decision rule for rejecting the null hypothesis.
+
+In the context of regression models, we usually apply hypothesis tests in residual diagnostics to assess the assumptions of homoskedasticity, no autocorrelation and normality of the errors. It is important to stress that the appropriate probability distribution for the test depends on the nature of the test statistic. For example, recall that the chi-square distribution is the basis for homoskedasticity tests (such as the Breusch-Pagan test) and for some autocorrelation tests (such as Breusch-Godfrey and Ljung-Box); the Jarque-Bera and Shapiro-Wilk normality tests are based on the normal distribution itself; and the Durbin-Watson test, used to test first-order autocorrelation in the residuals, has its own probability distribution.
+
+Recall from earlier chapters, when we discussed the applications of the Fisher-Snedecor $F$ distribution, that the $F$ test makes it possible to test multiple hypotheses simultaneously. But when applied to a single linear hypothesis, the $F$ and $t$ tests are essentially equivalent. For example, in a simple linear regression model, the $t$ test on the slope and the overall $F$ test are equivalent, so it is redundant to analyse both.
+
+When reporting the result of any hypothesis test, it is common to report the p-value, computed as the probability that the test statistic takes a value at least as extreme as the one observed. We compare the p-value with the significance level adopted ($\alpha$) to decide the test. If $p < \alpha$, we reject the null hypothesis; otherwise, we do not reject it.
+
+We can also build confidence intervals (CIs) for the parameters. A CI built from a single sample is constructed so that it has a certain probability (conventionally 95%) of being one of the intervals that contain the true value of the parameter. It is essential to bear in mind that a CI is a random variable (r.v.). It therefore also has a probability distribution. We explore this point in depth in this chapter.
+
+When estimating classical linear regression models (CLRM), both in hypothesis testing and in building CIs for the parameters, we indirectly assume that the errors are Normally distributed. In small samples, however, these inferential procedures are valid only if this assumption holds. Otherwise, the sample must be large enough for the ordinary least squares (OLS) estimators to be approximately Normally distributed.
+
+In this chapter, we (1) study the role of hypothesis tests in statistical and econometric inference; (2) relate tests to the concepts of estimators, sampling distributions and asymptotic properties already studied; (3) organise the steps and learn the procedures of the main hypothesis tests applied in the diagnostic stage and in inferential analyses of the results of classical linear regression models (CLRM); and (4) apply tests of differences in means and show their equivalence to simple linear regressions when the regressor is a binary (dummy) variable. As usual, we use simulations as teaching illustrations to make the main concepts of hypothesis tests and confidence intervals easier to grasp.
+
+To apply hypothesis-testing concepts in practical econometric contexts, we estimate some linear regression models with simulated data and with data from the AER package, as a brief introduction to the following topics of the book. Throughout the chapter, we revisit fundamental concepts about the $t$ statistic, p-values, two-sided and one-sided tests, and apply $F$ tests of overall significance and of partial restrictions. Finally, as examples of applications in econometrics, we apply two residual diagnostic tests to check whether the normality and homoskedasticity assumptions are empirically supported.
+
+## Hypothesis testing
+
+### Formulating the hypotheses
+
+The null hypothesis ($H_0$) is the statement to be tested, usually a statement of "no relationship", "no effect", "equality" or "no difference". The alternative hypothesis ($H_1$) is the negation of, or the alternative to, $H_0$, and may be one-sided (left or right) or two-sided.
+
+Suppose the population parameter $\theta$ of interest of a random variable $Y$ is the mean $\mu_Y$. In the case of a single sample mean, the three possible situations are:
+
+- **Two-tailed test** of $H_0:\mu_Y=\mu_{Y,0}=c$ vs. $H_1:\mu_Y\neq c$;
+
+- **Left-tailed test** of $H_0:\mu_Y=\mu_{Y,0}=c$ vs. $H_1:\mu_Y<c$;
+
+- **Right-tailed test** of $H_0:\mu_Y=\mu_{Y,0}=c$ vs. $H_1:\mu_Y>c$,
+
+where $c$ is any numerical constant.
+
+When comparing two means from different populations, we can assess the following hypotheses:
+
+- **Two-tailed test** of $H_0:\mu_{Y,0}=\mu_{Y,1}$ vs. $H_1:\mu_{Y,0}\neq\mu_{Y,1}$;
+
+- **Left-tailed test** of $H_0:\mu_{Y,0}=\mu_{Y,1}$ vs. $H_1:\mu_{Y,0}<\mu_{Y,1}$;
+
+- **Right-tailed test** of $H_0:\mu_{Y,0}=\mu_{Y,1}$ vs. $H_1:\mu_{Y,0}>\mu_{Y,1}$.
+
+Rejecting the null hypothesis, $\mu_{Y,0}-\mu_{Y,1}=c=0$, is evidence of a statistically significant difference between the means; otherwise, there is no statistical evidence of a difference.
+
+### Test statistics and their probability distributions
+
+The **test statistic**, which is essentially the way the value of the test is computed, depends on what is being tested: a mean, a variance, a comparison of means, the parameters of a regression model, and so on. For example, in a test about the true value of the mean, the test statistic is:
+
+$$
+t = \frac{\bar{Y}-\mu_0}{SE(\bar{Y})}
+$$
+
+where, as we have seen, $SE(\bar{Y})$ is the standard error of the mean estimator.
+
+Now, if the aim is to assess the overall significance of the CLRM, given by
+
+$$
+Y = \beta_0 + \beta_1X_1 + \beta_2X_2 + \cdots + \beta_kX_k + u
+$$
+
+we apply an $F$-type test to assess the hypotheses:
+
+$$
+H_0:\beta_1=\beta_2=\cdots=\beta_k=0
+\quad \text{vs.} \quad
+H_1:\text{at least one } \beta_j\neq 0
+$$
+
+We saw in earlier chapters that, in this case, the $F$ statistic is given by:
+
+$$
+F = \frac{ESS/k}{RSS/(n-k-1)}
+$$
+
+It is important to note that the probability distributions of hypothesis tests are derived in the statistical literature assuming that the null hypothesis is true. In applied econometrics, depending on the aim of the test, we will most often be applying tests based on the Normal, Student's $t$, Fisher-Snedecor $F$ and chi-square distributions.
+
+### Significance level and the types of error in a hypothesis test
+
+The statistical significance level of a test is the probability of rejecting $H_0$ when it is true. This probability is what is called a type I error. In applied econometrics, the convention is to set $\alpha = 0.10$, $\alpha = 0.05$ or $\alpha = 0.01$ and to use asterisks in tables of estimation results to reflect these significance levels. In most published work, you will find the convention $p < 0.01$, $p < 0.05$ and $p < 0.10$.
+
+Whatever the choice of alternative hypothesis (one-tailed or two-tailed), every hypothesis test is subject to two types of error: type I error and type II error.
+
+**Type I error**
+
+A type I error occurs when the **null hypothesis is rejected but is true**. The assumed probability of committing this error is denoted by $\alpha$ (the significance level of the test). Thus, by definition:
+
+$$
+\alpha \equiv \Pr(\text{reject } H_0 \mid H_0 \text{ is true})
+$$
+
+**Type II error**
+
+A type II error occurs when the **null hypothesis is not rejected but is false**. The probability of committing this error is denoted by $\beta$. The value $1-\beta$, which is the probability of rejecting $H_0$ given that $H_0$ is false, is called the **power of the test**. Thus:
+
+$$
+\beta \equiv \Pr(\text{do not reject } H_0 \mid H_0 \text{ is false})
+\quad \rightarrow \quad
+1-\beta = \text{power of the test}
+$$
+
+The table below summarises the two types of error to which we are always exposed in a hypothesis test. It is not possible to set a decision rule about $H_0$ without the possibility of error. For this reason, the word "**proof**" should be avoided, and expressions such as "**there is evidence in favour of**" are preferable. On the basis of the results obtained in a sample, it is impossible to be certain that the decision taken is correct. However, we can compute the probability that the decision is correct, on the basis of the distribution of the test statistic under the null hypothesis.
+
+| Decision vs. truth | $H_0$ is true | $H_0$ is false |
+|:---|:---:|:---:|
+| Do not reject $H_0$ | Correct decision | **Type II error** |
+| Reject $H_0$ | **Type I error** | Correct decision |
+
+## The p-value computed from the value of the test statistic
+
+Let $\bar{Y}$ be the sample mean, $\mu_{Y,0}$ the hypothesised value under $H_0$ and $SE(\bar{Y})$ the standard error of the mean. The standardised sample mean defines the $t$ statistic, given by:
+
+$$
+t = \frac{\bar{Y}-\mu_{Y,0}}{SE(\bar{Y})}
+$$
+
+For a two-tailed test, the p-value is computed as follows:
+
+$$
+p = 2 \times \Phi\left(
+-\left|
+\frac{\bar{Y}-\mu_{Y,0}}
+{SE(\bar{Y})}
+\right|
+\right)
+$$
+
+where $\Phi(\cdot)$ is the cumulative distribution function of Student's $t$ in small samples (usually when $n < 30$) or of the Standard Normal. Under the null hypothesis ($\mu = \mu_{Y,0}$), the $t$ statistic is approximately $\mathcal{N}(0,1)$ when $n$ is large (usually $n \gtrsim 30$) and follows Student's $t$ distribution in small samples.
+
+Recall that the $t$ distribution, as we have seen, has heavier tails than the Normal in small samples, which makes the hypothesis test more conservative in that case.
+
+The p-value is the probability of observing a test statistic as extreme as the one observed (that is, computed), assuming that $H_0$ is true. By definition, it is a measure of the probability of a type I error. The p-value is therefore the smallest significance level $\alpha$ at which $H_0$ can be rejected, given that it is assumed to be true.
+
+A value of $p = 0.02$ indicates that $H_0$ can be rejected at the 2.0% significance level. In practice, however, we say that the test is significant at 5% because the p-value lies between 1% and 5%. If, for example, we observe $p = 0.08$, we say there is statistical significance at 10%, since the p-value lies between 5% and 10%.
+
+The following table summarises the conventional ranges of p-values and the usual significance levels adopted in hypothesis tests, including the asterisk notation prevalent in published empirical work.
+
+| p-value range | Strength of evidence against $H_0$ | Significance level ($\alpha$) | Usual notation in tables |
+|:---:|:---|:---:|:---:|
+| $p < 0.01$ | Very strong evidence | 1% | $***$ |
+| $0.01 \leq p < 0.05$ | Substantial evidence | 5% | $**$ |
+| $0.05 \leq p < 0.10$ | Moderate evidence | 10% | $*$ |
+| $p \geq 0.10$ | No evidence | Not significant | — |
+
+**Right-tailed test**
+
+Suppose, for example, that we are testing $H_0:\mu=\mu_0$ vs. $H_1:\mu>\mu_0$ with data from a large sample. Suppose the computed value of the test statistic is $z_{cal}=1.9$. The p-value is exactly the probability of observing a value greater than or equal to $1.9$ if the null hypothesis is true. For this right-tailed test, the p-value corresponds to the area under the curve of the distribution of the test statistic beyond the computed value. In this example, the probability of a type I error is:
+
+$$
+p=\Pr(z>1.9)=0.02871656\approx0.029
+$$
+
+```{r}
+# p(z > 1.9)
+
+1 - pnorm(1.9)
+
+z_cal <- 1.9 # computed value of the test statistic
+
+dens_theor <- tibble(
+  z = seq(-4, 4, length.out = 1000),
+  dens = dnorm(z),
+  highlight = z >= z_cal
+)
+
+dens_theor |>
+  ggplot(aes(x = z, y = dens)) +
+  geom_line(size = 1) +
+  geom_area(data = \(df) df |> filter(highlight), aes(x = z, y = dens), fill = "blue", alpha = 0.4) +
+  geom_vline(xintercept = z_cal, linetype = "dashed") +
+  annotate("text", x = z_cal + 0.3, y = 0.02, label = "p", color = "black") +
+  labs(title = "The p-value (prob. of a type I error) in a right-tailed \ntest, Z ~ N(0, 1)",
+    x = "Z",
+    y = "Density") +
+  theme_minimal()
+```
+
+**Left-tailed test**
+
+Now suppose we are testing $H_0:\mu=\mu_0$ vs. $H_1:\mu<\mu_0$. Suppose the computed value of the test statistic is $z_{cal}=-1.9$. The p-value is exactly the probability of observing a value less than or equal to $-1.9$ if the null hypothesis is true. For this left-tailed test, the p-value corresponds to the area under the curve of the distribution of the test statistic below the computed value of $-1.9$. In this case, the probability of a type I error is:
+
+$$
+p=\Pr(z<-1.9)=0.02871656\approx0.029
+$$
+
+```{r}
+# p(z < -1.9)
+
+pnorm(-1.9)
+
+z_cal <- -1.9 # computed value of the test statistic
+
+dens_theor <- tibble(
+  z = seq(-4, 4, length.out = 1000),
+  dens = dnorm(z),
+  highlight = z <= z_cal
+)
+
+dens_theor |>
+  ggplot(aes(x = z, y = dens)) +
+  geom_line(size = 1) +
+  geom_area(data = \(df) df |> filter(highlight), aes(x = z, y = dens), fill = "red", alpha = 0.4) +
+  geom_vline(xintercept = z_cal, linetype = "dashed") +
+  annotate("text", x = z_cal - 0.3, y = 0.02, label = "p", color = "black") +
+  labs(title = "The p-value (prob. of a type I error) in a left-tailed \ntest, Z ~ N(0, 1)",
+    x = "z",
+    y = "Density") +
+  theme_minimal()
+```
+
+**Two-tailed test**
+
+Finally, suppose we are testing $H_0:\mu=\mu_0$ vs. $H_1:\mu\neq\mu_0$. Suppose the computed value of the test statistic is $z_{cal}=1.9$. For this two-tailed test, the p-value corresponds to the area under the curve of the distribution of the test statistic below $-1.9$ and above $1.9$ if the null hypothesis is true. It is therefore the sum of the areas in the two tails of the distribution beyond $|z_{cal}|=1.9$. In this case, the probability of a type I error is:
+
+$$
+p=\Pr(z<-1.9)+\Pr(z>1.9)
+=2\times\Pr(z>|z_{cal}|)
+=0.05743312\approx0.057
+$$
+
+```{r}
+# p(|z| > 1.9)
+
+2 * pnorm(-1.9)
+
+z_cal <- 1.9
+
+dens_theor <- tibble(
+  z = seq(-4, 4, length.out = 1000),
+  dens = dnorm(z)
+)
+
+left_tail <- dens_theor |> filter(z <= -z_cal)
+right_tail <- dens_theor |> filter(z >= z_cal)
+
+
+ggplot(dens_theor, aes(x = z, y = dens)) +
+  geom_line(size = 1, color = "black") +
+  geom_area(data = left_tail, aes(x = z, y = dens), fill = "green", alpha = 0.4) +
+  geom_area(data = right_tail, aes(x = z, y = dens), fill = "green", alpha = 0.4) +
+  geom_vline(xintercept = c(-z_cal, z_cal), linetype = "dashed") +
+  annotate("text", x = -z_cal - 0.2, y = 0.025, label = "p/2", color = "black") +
+  annotate("text", x = z_cal + 0.2, y = 0.025, label = "p/2", color = "black") +
+  labs(title = "The p-value (prob. of a type I error) in a two-tailed test, Z ~ N(0, 1)",
+    x = "z",
+    y = "Density") +
+  theme_minimal()
+```
+
+**Distribution of the $t$ statistic**
+
+Let us now investigate empirically the distribution of the $t$ statistic when, for example, the sample consists of independent observations of a Bernoulli variable with parameter $p=0.1$. The idea is to see that the empirical distribution of the $t$ statistic approaches the Standard Normal distribution for sufficiently large samples. To do so, we first simulate 10,000 samples of 300 observations. Then, for each sample, we compute the $t$ statistic for the null hypothesis $H_0:\mu=0.1$ against the alternative $H_1:\mu\neq0.1$. With these 10,000 statistics, we build a plot of the empirical density of the statistic to compare it with the Normal. Finally, we compute the p-value of the two-tailed test from the $t$ statistic obtained in a single sample.
+
+```{r}
+set.seed(2025) # for reproducibility
+
+# Parameters
+
+n <- 300
+rep <- 10000
+p <- mean_h0 <- 0.1
+
+# Simulating t statistics under H0
+
+tstatistics <- replicate(rep, {
+  sample_i <- sample(0:1, size = n, prob = c(1 - p, p), replace = TRUE)
+  (mean(sample_i) - p) / sqrt(var(sample_i) / n)
+})
+
+# Computed t statistic
+
+sample_obs <- sample(0:1, size = n, prob = c(1 - p, p), replace = TRUE)
+mean_obs <- mean(sample_obs)
+se_obs <- sqrt(mean_obs * (1 - mean_obs) / n)
+(t_cal <- (mean_obs - mean_h0) / se_obs)
+(p_val <- 2 * pnorm(-abs(t_cal)))
+
+# Empirical density
+
+dens_emp <- density(tstatistics, from = -4, to = 4)
+dens_df <- tibble(x = dens_emp$x, y = dens_emp$y)
+left_tail <- dens_df |> filter(x <= -abs(t_cal))
+right_tail <- dens_df |> filter(x >= abs(t_cal))
+
+ggplot() +
+  geom_line(data = dens_df, aes(x = x, y = y, color = "t statistic"), size = 1.2) +
+  geom_area(data = left_tail, aes(x = x, y = y), fill = "steelblue", alpha = 0.4) +
+  geom_area(data = right_tail, aes(x = x, y = y), fill = "steelblue", alpha = 0.4) +
+  stat_function(fun = dnorm, aes(color = "Standard Normal"), linetype = "dashed", size = 1.2) +
+  geom_vline(xintercept = c(-abs(t_cal), abs(t_cal)), linetype = "dashed", color = "black", size = 0.9) +
+  annotate("text",
+            x = abs(t_cal) + 1.4,
+            y = max(dens_df$y) * 0.5,
+            label = sprintf("t_cal = %.2f\np = %.3f", t_cal, p_val),
+            hjust = 0, vjust = 1.5, size = 4) +
+  scale_color_manual(values = c("t statistic" = "steelblue", "Standard Normal" = "red")) +
+  labs(
+    title = "Empirical distribution of the t statistic and the rejection region\nof the null hypothesis in a two-tailed test (n = 300)",
+    x = "t statistic",
+    y = "Density",
+    color = NULL
+  ) +
+  xlim(-4, 4) +
+  theme_minimal()
+```
+
+The computed $t$ statistic, or simply the computed $t$, is $0.37$. The cumulative probability corresponding to $|t_{cal}|=0.37$ gives the p-value of the test. By definition,
+
+$$
+p = 2\times\Pr(t>|t_{cal}|)
+= 2\times\Phi(-|t_{cal}|)
+$$
+
+Hence, with $t_{cal} = 0.374066$:
+
+$$
+p = 2\times\Phi(-0.374066)
+= 2\times0.3541776
+= 0.7083552
+$$
+
+The p-value is therefore approximately $0.71$. There is thus no statistical evidence to reject $H_0$ in favour of $H_1$ at the conventional significance levels ($p < 0.1$).
+
+## Decision rule in a hypothesis test
+
+First, we set the significance level of the test. Conventionally, 5% is used ($\alpha = 0.05$). Note that by setting $\alpha = 0.05$ for rejecting the null hypothesis, we are accepting a 5% probability of a type I error.
+
+$H_0$ is rejected if the computed value of the test statistic is greater than the critical value (that is, the theoretical value of the distribution of the statistic under $H_0$). In a two-tailed test, this occurs if $|t_{cal}| > t_{critical}$.
+
+Equivalently, when the calculations are done by computer, $H_0$ is rejected if the p-value is smaller than the significance level: $p < \alpha$.
+
+If $p > \alpha$, $H_0$ is not rejected at the chosen significance level. This means that no sufficiently strong statistical evidence was found to reject $H_0$ in favour of the alternative hypothesis of the test.
+
+**Practice with R: estimating a multiple linear regression model**
+
+Let a dependent variable $Y$ be generated by
+
+$$
+Y = 1 + 2X + 7Z + u,
+\qquad
+u \sim \mathcal{N}(0,1)
+$$
+
+Our aim here is to estimate the model by ordinary least squares (OLS) to check the precision of the coefficient estimates when the model is correctly specified. Specifically, we want to check the ability of the $t$ test to detect the true effects.
+
+```{r}
+set.seed(2025) # for reproducibility
+
+# Simulating the explanatory variables
+
+n <- 100 # sample size
+x <- rnorm(n)
+z <- rnorm(n)
+
+# Simulating the dependent variable
+
+y <- 1 + 2 * x + 7 * z + rnorm(n)
+
+# OLS estimation
+
+model <- lm(y ~ x + z)
+summary(model)
+```
+
+We conclude that the OLS estimator is highly precise, which means that the estimates of the three parameters are precise. The $t$ test shows high power to detect the true causal effects used in the simulation, namely $\beta_1=2$ and $\beta_2=7$.
+
+## $t$ tests
+
+### $t$ test for the difference between the means of two populations
+
+**Assuming equal variances**
+
+The null and alternative hypotheses of the two-sample $t$ test are, respectively, $H_0:\mu_1=\mu_2$ and $H_1:\mu_1\neq\mu_2$. The pooled-variance $t$ statistic used in this type of test to assess $H_0:\mu_1-\mu_2=\theta=0$ (that is, that the true difference between the population means is $\theta$) is defined by:
+
+$$
+t=
+\frac{(\bar{X}_1-\bar{X}_2)-\theta}
+{s\sqrt{\frac{1}{n_1}+\frac{1}{n_2}}}
+\sim t_{n_1+n_2-2}
+$$
+
+where $\bar{X}_j$ is the sample mean of group $j$ ($j=1,2$) and $s^2$ is the pooled variance of the two groups, given by:
+
+$$
+s^2=
+\frac{(n_1-1)s_1^2+(n_2-1)s_2^2}
+{n_1+n_2-2}
+$$
+
+In the following exercise, we simulate independent population data on sales for two groups of salespeople (groups 1 and 2), with different means and variances. Initially, assuming we do not know this, we assume that the variances are equal. This assumption is relaxed afterwards.
+
+```{r}
+set.seed(2025) # for reproducibility
+
+# Parameters
+
+n <- 50
+mean_g1 <- 10
+mean_g2 <- 12
+sd_g1 <- 10
+sd_g2 <- 20
+
+# Simulated data
+
+group <- rep(0:1, each = n)
+sales <- c(rnorm(n, mean = mean_g1, sd = sd_g1),
+rnorm(n, mean = mean_g2, sd = sd_g2))
+
+# t test comparing means
+
+t.test(sales ~ group, var.equal = TRUE) # equal variances
+```
+
+**Assuming different variances**
+
+The $t$ statistic for the difference between the means of two populations when the variances are assumed to differ (Welch two-sample $t$ test) is defined by:
+
+$$
+t=
+\frac{(\bar{X}_1-\bar{X}_2)-\theta}
+{\sqrt{\frac{s_1^2}{n_1}+\frac{s_2^2}{n_2}}}
+\;\overset{a}{\sim}\; t_{df}
+$$
+
+with degrees of freedom approximated by the *Welch–Satterthwaite* formula, given by:
+
+$$
+df=
+\frac{
+\left(\dfrac{s_1^2}{n_1}+\dfrac{s_2^2}{n_2}\right)^2
+}{
+\dfrac{\left(s_1^2/n_1\right)^2}{n_1-1}
++
+\dfrac{\left(s_2^2/n_2\right)^2}{n_2-1}
+}
+$$
+
+We apply the same $t$ test to the simulated sales data, but this time relaxing the assumption of equal variances between groups 1 and 2.
+
+```{r}
+# t test comparing means
+
+t.test(sales ~ group, var.equal = FALSE) # different variances
+```
+
+### Equivalence between the *t* test for a difference in means and linear regression with a group *dummy* variable
+
+We can also test whether two independent populations have different means using a regression with a *dummy* variable that takes the values 0 and 1. Note that, in the case of a simple linear regression, this is equivalent to the $t$ test for the difference between the means of two independent populations, assuming equal variances.
+
+Let the sample regression function be defined by:
+
+$$
+Y=\beta_0+\beta_1X+u
+$$
+
+where $Y$ is the dependent variable (for example, sales), $X$ is a *dummy* variable (0 or 1) and $u$ is the random error. Note that $\beta_0$ represents the mean of group 0, while $\beta_1$ corresponds to the presumed difference between the means of the two groups.
+
+Here too, as in the $t$ tests comparing means, the alternative hypothesis states that the true difference between the means of the two groups is not zero. Formally, we test:
+
+$$
+H_0:\beta_1=0
+\qquad \text{vs.} \qquad
+H_1:\beta_1\neq0
+$$
+
+In the following exercise, group is a *dummy* variable that takes the value zero for the fifty observations of group 1 and one for the observations of group 2. The estimated coefficient on the *dummy* therefore represents the difference between the group means, and the $t$ test assesses its statistical significance.
+
+```{r}
+# t test comparing means using simple linear regression
+
+reg_dummies <- lm(sales ~ group)
+summary(reg_dummies)
+2 * (pt(0.848, df = 98, lower.tail = FALSE))
+```
+
+## The $F$ test in multiple linear regression
+
+In the multiple linear regression model, the F test is applied mainly to assess the **overall significance of the model**. Essentially, the test asks whether at least one of the regressors helps to explain the variability of the dependent variable. Formally, this type of $F$ test assesses the null hypothesis:
+
+$$
+H_0:\beta_1=\beta_2=\cdots=\beta_k=0
+\qquad \text{vs.} \qquad
+H_1:\text{at least one } \beta_j\neq0
+$$
+
+The $F$ statistic for assessing the significance of the linear regression is defined by:
+
+$$
+F=\frac{ESS/k}{RSS/(n-k-1)}
+$$
+
+where ESS is the explained sum of squares, RSS is the residual sum of squares, $n$ is the number of observations and $k$ is the number of explanatory variables (excluding the intercept). If the null hypothesis is true, $F\sim F_{\nu_1=k,\;\nu_2=n-k-1}$.
+
+## Individual $t$ tests on the model parameters
+
+Besides the $F$ test, individual tests must be applied to each parameter using the $t$ test. As we saw in an earlier chapter, assuming the null hypothesis is true, the statistic of this test is computed as:
+
+$$
+t=\frac{\hat{\beta}_j-\beta_{j,0}}
+{SE(\hat{\beta}_j)}
+$$
+
+where $\hat{\beta}_j$ and $SE(\hat{\beta}_j)$ are, respectively, the coefficient estimate and the standard error of the estimator.
+
+This $t$ statistic is compared with Student's $t$ distribution (with $n-k-1$ degrees of freedom) to decide whether the null hypothesis $H_0:\beta_j=\beta_{j,0}$, usually with $\beta_{j,0}=0$, can be rejected in favour of the alternative $H_1:\beta_j\neq\beta_{j,0}$ at the chosen significance level.
+
+**Practice with R: individual $t$ tests and the $F$ test of overall significance of a multiple regression model**
+
+We estimate by OLS a demand equation for cigarettes using a dataset from the AER package, which contains annual information for the 48 continental US states between 1985 and 1995 on cigarette consumption, prices and economic and fiscal variables. We use only the 1995 cross section. Let the CLRM be specified as:
+
+$$
+\log(packs_i)
+=
+\beta_0
++
+\beta_1\log(price_i)
++
+\beta_2 income_i
++
+\beta_3 taxs_i
++
+u_i
+$$
+
+where $packs_i$ is the number of packs of cigarettes consumed (or sold) *per capita* in state $i$, $price_i$ is the average real price of a pack of cigarettes, $income_i$ is *per capita* income, $taxs_i$ is the total amount of taxes on cigarettes and $u_i$ is the random error (with the CLRM assumptions).
+
+```{r}
+# Data from the AER package
+
+utils::data("CigarettesSW", package = "AER")
+
+# OLS estimation
+
+model <- CigarettesSW |>
+  filter(year == 1995) |>
+  lm(log(packs) ~ log(price) + income + taxs, data = _)
+
+summary(model)
+```
+
+## The $F$ test for linear restrictions
+
+We now run a joint hypothesis test in which the null hypothesis states that income and taxes do not affect the quantity of cigarettes sold. Formally, we test:
+
+$$
+H_0:\beta_2=\beta_3=0
+\qquad \text{vs.} \qquad
+H_1:\text{at least one of } \beta_2, \beta_3 \neq 0
+$$
+
+with an F statistic defined to compare the restricted model (which does not contain the two variables of interest) with the unrestricted model (which contains all the variables of the specification). Formally, the test statistic is:
+
+$$
+F
+=
+\frac{(RSS_R-RSS_U)/q}
+{RSS_U/(n-k-1)}
+=
+\frac{(R_U^2-R_R^2)/q}
+{(1-R_U^2)/(n-k-1)}
+$$
+
+where $RSS_R$ and $RSS_U$ are the residual sums of squares of the restricted and unrestricted models, respectively; $R_R^2$ and $R_U^2$ are the coefficients of determination of these same models; $q$ is the number of restrictions imposed in the restricted model, $n$ is the number of observations in the sample and $k$ is the number of regressors in the unrestricted model.
+
+If the null hypothesis is true, and assuming that the errors are homoskedastic and Normally distributed, we have
+
+$$
+F\sim F_{q,\,n-k-1}.
+$$
+
+**Practice with R: F test of linear restrictions**
+
+```{r}
+# Test of the hypothesis: beta_2 = beta_3 = 0
+
+car::linearHypothesis(model, c("income = 0", "taxs = 0"))
+```
+
+## Residual diagnostic tests for the classical linear regression model
+
+Formal tests on the residuals complement the preliminary graphical analysis, relying on test statistics and objectively defined null and alternative hypotheses.
+
+As we have seen, the random error term $u$ of the CLRM,
+
+$$
+Y=\beta_0+\beta_1X_1+\beta_2X_2+\cdots+\beta_kX_k+u
+$$
+
+is structured by a set of assumptions. In short, $u\sim\mathcal{N}(0,\sigma^2)\ \text{iid}$.
+
+The validity of inference in the linear regression model depends on whether the assumptions about the errors $u$ hold. Analysing the residuals $\hat{u}_i$, which are the empirical counterparts of these errors, allows us to check empirically whether the assumptions are adequate.
+
+As examples of hypothesis tests, we test the assumptions of homoskedasticity and normality of the errors of the regression model estimated above with the cigarette sales dataset (`CigarettesSW`).
+
+**Practice with R: homoskedasticity test**
+
+Analysing the estimated residuals ($\hat{u}_i$) allows us to check empirically the assumption of homoskedastic errors. As we have seen, and will explore further in the chapters on the CLRM, the Breusch-Pagan test tests the null hypothesis that the error variance is constant against the alternative that it varies systematically with one or more explanatory variables of the model. Formally, we test:
+
+$$
+H_0:\operatorname{Var}(u_i)=\sigma^2 \ \text{(homoskedasticity)}
+\qquad\text{vs.}\qquad
+H_1:\operatorname{Var}(u_i)\neq\sigma^2 \ \text{(heteroskedasticity)}
+$$
+
+Under $H_1$, $\operatorname{Var}(u_i)$ cannot be assumed to be constant for all observations. The test consists of estimating an auxiliary regression of the squared residuals of the fitted model, to check whether the error variance depends systematically on one or more explanatory variables $X$:
+
+$$
+\hat{u}_i^2
+=
+\gamma_0
++
+\gamma_1X_{1i}
++\cdots+
+\gamma_kX_{ki}
++
+v_i
+$$
+
+The Breusch-Pagan test statistic is obtained from the coefficient of determination ($R^2$) of the auxiliary regression multiplied by the sample size ($n$). Under the null hypothesis, this statistic follows a chi-square ($\chi^2$) distribution with $k$ degrees of freedom, where $k$ is the number of explanatory variables included in the auxiliary regression.
+
+```{r}
+# Breusch-Pagan test (for homoskedasticity)
+
+lmtest::bptest(model)
+```
+
+**Practice with R: normality tests**
+
+Further examples of hypothesis tests are two classical normality tests: the *Shapiro-Wilk* test and the *Jarque-Bera* test. In both, the null hypothesis is that the variable follows a Normal distribution. In the specific case of the CLRM, the null hypothesis corresponds to the assumption that the model errors are Normally distributed.
+
+```{r}
+# Shapiro–Wilk test for normality
+
+shapiro.test(model$residuals)
+
+# Jarque-Bera test for normality
+
+tseries::jarque.bera.test(model$residuals)
+
+# Residuals of the estimated model
+
+resids <- residuals(model)
+
+# Empirical density
+
+ggplot(tibble(resids), aes(x = resids)) +
+  geom_density(color = "blue", size = 1) +
+  xlim(mean(resids) + c(-4, 4) * sd(resids)) +
+  labs(
+    title = "Empirical density of the estimated errors (residuals)",
+    x = "Residuals",
+    y = "Density"
+  ) +
+  theme_minimal()
+```
+
+## Confidence intervals (CI)
+
+When we dealt with estimators in earlier chapters, although we discussed the **precision of the estimator**, we presented only **point estimation**, which consists of assigning a single value to the estimator and therefore obtaining a single estimate of the parameter. However, point estimates do not allow us to assess the size of the error to which we are exposed when using a given estimator. For this, we build confidence intervals (CIs) for the parameters on the basis of the **sampling distribution of the point estimator**.
+
+In practice, when we determine a confidence interval for a parameter, such as $\mu_Y$, from its estimator ($\bar{Y}$), we are carrying out an **interval estimation** of the population mean. Just as it is common to set the significance level at $\alpha=0.05$, it is also usual to build 95% confidence intervals (generally the default in **statistical software**) for the parameters of interest.
+
+### Elements of a confidence interval
+
+We saw in an earlier chapter that we can estimate the population mean $\mu$ using the unbiased estimator $\bar{Y}$ applied to a sample of size $n$. By the Central Limit Theorem (CLT), the error associated with using this estimator is approximately Normally distributed, even when the variable $Y$ is not Normally distributed. This deviation from the true value of the parameter is given by:
+
+$$
+\bar{Y}-\mu \sim \mathcal{N}\left(0,\sigma_{\bar{Y}}^2\right)
+$$
+
+The corresponding standard deviation, known as the standard error of the estimator, is given by:
+
+$$
+\sigma_{\bar{Y}}=\frac{\sigma}{\sqrt{n}}
+$$
+
+From the definition of this component and its approximate distribution, we can determine the probability $\gamma$ of making errors within certain limits. For example, using a confidence coefficient $\gamma=0.95$, we determine the critical value of the Standard Normal distribution $z(\gamma)=z_{\alpha/2}$, where $\alpha$ is the significance level adopted. In this case:
+
+$$
+\Pr\left(
+-z_{\alpha/2}
+<
+\frac{\bar{Y}-\mu}{\sigma/\sqrt{n}}
+<
+z_{\alpha/2}
+\right)
+=
+1-\alpha
+=
+\gamma
+$$
+
+For $\gamma = 0.95$:
+
+$$
+\Pr\left(
+\left|\bar{Y}-\mu\right|
+<
+1.96\,\sigma_{\bar{Y}}
+\right)
+=
+0.95
+$$
+which can be rewritten as:
+
+$$
+\Pr\left(
+-1.96\,\sigma_{\bar{Y}}
+<
+\bar{Y}-\mu
+<
+1.96\,\sigma_{\bar{Y}}
+\right)
+=
+0.95
+$$
+
+With $\gamma = 0.95$, we can rewrite this expression to isolate $\mu$ and thus obtain the formal definition of a 95% confidence interval for the population mean:
+
+$$
+\Pr\left(
+\bar{Y}-1.96\,\sigma_{\bar{Y}}
+<
+\mu
+<
+\bar{Y}+1.96\,\sigma_{\bar{Y}}
+\right)
+=
+0.95
+$$
+
+The formal definition of the 95% confidence interval for $\mu$, with known population variance, is therefore:
+
+$$
+CI(\mu;\gamma=0.95)
+=
+\left[
+\bar{Y}
+-
+z_{\alpha/2}\times\frac{\sigma}{\sqrt{n}},
+\;
+\bar{Y}
++
+z_{\alpha/2}\times\frac{\sigma}{\sqrt{n}}
+\right]
+$$
+
+Note that the CI is symmetric around the point estimate $\bar{Y}$ and its total width is determined by the standard error of the estimator multiplied by the theoretical quantile (or critical value) of the Standard Normal distribution. The definition of the interval shows that its width is a measure of the precision of the estimate of the population parameter, captured by the standard deviation of the estimator, $\sigma_{\bar{Y}}$.
+
+In practice, however, the value of $\sigma_{\bar{Y}}$ is also unknown. As we saw in earlier chapters, we must therefore use the standard error of the sample mean, denoted by $\hat{\sigma}_{\bar{Y}}$, as an estimate. In this case, the CI becomes an even more informative measure of the precision of the estimator, since it also incorporates the variability of $\hat{\sigma}_{\bar{Y}}$ itself, which, being an estimator, takes different values in each sample.
+
+Note that the standard error is a characteristic of the sampling distribution of the estimator, representing the uncertainty attached to the estimator. The standard error is therefore not a measure of the uncertainty of the estimate itself, but of the procedure used to obtain it.
+
+Letting $SE(\bar{Y})$ be an estimator of $\sigma_{\bar{Y}}$, the 95% confidence interval ($\alpha=0.05$) is defined by:
+
+$$
+CI(\mu;\gamma=0.95)
+=
+\left[
+\bar{Y}
+-
+1.96\times SE(\bar{Y}),
+\;
+\bar{Y}
++
+1.96\times SE(\bar{Y})
+\right]
+$$
+
+Note that a $CI(\gamma\%)$ is essentially the set of null hypotheses that we would not reject in a two-tailed hypothesis test at a given significance level $\alpha$, that is, $1-\gamma$.
+
+The Standard Normal values for $\gamma=0.99$ and $\gamma=0.90$ are, respectively, $2.576$ and $1.645$. Recall also that we should use the critical values of Student's $t$ distribution when dealing with a small sample. Notice, in the R exercise below, how quickly the $t$ distribution approaches the Normal as the number of degrees of freedom $(n-1)$ increases.
+
+**Practice with R: Standard Normal and Student's t quantiles for 99%, 95% and 90% confidence intervals**
+
+```{r}
+# Significance levels and degrees of freedom
+
+alpha <- c(0.01, 0.05, 0.10) # 1 - alpha = gamma
+df_values <- c(10, 30, 50, 100, 150, 200, 1000) # degrees of freedom
+
+# Standard Normal critical values (Z)
+
+z_values <- qnorm(1 - alpha / 2)
+names(z_values) <- sprintf("Z (%.0f%%)", (1 - alpha) * 100)
+print(z_values, digits = 3)
+
+# Student's t critical values for different df
+
+t_values <- sapply(df_values, function(g) qt(1 - 0.05 / 2, df = g))
+names(t_values) <- sprintf("df = %d", df_values)
+print(t_values, digits = 3)
+```
+
+### The probabilistic nature of the confidence interval
+
+What does a 95% confidence interval mean? The answer is not trivial because, by definition, CIs are random variables. In the frequentist approach, a 95% CI is a procedure that, over a sufficiently large number of repetitions (which in practice implies many estimates), would produce intervals containing the true parameter in 95% of the samples.
+
+A CI is therefore a random interval built to contain the unknown (and fixed) population parameter with a certain probability. It is thus not an interval for the estimate produced by the estimator, which, by definition, is known once the model has been estimated with the sample data.
+
+In reality, however, a confidence interval is estimated from a single sample of the population. Its confidence level refers to the performance of the procedure over a sufficiently large number of repetitions with independent samples. It is therefore an interval estimation procedure whose frequency of covering the true parameter is approximately 95%.
+
+Next, we run a simulation to illustrate the frequentist concept of interval estimation (and also of hypothesis testing) based on repeated samples, that is, on the idea that the experiment can be repeated a sufficiently large number of times.
+
+In this R exercise, we build 95% confidence intervals for the population mean from 10,000 random samples of size $n=100$ drawn from the same Normally distributed population with known parameters: mean $\mu=10$ and standard deviation $\sigma=2$.
+
+The idea is to use the 10,000 repetitions to estimate the empirical coverage frequency of the interval, both when the null hypothesis is true and when it is false. We also plot the first 100 intervals to see which of them do not contain the true value of the mean and, consequently, led to rejection of the null hypothesis.
+
+```{r}
+set.seed(2025) # for reproducibility
+
+# Parameters
+
+n_sample <- 100
+n_reps <- 10000
+pop_mean <- 10
+pop_sd <- 2
+
+ci_limits <- matrix(NA, nrow = n_reps, ncol = 2)
+p_value_mu10 <- numeric(n_reps)
+p_value_mu95 <- numeric(n_reps)
+
+run_test <- function(sample_i, mean_h0) {
+  result <- t.test(sample_i, mu = mean_h0)
+  list(ci = result$conf.int, p = result$p.value)
+}
+
+# Simulating the 10,000 CIs
+
+for (i in 1:n_reps) {
+  sim <- rnorm(n_sample, mean = pop_mean, sd = pop_sd)
+  test_10 <- run_test(sim, mean_h0 = 10) # H0 is true
+  test_95 <- run_test(sim, mean_h0 = 9.5) # H0 is false
+  ci_limits[i, ] <- test_10$ci
+  p_value_mu10[i] <- test_10$p
+  p_value_mu95[i] <- test_95$p
+}
+
+# Decision rule (rejection of the null hypothesis)
+
+reject_mu10 <- p_value_mu10 <= 0.05
+reject_mu95 <- p_value_mu95 <= 0.05
+
+# Frequency of rejection (and non-rejection) of H0
+
+table(reject_mu10)
+table(reject_mu95)
+
+# Plot of the first 100 confidence intervals
+
+ci_data <- tibble(
+  id = 1:100,
+  lower = ci_limits[1:100, 1],
+  upper = ci_limits[1:100, 2],
+  reject_mu10 = reject_mu10[1:100],
+  reject_mu95 = reject_mu95[1:100]
+) |>
+  pivot_longer(
+    cols = starts_with("reject_"),
+    names_to = "hypothesis",
+    values_to = "reject"
+  ) |>
+  mutate(
+    hypothesis = case_when(
+      hypothesis == "reject_mu10" ~ "H0: mean = 10 (true)",
+      hypothesis == "reject_mu95" ~ "H0: mean = 9.5 (false)"
+    ),
+    hypothesis = factor(
+      hypothesis,
+      levels = c(
+        "H0: mean = 10 (true)",
+        "H0: mean = 9.5 (false)"
+      )
+    ),
+    decision = ifelse(reject, "Rejected", "Not rejected")
+  )
+
+ggplot(ci_data, aes(
+  y = id,
+  xmin = lower,
+  xmax = upper,
+  color = decision
+)) +
+  geom_errorbarh(height = 0.6, linewidth = 1) +
+  geom_vline(
+    aes(xintercept = ifelse(
+      hypothesis == "H0: mean = 10 (true)", 10, 9.5
+    )),
+    linetype = "dashed",
+    color = "black"
+  ) +
+  facet_wrap(~ hypothesis, ncol = 2) +
+  scale_color_manual(
+    values = c(
+      "Rejected" = "red",
+      "Not rejected" = "#7FB3D5"
+    )
+  ) +
+  labs(
+    title = "95% confidence intervals in the first 100 samples",
+    x = "Mean",
+    y = "Sample no.",
+    color = "Null hypothesis"
+  ) +
+  theme_minimal() +
+  theme(strip.text = element_text(face = "bold"))
+```
+
+### The relationship between the confidence level and the width of the interval
+
+In the next exercise, we generate a random sample of 100 observations from a Normally distributed population with mean $\mu=10$ and standard deviation $\sigma=10$. We then build confidence intervals for the population mean at the 90%, 95% and 99% confidence levels using the $t$ test function, `t.test`. The aim is to assess the precision of the intervals and to see how their width increases as the confidence level $\gamma$ rises.
+
+**Practice with R: intervals for different confidence levels**
+
+```{r}
+set.seed(2025) # for reproducibility
+
+# Simulating the sample data
+
+sim <- rnorm(n = 100, mean = 10, sd = 10)
+
+# Confidence intervals for different confidence levels
+
+ci_90 <- t.test(sim, conf.level = 0.90)$conf.int
+ci_95 <- t.test(sim, conf.level = 0.95)$conf.int # default
+ci_99 <- t.test(sim, conf.level = 0.99)$conf.int
+
+sprintf("90%% CI: [%.2f; %.2f]", ci_90[1], ci_90[2])
+sprintf("95%% CI: [%.2f; %.2f]", ci_95[1], ci_95[2])
+sprintf("99%% CI: [%.2f; %.2f]", ci_99[1], ci_99[2])
+```
+
+### Confidence intervals in econometric analysis
+
+For the parameters of the CLRM,
+
+$$
+Y=\beta_0+\beta_1X_1+\beta_2X_2+\cdots+\beta_kX_k+u,
+\qquad
+u\sim\mathcal{N}(0,\sigma^2)\ \text{iid},
+$$
+
+the 95% confidence interval is:
+
+$$
+CI(\beta_j;\gamma=0.95)
+\equiv
+\hat{\beta}_j
+\pm
+1.96\times SE(\hat{\beta}_j)
+$$
+
+Note that if the estimated 95% confidence interval for a given parameter $\beta_j$ contains zero, the null hypothesis $H_0:\beta_j=0$ is not rejected at the 5% significance level. The CI thus also allows us to assess whether there is a statistically significant relationship between $X$ and $Y$.
+
+Conversely, if zero is not contained in the 95% confidence interval, the null hypothesis is rejected in favour of the alternative $H_1:\beta_j\neq0$ at the 5% significance level.
+
+**Practice with R: CIs for the parameters of the CLRM**
+
+```{r}
+# Data from the AER package
+
+utils::data("Journals", package = "AER")
+
+# Variables in the model specification
+
+journals_data <- Journals[, c("subs", "price", "citations")]
+journals_data$price_cit <- journals_data$price / journals_data$citations # price per citation
+
+# OLS estimation (log-log functional form)
+
+model <- lm(log(subs) ~ log(price_cit), data = journals_data)
+summary(model)
+
+confint(model) # 95% CI
+confint(model, level = 0.99) # 99% CI
+confint(model, level = 0.90) # 90% CI
+```
+
+## Beyond statistical significance: rethinking the use of the p-value
+
+Ronald A. Fisher and his contemporaries formalised the decision criterion based on the p-value at the beginning of the twentieth century. Fisher's classic 1925 work, *Statistical Methods for Research Workers*, is the landmark in the spread of this procedure across many fields of knowledge.^[Kennedy-Shaffer, L. (2019). Before p < 0.05 to beyond p < 0.05: Using history to contextualize p-values and significance testing. The American Statistician, 73(Suppl 1), 82–90. https://doi.org/10.1080/00031305.2018.1537891]
+
+History shows that the threshold ($p=0.05$) became established as a "rule" in science, and econometrics was no exception. But the choice of the maximum significance level for rejecting a null hypothesis in a given real problem is clearly arbitrary. Setting the significance level at $\alpha=0.05$ is arbitrary in the sense that there is no justification for choosing 5% rather than 4% or 6%.
+
+The 5% convention probably became established historically because it was used most often in published work, but it could have been different. Should we fail to reject the hypothesis in a test with $p=0.059$ simply because the convention is $\alpha<0.05$?
+
+Setting limits such as 5% is not an absolute rule, but merely a convention among empirical researchers, and one that is open to criticism. The table of p-value ranges presented earlier in this chapter, in line with Fisher's interpretation, can serve as a guide for drawing conclusions from hypothesis tests in applied econometrics.
+
+The convention $\alpha=0.05$, although admittedly arbitrary, therefore serves as a reference point. However, this value should not be interpreted as a rigid or magical threshold between what is "right" and "wrong". Note that if the p-value is $0.059$, very close to $0.05$, there is moderate evidence against $H_0$, even if it is not considered strong enough by the tradition of the frequentist approach.
+
+Since $p$ is a continuous value between 0 and 1, it need not be used dichotomously to reject or not reject $H_0$. Moreover, a $p=0.049$ should not be regarded as stronger "statistical proof" than a $p=0.059$ simply because it lies below an arbitrary cut-off.
+
+In econometric studies, the consequences of a type I error should be considered in the decision. In some real problems, a $p=0.059$ may be sufficient if there is theoretical consistency, additional empirical results or converging prior evidence.
+
+In econometric practice, it is advisable to go beyond the p-value when drawing conclusions from a hypothesis test. We should consider the effect size, that is, the relevance of the relationship identified, and above all the theoretical plausibility and robustness of the identification strategy used for causal inference from observational data. It is also advisable to report confidence intervals as a measure of the precision of the estimator used.
+
+In econometric practice, therefore, we should not reject $H_0$ simply on the basis of an arbitrary threshold of $\alpha=0.01$, $\alpha=0.05$ or $\alpha=0.10$. Nor should we fail to regard evidence with $p=0.109$ as suggestive just because the p-value is slightly above the maximum threshold "accepted" in the literature. We should interpret the p-value as a continuous measure of the strength of the evidence against $H_0$, and not as a dichotomous verdict.
+
+This discussion is taken up again below, closing the part of the book on statistical foundations for econometrics.
+
+It is worth stressing that, although the p-value is a continuous measure of the strength of the evidence against $H_0$, it must be interpreted with great care in econometric analysis. First, because rejecting the null hypothesis is not "proof" that the alternative hypothesis is true, since every test is subject to type I error. Second, because in most econometric studies the statistical significance of an estimate is not necessarily evidence of a causal relationship between the regressor of interest and the dependent variable, although this may make sense in some cases.
+
+There are well-known reasons why, as Hoffmann puts it, "the choice of significance level in a given problem is largely arbitrary".^[@hoffmann2006estatistica] Indeed, setting a p-value (probability of a type I error) of 5% as the decision rule about the effect (or lack of effect) of an intervention or treatment is entirely arbitrary, even though this threshold (p-value = 0.05) has become a convention in statistical analysis in some fields of knowledge, as is the case in econometrics.
+
+However, there is strong academic criticism of the use (and abuse) of the 0.05 threshold as a decision criterion in hypothesis testing, as highlighted by *Nature* in an editorial of March 2019 entitled "It's time to talk about ditching statistical significance". The editorial argued that looking beyond this much used and abused measure would make science harder, but better.^[It's time to talk about ditching statistical significance. Nature 567, 283 (2019). https://www.nature.com/articles/d41586-019-00874-8]
+
+*Nature* went on to stress that truth cannot be revealed by a single number (in this case, a p-value < 0.05). The editorial noted that this is nonetheless the job often given to p-values: whether a result falls above or below an arbitrary threshold of "statistical significance" such as 0.05 decides whether hypotheses are accepted, papers are published and products reach the market. Using p-values as the sole arbiter of what to accept as true, it warned, can mean that some analyses are biased, some false positives are overhyped and some genuine effects are overlooked (p. 283).
+
+The editorial points out that change is on the way. Three statisticians (Valentin Amrhein, Sander Greenland and Blake McShane), in a comment published in the journal on 21 March 2019^[Amrhein, V.; Greenland, S.; McShane, B. Retire statistical significance. Nature, 567, 307 (2019). https://www.nature.com/articles/d41586-019-00857-9], call on scientists to **abandon statistical significance**.
+
+The authors do not ask for p-values themselves to be discarded as a statistical tool. Instead, they want an **end to their use as an arbitrary threshold of significance**.
+
+More than **800 researchers added their names as signatories** to this explicit call for scientists to abandon statistical significance as an arbitrary threshold for accepting results. The editorial also noted that a series of related scientific papers was being published by the *American Statistical Association* (ASA) in its prestigious journal *The American Statistician*. One of those papers lamented that "the tool has become the tyrant".
+
+Wasserstein, Schirm and Lazar (2019)^[Ronald L. Wasserstein, Allen L. Schirm & Nicole A. Lazar (2019) Moving to a World Beyond "p < 0.05", The American Statistician, 73:sup1, 1-19. https://doi.org/10.1080/00031305.2019.1583913], drawing on the 43 papers published in the special issue that the ASA opened for scientific discussion, showed rigorously that we are moving to a world beyond p-value $<0.05$, that is, beyond a 5% significance level as a "watershed" between what is true and false.
+
+They listed several recommendations on what to do, but especially on what not to do. Among the practices discouraged in statistical analysis, they recommend, on the basis of the 43 papers reviewed, **that the term "statistically significant" no longer be used when a null hypothesis is rejected at a 5% probability of a type I error** (that is, of rejecting the null hypothesis when it is true).
+
+They recommend that this term be abandoned and, more than that, **that statistical significance be retired** ("Retire statistical significance").
+
+The ASA Statement on p-Values and Statistical Significance started moving us towards this world.^[Amrhein, V.; Greenland, S.; McShane, B. Retire statistical significance. Nature 567, 307 (2019). 21 March, 2019. https://media.nature.com/original/magazine-assets/d41586-019-00857-9/d41586-019-00857-9.pdf] Wasserstein et al. (2019) are explicit about what must stop: we should never conclude that there is "no difference" or "no association" just because a p-value is above a threshold such as 0.05 or, equivalently, because a confidence interval includes zero; nor should we conclude that two studies conflict because one had a statistically significant result and the other did not. According to the authors, these errors waste research effort and misinform policy decisions.
+
+In their influential paper, Wasserstein et al. (2019) also make clear that no p-value can reveal the plausibility, presence, truth or importance of an association or effect. A label of statistical significance does not mean that an association or effect is highly probable, real, true or important, and a label of non-significance does not make it improbable, absent, false or unimportant; yet the split into "significant" and "not significant" is treated as if it carried authority on these matters (p. 2).
+
+As this discussion shows, the main criticism is that excessive focus on p-values distorts the understanding of scientific results, favouring simplistic interpretations.
+
+Finally, note that the difference between "significant" and "not significant" is not itself statistically significant (Gelman and Stern, 2006).^[Gelman, A., and Stern, H. (2006), "The Difference Between 'Significant' and 'Not Significant' Is Not Itself Statistically Significant," The American Statistician, 60, 328–331. https://doi.org/10.1198/000313006X152649]

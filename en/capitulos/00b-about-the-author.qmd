@@ -1,0 +1,19 @@
+# About the author {.unnumbered}
+
+::: {.sobre-autor}
+
+![](../imagens/foto-justus.jpg){.foto-autor loading="lazy" fig-alt="Photo of Marcelo Justus"}
+
+**[Marcelo Justus](https://www.marcelojustus.com/){target="_blank"}** is an economist. He holds a PhD in Applied Economics from the University of São Paulo (USP) and was a postdoctoral Visiting Scientist at Harvard University. He holds the *Livre-Docência* in Economics from the University of Campinas (Unicamp), where he is an Associate Professor at the Institute of Economics and teaches statistics and econometrics in undergraduate, extension and graduate programmes. He is a faculty member of the graduate programmes in Economics (IE/Unicamp), Economic Development (IE/Unicamp) and Applied Economics (Esalq/USP), and a researcher at the Centre for Applied, Agricultural and Environmental Economics (CEA, IE/Unicamp).
+
+**Learn more**
+
+- [Author's website](https://www.marcelojustus.com/){target="_blank"}
+- [Profile at the Institute of Economics, Unicamp](https://pesquisa.ie.unicamp.br/profissional/marcelo-justus/){target="_blank"} (in Portuguese)
+- [Course LES5722, Graduate Programme in Applied Economics, Esalq/USP](https://www.esalq.usp.br/pg//programas/economia-aplicada/informacoes-academicas/disciplina/detalhe?sgldis=LES5722){target="_blank"} (in Portuguese)
+- Online extension courses offered by Unicamp (in Portuguese):
+  - [Formação de Econometristas: Fundamentos e Aplicações com R](https://www.eco.unicamp.br/extensao/curso-formacao-de-econometristas-fundamentos-e-aplicacoes-com-r){target="_blank"} (Training Econometricians: Foundations and Applications with R)
+  - [Fundamentos de Análise Econômica do Direito](https://www.eco.unicamp.br/extensao/curso-fundamentos-de-analise-economica-do-direito){target="_blank"} (Foundations of Law and Economics)
+  - [All courses](https://www.marcelojustus.com/cursos){target="_blank"}
+
+:::

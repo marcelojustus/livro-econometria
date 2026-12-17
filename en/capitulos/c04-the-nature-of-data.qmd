@@ -1,0 +1,67 @@
+# The Nature of Data
+
+Let us return to the discussion of data. To estimate causal relationships, we need data suited to the research question and to the identification strategy. In many applications in economics, these data are observational, that is, they do not come from controlled experiments. As the saying attributed to W. Edwards Deming goes, *"In God we trust; all others must bring data."* However, caution is needed: not just any data will do.
+
+Data may contain measurement errors, inconsistencies, omissions, coverage problems, methodological changes and limits to comparability. It is therefore essential to know their characteristics, properties and limitations. Not every question can be answered with any dataset. The answer that can be obtained depends on the type of data used, the quality of measurement, the unit of observation, the time dimension, the granularity and the empirical strategy available.
+
+We should therefore be wary of the claim that *"the data speak for themselves"*. Data do not speak for themselves. Data are raw material for building knowledge through scientific methods.
+
+Data are the source of empirical evidence, that is, the main input of econometric modelling. But how do data produce information? The answer lies in variation. The variability of data is the source of statistical information. Broadly speaking, statistics can be understood as the analysis of the variability of data.
+
+Without relevant variation, there is no way to estimate relationships between variables. If an explanatory variable $(X)$ does not vary, its effect on another variable $(Y)$ cannot be estimated. However, the existence of variation in $X$ is not enough to identify a causal relationship. For that, the variation must be informative, that is, it must be associated with an identification strategy capable of isolating the effect of $X$ on $Y$ and ruling out alternative explanations.
+
+The identification of an effect therefore depends on the nature of the question, the characteristics of the data and the plausibility of the identifying assumptions. This is why the type of data available determines what can, and what cannot, be answered empirically.
+
+What types of data can be used? In applied economics, it is common to work with cross-sectional data, time series, longitudinal data and panel data. Each structure offers different sources of variation and imposes specific limitations on the analysis.
+
+
+## The dimension of the data: the source of variation
+
+
+### Cross section
+
+Cross-sectional data bring together many units observed at the same point in time or in the same reference period. These units may be people, families, households, firms, neighbourhoods, municipalities, microregions, states or countries.
+
+In this type of data, the main source of variation lies in the differences between units. For example, we can compare income, schooling, unemployment rates or crime rates across individuals, households, municipalities or states in a given year.
+
+In cross-sectional datasets, many variables may have been collected in nearby periods, even if not exactly on the same day or in the same month. The key point is that there is no sufficiently structured time dimension to follow the evolution of the same units over time. This is an important limitation, because it prevents the direct analysis of dynamics over time, persistence, lags and changes before and after events.
+
+Examples of cross-sectional data in Brazil include information from the Demographic Census (*Censo Demográfico*) in a given year, variables from the Continuous National Household Sample Survey (PNAD Contínua, run by the Brazilian Institute of Geography and Statistics, IBGE) in a specific period, municipal crime rates in a single year and unemployment rates by state in a given period.
+
+### Time series
+
+A time series consists of observations of the same unit over time. In this case, the main source of variation lies in the time dimension. Unlike cross-sectional data, there is no comparison across many units in the same period, but rather an analysis of how a variable, or a set of variables, evolves over time.
+
+Time series make it possible to study dynamics, persistence, trends, seasonality, cycles, structural breaks and lagged relationships. This is one of their main advantages.
+
+On the other hand, time series may have a limited number of observations, especially at annual frequency. At quarterly, monthly, weekly or daily frequency, the number of observations tends to be larger, which can broaden the possibilities for analysis. Even so, time series require specific care regarding stationarity, autocorrelation, seasonality, structural change and temporal dependence.
+
+Examples of time series include Brazil's annual GDP, monthly inflation, the daily exchange rate, the Selic rate (the Central Bank of Brazil's policy interest rate) over time and the monthly unemployment rate.
+
+### Longitudinal data
+
+Longitudinal data follow the same units over time. When there are many units observed in several periods, the term panel data is commonly used. This structure combines two sources of variation: variation across units and variation over time.
+
+This combination is especially valuable for applied econometrics, because it allows us to exploit differences between units, changes within units over time and, in some cases, to control for unobservable characteristics that remain constant over time. For this reason, panel data usually offer a richer structure for empirical research.
+
+However, true microdata panels can be rare, because following the same individuals, families, households or firms over time is costly and operationally complex. On the other hand, it is often possible to build good panels with aggregate data, for example municipalities, states or countries observed over the years.
+
+## Granularity: microdata and aggregate data
+
+Another important distinction is between microdata and aggregate data. Microdata are data at the level of the individual unit of observation, such as people, households, families, workers, firms or establishments. Aggregate data, in turn, are means, proportions, sums, totals or rates built from individual observations and organised by groups, such as neighbourhoods, municipalities, states, countries or sectors.
+
+Examples of microdata in Brazil include the PNAD Contínua, the Demographic Census, the RAIS (*Relação Anual de Informações Sociais*, an annual administrative register of formal employment), the School Census (*Censo Escolar*) and other publicly available surveys. In general, these datasets contain information on individuals, households, families, workers, schools, firms or establishments.
+
+Most of the time, however, the same individual units are not followed over time. Microdata panels are therefore less common. When a true microdata panel is available, the empirical strategy can gain a very valuable input, because microdata contain a great deal of information and allow us to control for observable characteristics at the individual level. In some designs, they may also allow us to control for time-invariant unobservable characteristics through fixed effects.
+
+In many applications, aggregate data are used to build panels. Aggregate data are useful and widely used in applied economics. However, care is needed about the kind of conclusion drawn from them. Whenever the question of interest is at the individual level, microdata tend to be more appropriate. Using aggregate data to infer individual behaviour can lead to an error known as the ecological fallacy. This error occurs when conclusions about individuals are drawn directly from relationships observed in groups. It is an important trap, especially for those who have not yet mastered the limits of inference with aggregate data.
+
+Examples:
+
+1. Imagine empirical evidence showing that cities with higher average income have fewer homicides. Does this mean that richer people commit fewer homicides? Not necessarily. Concluding this directly would be committing the ecological fallacy.
+
+2. States with higher unemployment rates have more property crimes. Does this mean that unemployed people are more likely to commit property crimes? Not necessarily. This conclusion would require individual data and an appropriate empirical strategy.
+
+3. States with more firearms sold have more homicides per 100,000 inhabitants. Does this allow us to conclude that gun owners commit more homicides? Not necessarily. This conclusion, drawn directly from aggregate data, could also amount to an ecological fallacy.
+
+If these are the questions of interest, we will need to use individual data whenever possible, together with appropriate methods for causal inference. The central point is simple: aggregate data allow us to answer questions posed at the aggregate level. Questions about individual behaviour preferably require individual data.

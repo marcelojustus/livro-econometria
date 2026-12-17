@@ -1,0 +1,11 @@
+# Part II — Statistical Foundations for Econometrics {.unnumbered}
+
+Part II brings together the statistical foundations needed to understand how the parameters of interest are estimated from samples and how the uncertainty attached to the estimates should be quantified. Its purpose is not to present statistics as an isolated set of formulas, but to develop the probabilistic and inferential concepts that will later be used in econometric analysis.
+
+This part is organised into four chapters that follow a natural progression. Chapter 7, Probability Distributions in Econometrics, presents the Normal, chi-square, Student's t and Fisher-Snedecor F distributions, emphasising their properties and their applications in estimation, hypothesis testing and regression analysis. The R exercises make it possible to visualise these distributions and relate them directly to econometric problems.
+
+Chapter 8, Estimation of the Parameters of Econometric Models, distinguishes parameter, estimator and estimate and introduces fundamental properties of estimators, such as unbiasedness, efficiency, precision and accuracy. Chapter 9, Asymptotic Theory Applied to Econometrics, presents the Law of Large Numbers and the Central Limit Theorem, laying the groundwork for understanding consistency, asymptotic normality and the behaviour of estimators in large samples.
+
+Finally, Chapter 10, Statistical Inference Applied to Econometrics, brings these elements together in the study of hypothesis tests, p-values, t and F tests, residual diagnostics and confidence intervals. The emphasis is not only on computation but on the correct interpretation of statistical uncertainty.
+
+Part II thus prepares the step from sample data to econometric evidence, providing the tools needed to distinguish point estimates, statistical precision and related concepts.

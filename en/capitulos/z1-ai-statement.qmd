@@ -1,0 +1,13 @@
+# Statement on the use of generative artificial intelligence {.unnumbered}
+
+The R code used in this material was developed from examples in statistics and econometrics books with R and adapted to the teaching aims of the course.
+
+In preparing this material, I used OpenAI's ChatGPT, in versions later than 5.2, as a support tool for implementing, organising and improving the R code, especially in the simulation exercises, and for grammatical and structural revision of the text, seeking greater clarity and objectivity in the exposition.
+
+In the chapter on panel data (@sec-dados-painel), the initial structure was organised from the bibliographical sources cited, with the support of Gemini Notebook (Google, AI Plus plan). ChatGPT (OpenAI, model GPT-6) was then used to audit the definitions, assumptions, equations and bibliographical references, as well as for grammatical revision and to improve the clarity, flow and didactic organisation of the text. Both tools were used exclusively to support the preparation and revision of the material, whose technical content is grounded in the sources cited. I carried out an independent audit and fully reviewed this content, including the mathematical formulations, the econometric interpretations and the R code.
+
+This English edition was translated from the Portuguese edition with the help of Claude (Anthropic) and is under review by the author.
+
+The intellectual work, the selection of content, the construction of the exercises, the validation of the code and the interpretation of the results are entirely my own responsibility. All code, results and text produced with the help of these tools were carefully reviewed.
+
+This statement follows Unicamp's guidelines on the ethical, transparent, responsible and safe use of generative artificial intelligence in academic activities.
