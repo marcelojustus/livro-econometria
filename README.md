@@ -63,7 +63,7 @@ Cada capítulo instala e carrega os pacotes de R que usa (`tidyverse`, `AER`, `l
 quarto render index.qmd
 ```
 
-O resultado é um único arquivo `index.html`, com imagens, estilos e scripts embutidos, que pode ser aberto diretamente no navegador ou publicado em qualquer servidor estático.
+O resultado é o arquivo `index.html` e a pasta `index_files/` (gráficos gerados pelo R e bibliotecas JavaScript). Os recursos não são embutidos no HTML para manter a página leve (cerca de 1,5 MB), o que facilita a indexação pelos buscadores. Para publicar, envie ao repositório o `index.html`, a pasta `index_files/` e as pastas `estilo/`, `scripts/`, `icones/` e `imagens/`.
 
 A primeira renderização é demorada: a prática da PNAD Contínua baixa os microdados do IBGE (1º trimestre de 2023).
 

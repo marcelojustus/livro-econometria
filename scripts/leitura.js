@@ -1779,6 +1779,78 @@ document.addEventListener("DOMContentLoaded", function () {
      MOSTRAR PÁGINA
      ===================================================== */
 
+  /* =====================================================
+     DESTACA NO ÍNDICE ESQUERDO A PÁGINA ABERTA
+     Usa uma classe própria ("pagina-atual") para não
+     conflitar com o scrollspy do Quarto/Bootstrap.
+     ===================================================== */
+
+  function updateLeftIndexActive(index) {
+
+    const toc =
+      document.getElementById("TOC");
+
+    if (!toc || !pages[index]) {
+      return;
+    }
+
+    /* O id do capítulo fica na seção (o h1 recebe um id gerado). */
+    const ids = [
+      pages[index].id,
+      headings[index] && headings[index].id
+    ].filter(Boolean).map(function (id) {
+      return "#" + id;
+    });
+
+    let atual = null;
+
+    toc.querySelectorAll(
+      ":scope > ul > li > a.nav-link"
+    ).forEach(function (link) {
+
+      const marcado =
+        ids.indexOf(
+          decodeURIComponent(
+            link.getAttribute("href") || ""
+          )
+        ) !== -1;
+
+      link.classList.toggle(
+        "pagina-atual",
+        marcado
+      );
+
+      if (marcado) {
+        link.setAttribute("aria-current", "page");
+        atual = link;
+      } else {
+        link.removeAttribute("aria-current");
+      }
+
+    });
+
+    /* Mantém o item destacado visível no índice. */
+    const barra =
+      document.getElementById("quarto-sidebar-toc-left");
+
+    if (atual && barra) {
+
+      const caixa = barra.getBoundingClientRect();
+      const item = atual.getBoundingClientRect();
+
+      if (
+        caixa.height > 0 &&
+        (item.top < caixa.top || item.bottom > caixa.bottom)
+      ) {
+        barra.scrollTop +=
+          item.top - caixa.top - caixa.height / 3;
+      }
+
+    }
+
+  }
+
+
   function showPage(
     index,
     target,
@@ -1819,6 +1891,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
     updateRightIndex(
       pages[index]
+    );
+
+
+    updateLeftIndexActive(
+      index
     );
 
 

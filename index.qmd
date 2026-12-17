@@ -47,7 +47,7 @@ format:
     toc-location: left
     number-sections: true
     css: estilo/styles.css
-    embed-resources: true
+    embed-resources: false
     include-in-header:
       text: |
         <link rel="icon" type="image/svg+xml" href="icones/favicon.svg">

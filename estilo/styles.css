@@ -1783,3 +1783,48 @@ body.modo-leitura #anot-barra {
     margin-bottom: 0.4rem;
   }
 }
+
+
+/* =========================================================
+   ÍNDICE ESQUERDO — PÁGINA ABERTA EM DESTAQUE
+   Itens das outras páginas ficam em cinza; o da página aberta
+   fica em branco, com uma barra vertical sobre a linha do índice.
+   ========================================================= */
+
+#quarto-sidebar-toc-left #TOC > ul > li > a.nav-link {
+  position: relative;
+  border-left: 1px solid #4a4a4a !important;
+}
+
+#quarto-sidebar-toc-left #TOC > ul > li > a.nav-link:not(.pagina-atual),
+#quarto-sidebar-toc-left #TOC > ul > li > a.nav-link:not(.pagina-atual) .toc-section-number {
+  color: #9a9a9a !important;
+  font-weight: 400 !important;
+}
+
+#quarto-sidebar-toc-left #TOC > ul > li > a.nav-link:not(.pagina-atual):hover,
+#quarto-sidebar-toc-left #TOC > ul > li > a.nav-link:not(.pagina-atual):hover .toc-section-number {
+  color: #ffffff !important;
+}
+
+#quarto-sidebar-toc-left #TOC > ul > li > a.nav-link.pagina-atual,
+#quarto-sidebar-toc-left #TOC > ul > li > a.nav-link.pagina-atual .toc-section-number {
+  color: #ffffff !important;
+  font-weight: 600 !important;
+}
+
+#quarto-sidebar-toc-left #TOC > ul > li > a.nav-link.pagina-atual::before {
+  content: "";
+  position: absolute;
+  left: -2px;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: #ffffff;
+}
+
+/* Durante a busca, os resultados voltam a ficar em branco. */
+#quarto-sidebar-toc-left:has(#toc-pesquisa:not(:placeholder-shown)) #TOC a.nav-link,
+#quarto-sidebar-toc-left:has(#toc-pesquisa:not(:placeholder-shown)) #TOC a.nav-link .toc-section-number {
+  color: #ffffff !important;
+}
