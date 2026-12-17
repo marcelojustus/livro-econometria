@@ -4,7 +4,17 @@ project:
 title: "Princípios de Econometria"
 pagetitle: "Princípios de Econometria — Marcelo Justus (Unicamp)"
 subtitle: "Versão 3.0"
-author: "Prof. Marcelo Justus — Instituto de Economia, UNICAMP"
+author:
+  - name: Marcelo Justus
+    url: https://www.marcelojustus.com/
+    affiliation: Instituto de Economia, Universidade Estadual de Campinas (Unicamp)
+description: "Livro digital gratuito de econometria aplicada com R, de Marcelo Justus (Instituto de Economia da Unicamp): estatística para econometria, inferência causal, regressão, avaliação de impacto, variáveis instrumentais, dados em painel e microdados da PNAD Contínua."
+google-scholar: true
+citation:
+  type: book
+  issued: 2026-05-30
+  url: https://marcelojustus.github.io/livro-econometria/
+appendix-cite-as: false
 date: "2026-05-30"
 lang: pt
 bibliography: referencias/referencias.bib
@@ -44,10 +54,6 @@ format:
         <link rel="icon" type="image/png" sizes="48x48" href="icones/favicon-48.png" data-external="1">
         <link rel="icon" href="icones/favicon.ico" sizes="any" data-external="1">
         <link rel="apple-touch-icon" href="icones/apple-touch-icon.png" data-external="1">
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon\_names=search" rel="stylesheet">
-        <meta name="description" content="Livro digital gratuito de econometria aplicada com R, de Marcelo Justus (Instituto de Economia da Unicamp): estatística para econometria, inferência causal, regressão, avaliação de impacto, variáveis instrumentais e microdados da PNAD Contínua.">
-        <meta name="author" content="Marcelo Justus">
         <meta name="keywords" content="econometria, econometria aplicada, livro de econometria, econometria com R, estatística para economistas, inferência causal, causalidade, avaliação de impacto, avaliação de políticas públicas, análise de regressão, mínimos quadrados ordinários, dados em painel, efeitos fixos, efeitos aleatórios, GMM, painel dinâmico, máxima verossimilhança, variáveis instrumentais, experimento ideal, resultados potenciais, PNAD Contínua, R, Unicamp, Instituto de Economia, Marcelo Justus, Formação de Econometristas, apostila de econometria, Esalq, Economia Aplicada, pós-graduação">
         <meta name="robots" content="index, follow, max-image-preview:large">
         <link rel="canonical" href="https://marcelojustus.github.io/livro-econometria/" data-external="1">
