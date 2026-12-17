@@ -296,7 +296,21 @@ document.addEventListener("DOMContentLoaded", function () {
     );
 
     pdfButton.addEventListener("click", function () {
-      window.print();
+
+      /* Antes de imprimir, compõe as fórmulas de todas as
+         páginas (normalmente só as páginas abertas estão prontas). */
+
+      const rotulo = pdfButton.innerHTML;
+
+      pdfButton.disabled = true;
+      pdfButton.textContent = "Preparando PDF…";
+
+      comporTudo().then(function () {
+        pdfButton.disabled = false;
+        pdfButton.innerHTML = rotulo;
+        window.print();
+      });
+
     });
 
   }
@@ -307,6 +321,10 @@ document.addEventListener("DOMContentLoaded", function () {
   window.addEventListener("beforeprint", function () {
     document.body.classList.remove("mostrando-indice");
     document.body.classList.remove("subindice-aberto");
+    /* Impressão pelo menu do navegador: tenta compor o restante. */
+    if (typeof comporTudo === "function") {
+      comporTudo();
+    }
   });
 
 
@@ -1851,6 +1869,98 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
 
+  /* =====================================================
+     FÓRMULAS (MATHJAX) POR PÁGINA
+     O MathJax não compõe mais o livro inteiro ao abrir
+     (eram cerca de 1.550 fórmulas e 2,5 s de espera).
+     Cada página é composta quando é aberta, e as vizinhas
+     logo em seguida, para a virada de página no celular.
+     ===================================================== */
+
+  function mathJaxPronto() {
+
+    if (
+      !window.MathJax ||
+      !window.MathJax.startup ||
+      !window.MathJax.startup.promise
+    ) {
+      return null;
+    }
+
+    return window.MathJax.startup.promise;
+
+  }
+
+
+  function comporFormulas(pagina) {
+
+    const pronto = mathJaxPronto();
+
+    if (
+      !pagina ||
+      !pronto ||
+      pagina.dataset.formulas === "ok"
+    ) {
+      return Promise.resolve(false);
+    }
+
+    if (pagina._compondo) {
+      return pagina._compondo;
+    }
+
+    pagina._compondo = pronto
+      .then(function () {
+        return window.MathJax.typesetPromise([pagina]);
+      })
+      .then(function () {
+        pagina.dataset.formulas = "ok";
+        return true;
+      })
+      .catch(function (erro) {
+        console.warn("MathJax:", erro);
+        return false;
+      })
+      .finally(function () {
+        pagina._compondo = null;
+      });
+
+    return pagina._compondo;
+
+  }
+
+
+  function comporVizinhas(index) {
+
+    const vizinhas = [index + 1, index - 1]
+      .filter(function (i) {
+        return i >= 0 && i < pages.length;
+      });
+
+    const agendar =
+      window.requestIdleCallback
+        ? function (fn) { return window.requestIdleCallback(fn, { timeout: 2000 }); }
+        : function (fn) { return setTimeout(fn, 300); };
+
+    vizinhas.forEach(function (i) {
+      agendar(function () {
+        comporFormulas(pages[i]);
+      });
+    });
+
+  }
+
+
+  function comporTudo() {
+
+    return pages.reduce(function (cadeia, pagina) {
+      return cadeia.then(function () {
+        return comporFormulas(pagina);
+      });
+    }, Promise.resolve());
+
+  }
+
+
   function showPage(
     index,
     target,
@@ -1899,6 +2009,17 @@ document.addEventListener("DOMContentLoaded", function () {
     );
 
 
+    /* Fórmulas nos títulos dos índices (ex.: "distribuição t"). */
+    if (mathJaxPronto()) {
+      comporFormulas(document.getElementById("TOC"));
+      mathJaxPronto().then(function () {
+        if (rightIndex && rightIndex.querySelector) {
+          return window.MathJax.typesetPromise([rightIndex]);
+        }
+      }).catch(function () {});
+    }
+
+
     updateFootnotes(
       pages[index]
     );
@@ -1925,6 +2046,24 @@ document.addEventListener("DOMContentLoaded", function () {
       destination,
       instantaneo
     );
+
+
+    /* Compõe as fórmulas da página; se o texto mudou de
+       altura e o destino é uma subseção, reposiciona. */
+
+    comporFormulas(pages[index]).then(function (mudou) {
+
+      if (
+        mudou &&
+        destination !== headings[index] &&
+        !pages[index].hidden
+      ) {
+        scrollToTarget(destination, true);
+      }
+
+      comporVizinhas(index);
+
+    });
 
   }
 

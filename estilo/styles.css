@@ -1828,3 +1828,9 @@ body.modo-leitura #anot-barra {
 #quarto-sidebar-toc-left:has(#toc-pesquisa:not(:placeholder-shown)) #TOC a.nav-link .toc-section-number {
   color: #ffffff !important;
 }
+
+/* Âncoras: ao saltar para uma seção (link ou endereço com #),
+   o título fica abaixo do cabeçalho fixo. */
+main [id] {
+  scroll-margin-top: 80px;
+}
